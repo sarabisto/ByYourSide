@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">ByYourSide</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="forgotPassword">Forgot Password?</string>
+    <string name="login">Login</string>
+    <string name="noAccount">Don’t have account ?</string>
+    <string name="createAccount">Create Account</string>
+    <string name="name">Name</string>
+    <string name="surname">Surname</string>
+    <string name="email">Email</string>
+    <string name="confirmPassword">Confirm Password</string>
+    <string name="selectUserType">Select User</string>
+    <string name="user">User</string>
+    <string name="caregiver">Caregiver</string>
+    <string name="registration">Register</string>
+    <string name="backLogin">Go Back to Login</string>
+    <string name="alreadyHaveAccount">Already have an account?</string>
+    <string name="errorLogin">Login Failed</string>
+    <string name="errorMatchEmail">Invalid Email</string>
+    <string name="errorPassword">Please Enter Password</string>
+    <string name="errorEmail">Please Enter Email</string>
+</resources>
