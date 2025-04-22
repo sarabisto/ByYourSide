@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "629353883027",
+    "project_id": "byyourside-e335e",
+    "storage_bucket": "byyourside-e335e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:629353883027:android:afb8fa97b374df7a2c3466",
+        "android_client_info": {
+          "package_name": "com.project.byyourside"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBE3RoSGp3lE-uT2vCd1vZgP4q9u2Gduoc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
