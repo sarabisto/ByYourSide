@@ -20,4 +20,9 @@
     <string name="errorMatchEmail">Invalid Email</string>
     <string name="errorPassword">Please Enter Password</string>
     <string name="errorEmail">Please Enter Email</string>
+    <string name="errorRegistration">Registration Failed</string>
+    <string name="errorConfirmPassword">Invalid Passwords</string>
+    <string name="errorUserType">Select a User Type</string>
+    <string name="errorName">Please Enter Name</string>
+    <string name="errorSurname">Please Enter Surname</string>
 </resources>
