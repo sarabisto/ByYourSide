@@ -15,12 +15,13 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.firestore
-
-private lateinit var auth: FirebaseAuth
-val db = Firebase.firestore
 import androidx.core.content.ContextCompat
 
 class Registration: AppCompatActivity() {
+
+    private lateinit var auth: FirebaseAuth
+    private var db = Firebase.firestore
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -30,7 +31,7 @@ class Registration: AppCompatActivity() {
         val userRadio = findViewById<RadioButton>(R.id.User)
         val caregiverRadio = findViewById<RadioButton>(R.id.Caregiver)
 
-        userRadio.buttonTintList = ContextCompat.getColorStateList(this, R.drawable.radio_selector)
+        userRadio.buttonTintList = ContextCompat.getColorStateList(this,R.drawable.radio_selector)
         caregiverRadio.buttonTintList = ContextCompat.getColorStateList(this, R.drawable.radio_selector)
 
         auth = FirebaseAuth.getInstance()
