@@ -100,14 +100,16 @@
                     android:id="@+id/User"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/user" />
+                    android:text="@string/user"
+                    android:buttonTint="@drawable/radio_selector" />
 
                 <RadioButton
                     android:id="@+id/Caregiver"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/caregiver"
-                    android:layout_marginStart="32dp" />
+                    android:layout_marginStart="32dp"
+                    android:buttonTint="@drawable/radio_selector" />
             </RadioGroup>
 
             <!-- Bottone registrazione -->
