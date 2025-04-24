@@ -3,11 +3,11 @@ package com.project.byyourside
 import android.content.ContentValues.TAG
 import android.content.Intent
 import android.os.Bundle
+import android.widget.RadioButton
 import android.util.Log
 import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
-import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -18,12 +18,20 @@ import com.google.firebase.firestore.firestore
 
 private lateinit var auth: FirebaseAuth
 val db = Firebase.firestore
+import androidx.core.content.ContextCompat
 
 class Registration: AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_registration)
+
+        // Collega il radio_selector ai RadioButton (bollini verdi)
+        val userRadio = findViewById<RadioButton>(R.id.User)
+        val caregiverRadio = findViewById<RadioButton>(R.id.Caregiver)
+
+        userRadio.buttonTintList = ContextCompat.getColorStateList(this, R.drawable.radio_selector)
+        caregiverRadio.buttonTintList = ContextCompat.getColorStateList(this, R.drawable.radio_selector)
 
         auth = FirebaseAuth.getInstance()
 
