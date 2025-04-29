@@ -2,9 +2,11 @@ package com.project.byyourside
 
 import DayAdapter
 import android.os.Bundle
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.auth.FirebaseAuth
 
 class HomeUser : AppCompatActivity() {
 
@@ -20,6 +22,11 @@ class HomeUser : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home_user)
+
+        val greetingText = findViewById<TextView>(R.id.greetingText)
+        val user = FirebaseAuth.getInstance().currentUser
+        val username = user?.displayName ?: user?.email ?: "Utente"
+        greetingText.text = "Ciao, $username!"
 
         setupDaysRecyclerView()
         setupActivitiesRecyclerView()
