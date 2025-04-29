@@ -26,6 +26,8 @@ class Login : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
 
+        auth = FirebaseAuth.getInstance()
+
         val signUp = findViewById<Button>(R.id.buttonCreateAccount)
         signUp.setOnClickListener {
             startActivity(Intent(this, Registration::class.java))
@@ -38,7 +40,7 @@ class Login : AppCompatActivity() {
         }
     }
 
-    public fun OnStart(){
+    public override fun onStart(){
         super.onStart()
         val currentUser = auth.currentUser
         if(currentUser != null){
@@ -81,7 +83,7 @@ class Login : AppCompatActivity() {
                                 } else {
                                     startActivity(Intent(this, HomeCaregiver::class.java))
                                 }
-                                finish()
+
                             }
                         }
                     }.addOnFailureListener{ exception ->

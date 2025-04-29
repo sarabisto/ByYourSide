@@ -60,8 +60,6 @@ class DayAdapter(
         with(holder) {
             val backgroundRes = if (isSelected) R.drawable.bg_day_selected else R.drawable.bg_day_default
             val textColor = if (isSelected) Color.WHITE else Color.BLACK
-
-            cardView.setCardBackgroundColor(cardView.context.getColor(backgroundRes))
             dayNumber.setTextColor(textColor)
             dayLetter.setTextColor(textColor)
         }

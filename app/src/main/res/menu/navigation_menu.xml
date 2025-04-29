@@ -6,17 +6,17 @@
         android:checkableBehavior="single">
         <item
             android:id="@+id/item1"
-            android:icon="@drawable/ic_favorite_24dp"
-            android:title="@string/title_1"
+            android:icon="@drawable/ic_chat"
+            android:title="AAAA"
             android:checked="true" />
         <item
             android:id="@+id/item2"
-            android:icon="@drawable/ic_favorite_24dp"
-            android:title="@string/title_2" />
+            android:icon="@drawable/ic_chat"
+            android:title="BBBBB" />
         <item
             android:id="@+id/item3"
-            android:icon="@drawable/ic_favorite_24dp"
-            android:title="@string/title_3" />
+            android:icon="@drawable/ic_chat"
+            android:title="CCCC" />
     </group>
 
 </menu>
