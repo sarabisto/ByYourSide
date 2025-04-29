@@ -47,6 +47,7 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore.ktx)
     //implementation(libs.firebase.database)
+    implementation("com.google.android.material:material:1.13.0-alpha13")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
