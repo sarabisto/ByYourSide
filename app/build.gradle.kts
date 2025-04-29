@@ -48,6 +48,7 @@ dependencies {
     implementation(libs.firebase.firestore.ktx)
     //implementation(libs.firebase.database)
     implementation("com.google.android.material:material:1.13.0-alpha13")
+    implementation(libs.androidx.drawerlayout)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
