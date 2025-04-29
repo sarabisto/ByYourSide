@@ -1,4 +1,6 @@
 package com.project.byyourside
 
-class HomeCaregiver {
+import androidx.appcompat.app.AppCompatActivity
+
+class HomeCaregiver:AppCompatActivity(){
 }

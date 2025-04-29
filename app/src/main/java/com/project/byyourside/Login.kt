@@ -2,26 +2,96 @@ package com.project.byyourside
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
+import android.util.Patterns
 import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.firestore
 
 class Login : AppCompatActivity() {
+
+    private lateinit var auth: FirebaseAuth
+    private var db = Firebase.firestore
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
 
         val signUp = findViewById<Button>(R.id.buttonCreateAccount)
         signUp.setOnClickListener {
             startActivity(Intent(this, Registration::class.java))
         }
+
+        var logIn = findViewById<Button>(R.id.buttonLogin)
+
+        logIn.setOnClickListener {
+            loginUser()
+        }
+    }
+
+    public fun OnStart(){
+        super.onStart()
+        val currentUser = auth.currentUser
+        if(currentUser != null){
+            //startActivity(Intent(this, Home::class.java))
+        }
+    }
+
+    fun loginUser(){
+        var email = findViewById<EditText>(R.id.Email)
+        var password = findViewById<EditText>(R.id.Password)
+
+        if(email.text.toString().isEmpty()){
+            email.error = getString(R.string.errorEmail)
+            email.requestFocus()
+            return
+        }
+
+        if(password.text.toString().isEmpty()){
+            password.error = getString(R.string.errorPassword)
+            password.requestFocus()
+            return
+        }
+
+        if(!Patterns.EMAIL_ADDRESS.matcher(email.text.toString()).matches()){
+            password.error = getString(R.string.errorMatchEmail)
+            password.requestFocus()
+            return
+        }
+
+        auth.signInWithEmailAndPassword(email.text.toString(),password.text.toString()).addOnCompleteListener(this) { task ->
+            if (task.isSuccessful) {
+                val user = auth.currentUser
+                if(user != null){
+                    db.collection("users").whereEqualTo("email",user.email).get().addOnSuccessListener { documents ->
+                        if(!documents.isEmpty){
+                            val userType = documents.documents[0].getString("userType")
+                            if(userType!=null) {
+                                if (userType == "User") {
+                                    startActivity(Intent(this, HomeUser::class.java))
+                                } else {
+                                    startActivity(Intent(this, HomeCaregiver::class.java))
+                                }
+                                finish()
+                            }
+                        }
+                    }.addOnFailureListener{ exception ->
+                        Log.w("Errore durante il recupero del tipo di utente",exception)
+                    }
+                }
+            } else {
+                Toast.makeText(this, getString(R.string.errorLogin), Toast.LENGTH_SHORT).show()
+            }
+        }
+
     }
 }

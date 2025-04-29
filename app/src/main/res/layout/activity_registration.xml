@@ -30,7 +30,7 @@
 
             <!-- Nome -->
             <EditText
-                android:id="@+id/editTextNome"
+                android:id="@+id/Name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/text_box_login"
@@ -90,7 +90,7 @@
                 android:layout_marginBottom="5dp" />
 
             <RadioGroup
-                android:id="@+id/GroupUserType"
+                android:id="@+id/UserType"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
