@@ -17,6 +17,7 @@ class DayAdapter(
 
     inner class DayViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val cardView: CardView = view.findViewById(R.id.cardView)
+        val container: View = view.findViewById(R.id.container)
         val dayNumber: TextView = view.findViewById(R.id.dayNumber)
         val dayLetter: TextView = view.findViewById(R.id.dayLetter)
     }
@@ -31,9 +32,8 @@ class DayAdapter(
         val day = days[position]
 
         with(holder) {
-            dayNumber.text = day.dayNumber  // Usa dayNumber come nella tua classe
-            dayLetter.text = day.dayLetter  // Usa dayLetter come nella tua classe
-
+            dayNumber.text = day.dayNumber
+            dayLetter.text = day.dayLetter
             updateSelectionAppearance(this, day.isSelected)
 
             cardView.setOnClickListener {
@@ -44,25 +44,27 @@ class DayAdapter(
 
     private fun handleDaySelection(newPosition: Int) {
         if (selectedPosition != newPosition) {
-            // Crea una nuova lista con gli stati aggiornati
+            val oldPosition = selectedPosition
+            selectedPosition = newPosition
+
             days = days.mapIndexed { index, day ->
                 day.copy(isSelected = index == newPosition)
             }
 
-            notifyItemChanged(selectedPosition)
+            notifyItemChanged(oldPosition)
             notifyItemChanged(newPosition)
-            selectedPosition = newPosition
+
             onDaySelected(newPosition)
         }
     }
 
     private fun updateSelectionAppearance(holder: DayViewHolder, isSelected: Boolean) {
-        with(holder) {
-            val backgroundRes = if (isSelected) R.drawable.bg_day_selected else R.drawable.bg_day_default
-            val textColor = if (isSelected) Color.WHITE else Color.BLACK
-            dayNumber.setTextColor(textColor)
-            dayLetter.setTextColor(textColor)
-        }
+        val backgroundRes = if (isSelected) R.drawable.bg_day_selected else R.drawable.bg_day_default
+        holder.container.setBackgroundResource(backgroundRes)
+
+        val textColor = Color.BLACK
+        holder.dayNumber.setTextColor(textColor)
+        holder.dayLetter.setTextColor(textColor)
     }
 
     override fun getItemCount() = days.size
