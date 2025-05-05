@@ -25,8 +25,26 @@ class HomeUser : AppCompatActivity() {
 
         val greetingText = findViewById<TextView>(R.id.greetingText)
         val user = FirebaseAuth.getInstance().currentUser
-        val username = user?.displayName ?: user?.email ?: "Utente"
-        greetingText.text = "Ciao, $username!"
+        val email = user?.email
+
+        if (email != null) {
+            val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+            db.collection("users")
+                .whereEqualTo("email", email)
+                .get()
+                .addOnSuccessListener { result ->
+                    if (!result.isEmpty) {
+                        val document = result.documents[0]
+                        val name = document.getString("name")?.replaceFirstChar { it.uppercaseChar() } ?: "Utente"
+                        greetingText.text = "Ciao, $name!"
+                    } else {
+                        greetingText.text = "Ciao, Utente!"
+                    }
+                }
+                .addOnFailureListener {
+                    greetingText.text = "Ciao, Utente!"
+                }
+        }
 
         setupDaysRecyclerView()
         setupActivitiesRecyclerView()

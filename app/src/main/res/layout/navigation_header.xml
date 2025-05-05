@@ -15,7 +15,9 @@
         android:layout_width="80dp"
         android:layout_height="80dp"
         android:layout_gravity="center"
-        android:src="@drawable/person_circle" />
+        android:src="@drawable/person_circle"
+        app:tint="@color/lightBrown" />
+        />
 
     <!-- Nome e cognome -->
     <TextView
@@ -25,7 +27,7 @@
         android:layout_gravity="center"
         android:layout_marginTop="8dp"
         android:text="Nome Cognome"
-        android:textColor="@color/darkBrown"
+        android:textColor="@color/black"
         android:textSize="18sp" />
 
     <!-- Email -->
@@ -35,6 +37,6 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:text="user@example.com"
-        android:textColor="@color/darkBrown"
+        android:textColor="@color/black"
         android:textSize="14sp" />
 </LinearLayout>
