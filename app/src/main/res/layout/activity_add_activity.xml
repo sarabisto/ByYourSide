@@ -32,6 +32,7 @@
                 android:layout_height="100dp"
                 android:layout_marginBottom="12dp"
                 android:scaleType="fitCenter"
+                app:tint="@color/darkBrown"
                 android:src="@drawable/person_circle" />
 
             <Button
