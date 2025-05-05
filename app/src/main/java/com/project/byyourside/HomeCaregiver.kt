@@ -11,7 +11,7 @@ class HomeCaregiver: BaseHomeActivity(){
     override fun getLayoutResource(): Int = R.layout.activity_home_caregiver
 
     override fun setupSpecificViews() {
-        TODO("Not yet implemented")
+
     }
 
 
