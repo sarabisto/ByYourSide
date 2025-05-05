@@ -29,9 +29,9 @@
             <ImageView
                 android:id="@+id/imagePreview"
                 android:layout_width="match_parent"
-                android:layout_height="200dp"
+                android:layout_height="100dp"
                 android:layout_marginBottom="12dp"
-                android:scaleType="centerCrop"
+                android:scaleType="fitCenter"
                 android:src="@drawable/person_circle" />
 
             <Button
@@ -80,7 +80,7 @@
                     android:layout_weight="1"
                     android:text="Parallelo"
                     android:textColor="@color/black"
-                    android:buttonTint="@color/green"
+                    android:buttonTint="@drawable/checkbox_selector"
                     android:gravity="center"
                     android:padding="12dp"/>
 
@@ -91,7 +91,7 @@
                     android:layout_weight="1"
                     android:text="Sequenziale"
                     android:textColor="@color/black"
-                    android:buttonTint="@color/green"
+                    android:buttonTint="@drawable/checkbox_selector"
                     android:gravity="center"
                     android:padding="12dp"/>
             </RadioGroup>

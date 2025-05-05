@@ -7,6 +7,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.widget.CompoundButtonCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
@@ -66,24 +68,25 @@ class AddActivity : AppCompatActivity() {
         }
     }
 
+    private fun pickImageFromGallery() {
+        TODO("Not yet implemented")
+    }
+
     private fun addSubtaskField() {
         val inflater = LayoutInflater.from(this)
         val subtaskView = inflater.inflate(R.layout.item_subtask_input, subtaskContainer, false)
 
-        val radioButton = subtaskView.findViewById<RadioButton>(R.id.radioParallel)
-        radioButton.setOnClickListener {
-            radioButton.isChecked = !radioButton.isChecked
-            radioButton.refreshDrawableState()
-        }
+        // TROVA la CheckBox dentro il layout della subtask
+        val checkbox = subtaskView.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
 
+        // APPLICA il colore verde alla spunta, solo se selezionata
+        CompoundButtonCompat.setButtonTintList(
+            checkbox,
+            ContextCompat.getColorStateList(this, R.color.checkbox_tint)
+        )
+
+        // AGGIUNGI la subtask al contenitore
         subtaskContainer.addView(subtaskView)
-    }
-
-    private fun pickImageFromGallery() {
-        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-            type = "image/*"
-        }
-        startActivityForResult(intent, PICK_IMAGE_REQUEST)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
