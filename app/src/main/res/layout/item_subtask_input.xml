@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:gravity="center_vertical">
+
+    <EditText
+        android:id="@+id/editSubtask"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:hint="Descrizione sotto-attività"
+        android:textColor="@color/black"
+        android:textColorHint="#AAAAAA"
+        android:backgroundTint="@color/lightBrown" />
+
+    <CheckBox
+        android:id="@+id/checkboxParallelSubtask"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:buttonTint="@color/checkbox_selector"
+        android:text=""
+        android:contentDescription="Completata" />
+
+    <RadioButton
+        android:id="@+id/radioParallel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/black"
+        android:buttonTint="@color/green"
+        android:padding="8dp"/>
+
+</LinearLayout>
