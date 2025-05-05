@@ -25,7 +25,7 @@ class Login : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
-
+        startActivity(Intent(this, AddActivity::class.java))
         auth = FirebaseAuth.getInstance()
 
         val signUp = findViewById<Button>(R.id.buttonCreateAccount)

@@ -15,10 +15,4 @@
         android:icon="@drawable/logout_24px"
         app:showAsAction="never"
     />
->
-
-
-
-
-
 </menu>

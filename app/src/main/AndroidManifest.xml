@@ -24,6 +24,8 @@
         <activity android:name=".Registration" />
         <activity android:name=".HomeUser" />
         <activity android:name=".HomeCaregiver" />
+        <activity android:name=".AddActivity" />
+
 
     </application>
 
