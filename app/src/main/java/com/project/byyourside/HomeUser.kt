@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 
-class HomeUser : AppCompatActivity() {
+class HomeUser : BaseHomeActivity() {
 
     // Modello dati per le attività (mantenuto qui poiché specifico di questa schermata)
     data class Activity(
@@ -19,47 +19,21 @@ class HomeUser : AppCompatActivity() {
 
     private lateinit var activityAdapter: ActivityAdapter
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_home_user)
+    override fun getLayoutResource(): Int = R.layout.activity_home_user
 
-        val greetingText = findViewById<TextView>(R.id.greetingText)
-        val user = FirebaseAuth.getInstance().currentUser
-        val email = user?.email
-
-        if (email != null) {
-            val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
-            db.collection("users")
-                .whereEqualTo("email", email)
-                .get()
-                .addOnSuccessListener { result ->
-                    if (!result.isEmpty) {
-                        val document = result.documents[0]
-                        val name = document.getString("name")?.replaceFirstChar { it.uppercaseChar() } ?: "Utente"
-                        greetingText.text = "Ciao, $name!"
-                    } else {
-                        greetingText.text = "Ciao, Utente!"
-                    }
-                }
-                .addOnFailureListener {
-                    greetingText.text = "Ciao, Utente!"
-                }
-        }
-
+    override fun setupSpecificViews() {
         setupDaysRecyclerView()
         setupActivitiesRecyclerView()
     }
 
     private fun setupDaysRecyclerView() {
         val daysRecyclerView = findViewById<RecyclerView>(R.id.daysRecyclerView)
-
+        daysRecyclerView.isNestedScrollingEnabled = false
         daysRecyclerView.layoutManager = LinearLayoutManager(
             this,
             LinearLayoutManager.HORIZONTAL,
             false
-        ).apply {
-            // Configurazione aggiuntiva se necessaria
-        }
+        )
 
         // Lista dei giorni usando la classe Day da Day.kt
         val days = listOf(
@@ -72,10 +46,9 @@ class HomeUser : AppCompatActivity() {
             Day(dayNumber = "07", dayLetter = "D", isSelected = false)
         )
 
-        val dayAdapter = DayAdapter(days) { selectedDayIndex ->
+        daysRecyclerView.adapter = DayAdapter(days) { selectedDayIndex ->
             updateActivitiesForDay(selectedDayIndex)
         }
-        daysRecyclerView.adapter = dayAdapter
     }
 
     private fun setupActivitiesRecyclerView() {

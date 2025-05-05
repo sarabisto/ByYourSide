@@ -16,8 +16,6 @@ class DayAdapter(
     private var selectedPosition = days.indexOfFirst { it.isSelected }
 
     inner class DayViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val cardView: CardView = view.findViewById(R.id.cardView)
-        val container: View = view.findViewById(R.id.container)
         val dayNumber: TextView = view.findViewById(R.id.dayNumber)
         val dayLetter: TextView = view.findViewById(R.id.dayLetter)
     }
@@ -30,13 +28,17 @@ class DayAdapter(
 
     override fun onBindViewHolder(holder: DayViewHolder, position: Int) {
         val day = days[position]
-
         with(holder) {
             dayNumber.text = day.dayNumber
             dayLetter.text = day.dayLetter
-            updateSelectionAppearance(this, day.isSelected)
+            itemView.setBackgroundResource(
+                if(day.isSelected) R.drawable.bg_day_selected
+                else R.drawable.bg_day_default
+            )
+            holder.dayNumber.setTextColor(Color.BLACK)
+            holder.dayLetter.setTextColor(Color.BLACK)
 
-            cardView.setOnClickListener {
+            itemView.setOnClickListener {
                 handleDaySelection(position)
             }
         }
@@ -47,10 +49,6 @@ class DayAdapter(
             val oldPosition = selectedPosition
             selectedPosition = newPosition
 
-            days = days.mapIndexed { index, day ->
-                day.copy(isSelected = index == newPosition)
-            }
-
             notifyItemChanged(oldPosition)
             notifyItemChanged(newPosition)
 
@@ -58,20 +56,6 @@ class DayAdapter(
         }
     }
 
-    private fun updateSelectionAppearance(holder: DayViewHolder, isSelected: Boolean) {
-        val backgroundRes = if (isSelected) R.drawable.bg_day_selected else R.drawable.bg_day_default
-        holder.container.setBackgroundResource(backgroundRes)
-
-        val textColor = Color.BLACK
-        holder.dayNumber.setTextColor(textColor)
-        holder.dayLetter.setTextColor(textColor)
-    }
-
     override fun getItemCount() = days.size
 
-    fun updateDays(newDays: List<Day>) {
-        days = newDays
-        selectedPosition = newDays.indexOfFirst { it.isSelected }
-        notifyDataSetChanged()
-    }
 }
