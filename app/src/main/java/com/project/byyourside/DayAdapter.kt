@@ -46,6 +46,21 @@ class DayAdapter(
 
     private fun handleDaySelection(newPosition: Int) {
         if (selectedPosition != newPosition) {
+            // Copia la lista in una mutabile
+            val mutableDays = days.toMutableList()
+
+            // Deseleziona il precedente
+            if (selectedPosition in mutableDays.indices) {
+                val oldDay = mutableDays[selectedPosition]
+                mutableDays[selectedPosition] = oldDay.copy(isSelected = false)
+            }
+
+            // Seleziona il nuovo
+            val newDay = mutableDays[newPosition]
+            mutableDays[newPosition] = newDay.copy(isSelected = true)
+
+            // Aggiorna lista e stato
+            days = mutableDays
             val oldPosition = selectedPosition
             selectedPosition = newPosition
 
