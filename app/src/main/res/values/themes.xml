@@ -3,6 +3,10 @@
     <style name="Base.Theme.ByYourSide" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+        <item name="colorControlActivated">@color/green</item>
+        <item name="colorOnSurface">@color/black</item>
+
     </style>
 
     <style name="Theme.ByYourSide" parent="Base.Theme.ByYourSide" />

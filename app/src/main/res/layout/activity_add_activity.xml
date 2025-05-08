@@ -22,6 +22,7 @@
                 android:textColor="@color/black"
                 android:textSize="24sp"
                 android:textStyle="bold"
+                android:gravity="center"
                 android:layout_marginBottom="16dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
@@ -37,11 +38,12 @@
 
             <Button
                 android:id="@+id/buttonPickImage"
-                android:text="Scegli immagine"
-                android:textColor="@color/black"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:backgroundTint="@color/lightBrown"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:text="Scegli immagine"
+                android:layout_gravity="center"
+                android:textColor="@color/black" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
@@ -67,35 +69,6 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- RadioGroup con due scelte -->
-            <RadioGroup
-                android:id="@+id/radioGroupParallel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="12dp">
-
-                <RadioButton
-                    android:id="@+id/radioParallelYes"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Parallelo"
-                    android:textColor="@color/black"
-                    android:buttonTint="@drawable/checkbox_selector"
-                    android:gravity="center"
-                    android:padding="12dp"/>
-
-                <RadioButton
-                    android:id="@+id/radioParallelNo"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Sequenziale"
-                    android:textColor="@color/black"
-                    android:buttonTint="@drawable/checkbox_selector"
-                    android:gravity="center"
-                    android:padding="12dp"/>
-            </RadioGroup>
 
             <!-- Titolo + FAB -->
             <LinearLayout

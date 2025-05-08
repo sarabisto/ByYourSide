@@ -25,4 +25,9 @@
     <string name="errorUserType">Select a User Type</string>
     <string name="errorName">Please Enter Name</string>
     <string name="errorSurname">Please Enter Surname</string>
+    <string name="full_name_format">%1$s %2$s</string>
+    <string name="greeting_message">Ciao, %s!</string>
+    <string name="icon_profile">Icon Profile</string>
+    <string name="nameSurnameTextDefault">Nome Cognome</string>
+    <string name="emailTextDefault">user@example.com</string>
 </resources>
