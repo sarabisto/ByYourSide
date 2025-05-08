@@ -6,9 +6,7 @@ import android.os.Bundle
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.view.menu.MenuView.ItemView
 import androidx.core.view.GravityCompat
-import androidx.credentials.webauthn.Cbor
 import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.navigation.NavigationView
 import com.google.firebase.auth.FirebaseAuth
@@ -30,12 +28,12 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     abstract fun getLayoutResource(): Int
     abstract fun setupSpecificViews()
 
-    fun setupCommonViews(){
+    private fun setupCommonViews(){
         navigationDrawer()
         natigationListener()
     }
 
-    fun navigationDrawer(){
+    private fun navigationDrawer(){
 
         drawerLayout = findViewById(R.id.drawer_layout)
         navigationView = findViewById(R.id.navigationView)
@@ -50,7 +48,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, callback)
     }
 
-    val callback = object : OnBackPressedCallback(true) {
+    private val callback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             if (::drawerLayout.isInitialized && drawerLayout.isDrawerOpen(GravityCompat.START)) {
                 drawerLayout.closeDrawer(GravityCompat.START)
@@ -61,7 +59,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         }
     }
 
-    fun natigationListener(){
+    private fun natigationListener(){
         navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.action_logout -> {
@@ -94,12 +92,16 @@ abstract class BaseHomeActivity:AppCompatActivity() {
             .show()
     }
 
-    fun setupGreetingText(){
+    private fun setupGreetingText(){
         val greetingText = findViewById<TextView>(R.id.greetingText)
-        // Ottieni un riferimento al menu della NavigationView
+
+        val headerView = navigationView.getHeaderView(0)
+        val nameSurnameText = headerView.findViewById<TextView>(R.id.textViewName)
+        val emailText = headerView.findViewById<TextView>(R.id.textViewEmail)
+
         val menu = navigationView.menu
-        // Trova l'elemento del menu per ID
         val searchMenuItem = menu.findItem(R.id.action_search)
+
         val user = FirebaseAuth.getInstance().currentUser
         val email = user?.email
 
@@ -112,17 +114,21 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                     if (!result.isEmpty) {
                         val document = result.documents[0]
                         val name = document.getString("name")?.replaceFirstChar { it.uppercaseChar() } ?: "Utente"
-                        greetingText.text = "Ciao, $name!"
+                        val surname = document.getString("surname")?.replaceFirstChar { it.uppercaseChar() } ?: "Utente"
+                        greetingText.text = getString(R.string.greeting_message, name)
 
                         val userType = document.getString("userType") ?: "user"
                         searchMenuItem?.title = if (userType == "User") "Cerca Caregiver" else "Cerca Utente"
 
+                        nameSurnameText.text = getString(R.string.full_name_format, name, surname)
+                        emailText.text = email
+
                     } else {
-                        greetingText.text = "Ciao, Utente!"
+                        greetingText.text = getString(R.string.greeting_message, "Utente")
                     }
                 }
                 .addOnFailureListener {
-                    greetingText.text = "Ciao, Utente!"
+                    greetingText.text = getString(R.string.greeting_message, "Utente")
                 }
         }
     }

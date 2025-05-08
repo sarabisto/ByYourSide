@@ -1,14 +1,12 @@
 package com.project.byyourside
 
-import android.app.Activity
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.widget.CompoundButtonCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
@@ -18,9 +16,6 @@ class AddActivity : AppCompatActivity() {
 
     private lateinit var editTitle: EditText
     private lateinit var editDescription: EditText
-    private lateinit var radioGroupParallel: RadioGroup
-    private lateinit var radioParallelYes: RadioButton
-    private lateinit var radioParallelNo: RadioButton
     private lateinit var subtaskContainer: LinearLayout
     private lateinit var buttonPickImage: Button
     private lateinit var imagePreview: ImageView
@@ -28,7 +23,13 @@ class AddActivity : AppCompatActivity() {
     private lateinit var buttonAddSubtask: ImageButton
 
     private var selectedImageUri: Uri? = null
-    private val PICK_IMAGE_REQUEST = 1001
+
+    private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()){
+        uri -> if(uri != null){
+            selectedImageUri = uri
+            imagePreview.setImageURI(selectedImageUri)
+        }
+    }
 
     private val db = FirebaseFirestore.getInstance()
     private val storage = FirebaseStorage.getInstance()
@@ -40,9 +41,6 @@ class AddActivity : AppCompatActivity() {
 
         editTitle = findViewById(R.id.Title)
         editDescription = findViewById(R.id.Description)
-        radioGroupParallel = findViewById(R.id.radioGroupParallel)
-        radioParallelYes = findViewById(R.id.radioParallelYes)
-        radioParallelNo = findViewById(R.id.radioParallelNo)
         subtaskContainer = findViewById(R.id.subtaskContainer)
         buttonPickImage = findViewById(R.id.buttonPickImage)
         imagePreview = findViewById(R.id.imagePreview)
@@ -69,7 +67,7 @@ class AddActivity : AppCompatActivity() {
     }
 
     private fun pickImageFromGallery() {
-        TODO("Not yet implemented")
+        imagePickerLauncher.launch("image/*")
     }
 
     private fun addSubtaskField() {
@@ -80,22 +78,19 @@ class AddActivity : AppCompatActivity() {
         val checkbox = subtaskView.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
 
         // APPLICA il colore verde alla spunta, solo se selezionata
-        CompoundButtonCompat.setButtonTintList(
-            checkbox,
-            ContextCompat.getColorStateList(this, R.color.checkbox_tint)
-        )
+        checkbox.buttonTintList = ContextCompat.getColorStateList(this, R.color.checkbox_tint)
 
+        checkbox.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                Toast.makeText(
+                    this,
+                    "Questa attività verrà svolta in parallelo",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
         // AGGIUNGI la subtask al contenitore
         subtaskContainer.addView(subtaskView)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-
-        if (requestCode == PICK_IMAGE_REQUEST && resultCode == Activity.RESULT_OK && data != null) {
-            selectedImageUri = data.data
-            imagePreview.setImageURI(selectedImageUri)
-        }
     }
 
     private fun uploadImageAndSaveData() {
@@ -116,7 +111,6 @@ class AddActivity : AppCompatActivity() {
     private fun saveActivityData(imageUrl: String?) {
         val title = editTitle.text.toString().trim()
         val description = editDescription.text.toString().trim()
-        val isParallel = radioGroupParallel.checkedRadioButtonId == R.id.radioParallelYes
 
         if (title.isEmpty()) {
             Toast.makeText(this, "Inserisci un titolo", Toast.LENGTH_SHORT).show()
@@ -127,7 +121,6 @@ class AddActivity : AppCompatActivity() {
             "title" to title,
             "description" to description,
             "userId" to currentUser?.uid,
-            "parallel" to isParallel,
             "imageUrl" to imageUrl,
             "timestamp" to com.google.firebase.Timestamp.now()
         )

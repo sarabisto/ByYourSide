@@ -21,13 +21,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:buttonTint="@drawable/checkbox_selector" />
-
-    <CheckBox
-        android:id="@+id/checkboxParallel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:buttonTint="@color/checkbox_tint"
-        android:padding="8dp"/>
+        />
 
 </LinearLayout>
