@@ -33,7 +33,7 @@
         android:fitsSystemWindows="true"
         android:paddingTop="64dp"
         app:headerLayout="@layout/navigation_header"
-        app:menu="@menu/navigation_caregiver_menu" />
+        app:menu="@menu/navigation_menu" />
 
 
 </androidx.drawerlayout.widget.DrawerLayout>
