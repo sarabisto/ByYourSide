@@ -23,6 +23,13 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
+        !-- Bottom Navigation -->
+        <include
+            android:id="@+id/bottom_bar"
+            layout="@layout/bottom_navigation"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
     </FrameLayout>
 
     <com.google.android.material.navigation.NavigationView
