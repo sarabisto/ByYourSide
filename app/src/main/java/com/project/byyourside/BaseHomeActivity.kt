@@ -137,11 +137,12 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                                         val caregiverId = relazione.getString("caregiverId")
                                         if (caregiverId != null) {
                                             db.collection("users")
-                                                .document(caregiverId)
+                                                .whereEqualTo("email", caregiverId)
                                                 .get()
-                                                .addOnSuccessListener { caregiverDoc ->
-                                                    val caregiverName = caregiverDoc.getString("name")?.replaceFirstChar { it.uppercaseChar() } ?: ""
-                                                    val caregiverSurname = caregiverDoc.getString("surname")?.replaceFirstChar { it.uppercaseChar() } ?: ""
+                                                .addOnSuccessListener { result ->
+                                                    val document = result.documents[0]
+                                                    val caregiverName = document.getString("name")?.replaceFirstChar { it.uppercaseChar() } ?: ""
+                                                    val caregiverSurname = document.getString("surname")?.replaceFirstChar { it.uppercaseChar() } ?: ""
                                                     caregiverInfoText.text = "Caregiver: $caregiverName $caregiverSurname"
                                                 }
                                                 .addOnFailureListener {

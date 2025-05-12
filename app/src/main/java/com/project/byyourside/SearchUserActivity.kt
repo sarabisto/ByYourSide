@@ -20,7 +20,7 @@ class SearchUserActivity : AppCompatActivity() {
     private var selectedUser: User? = null
 
     private val db = FirebaseFirestore.getInstance()
-    private val currentCaregiverId = FirebaseAuth.getInstance().currentUser?.uid
+    private val currentCaregiverId = FirebaseAuth.getInstance().currentUser?.email
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,7 +40,7 @@ class SearchUserActivity : AppCompatActivity() {
 
         confirmButton.setOnClickListener {
             selectedUser?.let { user ->
-                saveRelation(user.id)
+                saveRelation(user.email)
             }
         }
 
@@ -66,19 +66,18 @@ class SearchUserActivity : AppCompatActivity() {
             }
     }
 
-    private fun saveRelation(userId: String) {
+    private fun saveRelation(userEmail: String) {
         if (currentCaregiverId == null) return
 
         val data = mapOf(
-            "userId" to userId,
+            "userId" to userEmail,
             "caregiverId" to currentCaregiverId
         )
 
         db.collection("relazioni")
-            .document(userId)
+            .document()
             .set(data)
             .addOnSuccessListener {
-                Toast.makeText(this, "Utente assegnato", Toast.LENGTH_SHORT).show()
                 finish() // torna alla home
             }
             .addOnFailureListener {

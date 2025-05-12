@@ -66,7 +66,7 @@ class AddActivity : AppCompatActivity() {
     }
 
     private fun loadAssiciatedUsers() {
-        currentUser?.uid?.let { caregiverId ->
+        currentUser?.email?.let { caregiverId ->
             db.collection("relazioni")
                 .whereEqualTo("caregiverId", caregiverId)
                 .get()
@@ -75,18 +75,21 @@ class AddActivity : AppCompatActivity() {
 
                     if (userIds.isNotEmpty()) {
                         db.collection("users")
-                            .whereIn("uid", userIds)
+                            .whereIn("email", userIds)
                             .get()
                             .addOnSuccessListener { userDocs ->
                                 usersList.clear()
                                 userDocs.forEach { doc ->
                                     val name = doc.getString("name") ?: ""
                                     val surname = doc.getString("surname") ?: ""
-                                    usersList.add(Pair(doc.id, "$name $surname"))
+                                    usersList.add(Pair(doc.getString("email") ?: "", "$name $surname"))
                                 }
 
                                 setupUserDropdown()
                             }
+                    }
+                    else{
+                        Toast.makeText(this, "Nessun utente associato trovato", Toast.LENGTH_SHORT).show()
                     }
                 }
         }
@@ -186,7 +189,7 @@ class AddActivity : AppCompatActivity() {
             val activityData = hashMapOf(
                 "title" to editTitle.text.toString().trim(),
                 "description" to editDescription.text.toString().trim(),
-                "caregiverId" to currentUser?.uid,
+                "caregiverId" to currentUser?.email,
                 "userId" to selectedUserId,
                 "imageUrl" to imageUrl,
                 "startTime" to com.google.firebase.Timestamp.now(),

@@ -45,8 +45,8 @@ class SearchCaregiverActivity : AppCompatActivity() {
 
                 // Salva la relazione
                 val relazione = hashMapOf(
-                    "userId" to currentUser.uid,
-                    "caregiverId" to caregiver.id
+                    "userId" to currentUser.email,
+                    "caregiverId" to caregiver.email
                 )
 
                 db.collection("relazioni")
