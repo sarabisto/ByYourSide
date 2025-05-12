@@ -41,4 +41,15 @@
         android:text="@string/emailTextDefault"
         android:textColor="@color/black"
         android:textSize="14sp" />
+
+    <!-- Info caregiver -->
+    <TextView
+        android:id="@+id/textViewCaregiverInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text=""
+        android:textStyle="italic"
+        android:textColor="@color/black"
+        android:layout_marginTop="6dp" />
 </LinearLayout>

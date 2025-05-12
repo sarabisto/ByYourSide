@@ -67,10 +67,11 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                     true
                 }
                 R.id.action_search -> {
-                    if (menuItem.title == "Cerca Caregiver") {
-                        startActivity(Intent(this, HomeCaregiver::class.java))
-                    } else {
-                        startActivity(Intent(this, HomeCaregiver::class.java))
+                    val menuItemTitle = menuItem.title.toString()
+                    if (menuItemTitle == "Cerca Caregiver") {
+                        startActivity(Intent(this, SearchCaregiverActivity::class.java))
+                    } else if (menuItemTitle == "Cerca Utente") {
+                        startActivity(Intent(this, SearchUserActivity::class.java))
                     }
                     true
                 }
@@ -123,6 +124,37 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                         nameSurnameText.text = getString(R.string.full_name_format, name, surname)
                         emailText.text = email
 
+                        val caregiverInfoText = headerView.findViewById<TextView>(R.id.textViewCaregiverInfo)
+                        val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+                        if (userId != null) {
+                            db.collection("relazioni")
+                                .document(userId)
+                                .get()
+                                .addOnSuccessListener { relazione ->
+                                    if (relazione.exists()) {
+                                        searchMenuItem?.isVisible = false
+                                        val caregiverId = relazione.getString("caregiverId")
+                                        if (caregiverId != null) {
+                                            db.collection("users")
+                                                .document(caregiverId)
+                                                .get()
+                                                .addOnSuccessListener { caregiverDoc ->
+                                                    val caregiverName = caregiverDoc.getString("name")?.replaceFirstChar { it.uppercaseChar() } ?: ""
+                                                    val caregiverSurname = caregiverDoc.getString("surname")?.replaceFirstChar { it.uppercaseChar() } ?: ""
+                                                    caregiverInfoText.text = "Caregiver: $caregiverName $caregiverSurname"
+                                                }
+                                                .addOnFailureListener {
+                                                    caregiverInfoText.text = "Caregiver assegnato"
+                                                }
+                                        } else {
+                                            caregiverInfoText.text = "Caregiver assegnato"
+                                        }
+                                    } else {
+                                        caregiverInfoText.text = ""
+                                    }
+                                }
+                        }
                     } else {
                         greetingText.text = getString(R.string.greeting_message, "Utente")
                     }
