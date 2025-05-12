@@ -1,5 +1,6 @@
 package com.project.byyourside
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -21,8 +22,11 @@ class AddActivity : AppCompatActivity() {
     private lateinit var imagePreview: ImageView
     private lateinit var buttonSaveActivity: Button
     private lateinit var buttonAddSubtask: ImageButton
+    private lateinit var autoCompleteUser: AutoCompleteTextView
 
     private var selectedImageUri: Uri? = null
+    private var selectedUserId: String? = null
+    private val usersList = mutableListOf<Pair<String, String>>()
 
     private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()){
         uri -> if(uri != null){
@@ -39,6 +43,18 @@ class AddActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_activity)
 
+        //inizializza le view
+        initViews()
+        //carica lista utenti associati
+        loadAssiciatedUsers()
+        //setup listeners
+        setupListeners()
+        //aggiunge 3 campi sottotask
+        repeat(3) { addSubtaskField() }
+
+    }
+
+    private fun initViews() {
         editTitle = findViewById(R.id.Title)
         editDescription = findViewById(R.id.Description)
         subtaskContainer = findViewById(R.id.subtaskContainer)
@@ -46,9 +62,50 @@ class AddActivity : AppCompatActivity() {
         imagePreview = findViewById(R.id.imagePreview)
         buttonSaveActivity = findViewById(R.id.buttonSaveActivity)
         buttonAddSubtask = findViewById(R.id.buttonAddSubtask)
+        autoCompleteUser = findViewById(R.id.autoCompleteUser)
+    }
 
-        repeat(3) { addSubtaskField() }
+    private fun loadAssiciatedUsers() {
+        currentUser?.uid?.let { caregiverId ->
+            db.collection("relazioni")
+                .whereEqualTo("caregiverId", caregiverId)
+                .get()
+                .addOnSuccessListener { documents ->
+                    val userIds = documents.map { it.getString("userId") ?: "" }
 
+                    if (userIds.isNotEmpty()) {
+                        db.collection("users")
+                            .whereIn("uid", userIds)
+                            .get()
+                            .addOnSuccessListener { userDocs ->
+                                usersList.clear()
+                                userDocs.forEach { doc ->
+                                    val name = doc.getString("name") ?: ""
+                                    val surname = doc.getString("surname") ?: ""
+                                    usersList.add(Pair(doc.id, "$name $surname"))
+                                }
+
+                                setupUserDropdown()
+                            }
+                    }
+                }
+        }
+    }
+
+    private fun setupUserDropdown() {
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_dropdown_item_1line,
+            usersList.map { it.second }
+        )
+
+        autoCompleteUser.setAdapter(adapter)
+        autoCompleteUser.setOnItemClickListener { _, _, position, _ ->
+            selectedUserId = usersList[position].first
+        }
+    }
+
+    private fun setupListeners(){
         buttonAddSubtask.setOnClickListener {
             addSubtaskField()
         }
@@ -64,6 +121,22 @@ class AddActivity : AppCompatActivity() {
                 saveActivityData(imageUrl = null)
             }
         }
+    }
+
+    private fun validateForm(): Boolean {
+        if(editTitle.text.toString().trim().isEmpty()){
+            Toast.makeText(this, "Inserisci un titolo", Toast.LENGTH_SHORT).show()
+            return false;
+        }
+        if(selectedUserId == null){
+            Toast.makeText(this, "Seleziona un utente", Toast.LENGTH_SHORT).show()
+            return false;
+        }
+        if(editDescription.text.toString().trim().isEmpty()){
+            Toast.makeText(this, "Inserisci una descrizione", Toast.LENGTH_SHORT).show()
+            return false;
+        }
+        return true;
     }
 
     private fun pickImageFromGallery() {
@@ -109,30 +182,25 @@ class AddActivity : AppCompatActivity() {
     }
 
     private fun saveActivityData(imageUrl: String?) {
-        val title = editTitle.text.toString().trim()
-        val description = editDescription.text.toString().trim()
-
-        if (title.isEmpty()) {
-            Toast.makeText(this, "Inserisci un titolo", Toast.LENGTH_SHORT).show()
-            return
+        if(validateForm()){
+            val activityData = hashMapOf(
+                "title" to editTitle.text.toString().trim(),
+                "description" to editDescription.text.toString().trim(),
+                "caregiverId" to currentUser?.uid,
+                "userId" to selectedUserId,
+                "imageUrl" to imageUrl,
+                "startTime" to com.google.firebase.Timestamp.now(),
+                "endTime" to ""
+            )
+            db.collection("activities")
+                .add(activityData)
+                .addOnSuccessListener { activityRef ->
+                    saveSubtasks(activityRef.id)
+                }
+                .addOnFailureListener {
+                    Toast.makeText(this, "Errore nel salvataggio dell'attività", Toast.LENGTH_SHORT).show()
+                }
         }
-
-        val activityData = hashMapOf(
-            "title" to title,
-            "description" to description,
-            "userId" to currentUser?.uid,
-            "imageUrl" to imageUrl,
-            "timestamp" to com.google.firebase.Timestamp.now()
-        )
-
-        db.collection("activities")
-            .add(activityData)
-            .addOnSuccessListener { activityRef ->
-                saveSubtasks(activityRef.id)
-            }
-            .addOnFailureListener {
-                Toast.makeText(this, "Errore nel salvataggio dell'attività", Toast.LENGTH_SHORT).show()
-            }
     }
 
     private fun saveSubtasks(activityId: String) {
@@ -148,7 +216,10 @@ class AddActivity : AppCompatActivity() {
                 val subtaskData = hashMapOf(
                     "description" to text,
                     "parallel" to checkbox.isChecked,
-                    "activityId" to activityId
+                    "isCompleted" to false,
+                    "activityId" to activityId,
+                    "startTime" to com.google.firebase.Timestamp.now(),
+                    "endTime" to ""
                 )
                 subtasks.add(subtaskData)
             }
@@ -163,7 +234,7 @@ class AddActivity : AppCompatActivity() {
         batch.commit()
             .addOnSuccessListener {
                 Toast.makeText(this, "Attività salvata con successo", Toast.LENGTH_SHORT).show()
-                finish()
+                startActivity(Intent(this, HomeCaregiver::class.java))
             }
             .addOnFailureListener {
                 Toast.makeText(this, "Errore nel salvataggio delle sotto-attività", Toast.LENGTH_SHORT).show()

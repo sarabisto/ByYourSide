@@ -33,7 +33,7 @@
                 android:layout_height="100dp"
                 android:layout_marginBottom="12dp"
                 android:scaleType="fitCenter"
-                app:tint="@color/darkBrown"
+                android:adjustViewBounds="true"
                 android:src="@drawable/person_circle" />
 
             <Button
@@ -68,7 +68,20 @@
                     android:layout_height="wrap_content"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- RadioGroup con due scelte -->
+            <!-- Nuovo: Selezione utente -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:hint="Seleziona utente">
+
+                <AutoCompleteTextView
+                    android:id="@+id/autoCompleteUser"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"/>
+            </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Titolo + FAB -->
             <LinearLayout
