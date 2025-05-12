@@ -25,6 +25,9 @@
         <activity android:name=".HomeUser" />
         <activity android:name=".HomeCaregiver" />
         <activity android:name=".AddActivity" />
+        <activity android:name=".ChatActivity" />
+        <activity android:name=".SearchCaregiverActivity" />
+        <activity android:name=".SearchUserActivity" />
 
 
     </application>

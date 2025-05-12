@@ -1,8 +1,10 @@
 package com.project.byyourside
 
 import DayAdapter
+import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -24,6 +26,26 @@ class HomeUser : BaseHomeActivity() {
     override fun setupSpecificViews() {
         setupDaysRecyclerView()
         setupActivitiesRecyclerView()
+
+        val bottomNav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)
+
+        bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_chat -> {
+                    startActivity(Intent(this, ChatActivity::class.java))
+                    true
+                }
+                R.id.nav_notifications -> {
+                    Toast.makeText(this, "Notifiche (coming soon)", Toast.LENGTH_SHORT).show()
+                    true
+                }
+                R.id.nav_rewards -> {
+                    Toast.makeText(this, "Premi (coming soon)", Toast.LENGTH_SHORT).show()
+                    true
+                }
+                else -> false
+            }
+        }
     }
 
     private fun setupDaysRecyclerView() {
@@ -66,6 +88,7 @@ class HomeUser : BaseHomeActivity() {
 
         updateActivitiesForDay(0) // Carica le attività del primo giorno
     }
+
 
     // Lista completa di attività per tutti i 7 giorni
     private val activityListForDay = listOf(
