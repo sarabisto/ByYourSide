@@ -4,8 +4,20 @@
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
 
-        <item name="colorControlActivated">@color/green</item>
+        <item name="colorControlActivated">@color/lightBrown</item>
         <item name="colorOnSurface">@color/black</item>
+
+        <!-- Colore intestazione del DatePicker -->
+        <item name="colorPrimary">@color/darkBrown</item>
+
+        <!-- Colore di sfondo del calendario -->
+        <item name="colorSurface">@color/white</item>
+
+        <!-- Colore del testo sull’intestazione (es. mese/anno) -->
+        <item name="colorOnPrimary">@color/black</item>
+
+        <!-- Colore per elementi selezionati (es. giorno selezionato) -->
+        <item name="colorSecondary">@color/darkBrown</item>
 
     </style>
 
