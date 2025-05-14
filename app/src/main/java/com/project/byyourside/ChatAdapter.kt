@@ -1,32 +1,52 @@
+import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.project.byyourside.R
 
 class ChatAdapter(
     private val messages: List<ChatMessage>,
     private val currentUserId: String
-) : RecyclerView.Adapter<ChatAdapter.MessageViewHolder>() {
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    inner class MessageViewHolder(val textView: TextView) : RecyclerView.ViewHolder(textView)
+    private val VIEW_TYPE_SENT = 1
+    private val VIEW_TYPE_RECEIVED = 2
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MessageViewHolder {
-        val textView = TextView(parent.context).apply {
-            setPadding(12, 8, 12, 8)
-            background = ContextCompat.getDrawable(context, if (viewType == 0) R.drawable.bg_msg_user else R.drawable.bg_msg_other)
-            setTextColor(ContextCompat.getColor(context, android.R.color.black))
+    override fun getItemViewType(position: Int): Int {
+        return if (messages[position].senderId == currentUserId) VIEW_TYPE_SENT else VIEW_TYPE_RECEIVED
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == VIEW_TYPE_SENT) {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_chat_sent, parent, false)
+            SentMessageViewHolder(view)
+        } else {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_chat_received, parent, false)
+            ReceivedMessageViewHolder(view)
         }
-        return MessageViewHolder(textView)
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val message = messages[position]
+        if (holder is SentMessageViewHolder) {
+            holder.messageView.text = message.text
+        } else if (holder is ReceivedMessageViewHolder) {
+            holder.senderView.text = message.nome
+            holder.messageView.text = message.text
+        }
     }
 
     override fun getItemCount(): Int = messages.size
 
-    override fun onBindViewHolder(holder: MessageViewHolder, position: Int) {
-        holder.textView.text = messages[position].text
+    inner class SentMessageViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val messageView: TextView = view.findViewById(R.id.textViewMessage)
     }
 
-    override fun getItemViewType(position: Int): Int {
-        return if (messages[position].senderId == currentUserId) 0 else 1
+    inner class ReceivedMessageViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val senderView: TextView = view.findViewById(R.id.textViewSender)
+        val messageView: TextView = view.findViewById(R.id.textViewMessage)
     }
 }

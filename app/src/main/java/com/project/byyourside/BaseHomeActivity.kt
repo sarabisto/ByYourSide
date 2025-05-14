@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
@@ -30,7 +31,9 @@ abstract class BaseHomeActivity:AppCompatActivity() {
 
     private fun setupCommonViews(){
         navigationDrawer()
-        natigationListener()
+        navigationListener()
+        bottomNavigationListener()
+
     }
 
     private fun navigationDrawer(){
@@ -59,7 +62,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         }
     }
 
-    private fun natigationListener(){
+    private fun navigationListener(){
         navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.action_logout -> {
@@ -125,34 +128,46 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                         emailText.text = email
 
                         val caregiverInfoText = headerView.findViewById<TextView>(R.id.textViewCaregiverInfo)
-                        val userId = FirebaseAuth.getInstance().currentUser?.uid
 
-                        if (userId != null) {
+                        if (user != null && userType == "User") {
                             db.collection("relazioni")
-                                .document(userId)
+                                .whereEqualTo("userId", email)
                                 .get()
                                 .addOnSuccessListener { relazione ->
-                                    if (relazione.exists()) {
-                                        searchMenuItem?.isVisible = false
-                                        val caregiverId = relazione.getString("caregiverId")
-                                        if (caregiverId != null) {
-                                            db.collection("users")
-                                                .whereEqualTo("email", caregiverId)
-                                                .get()
-                                                .addOnSuccessListener { result ->
-                                                    val document = result.documents[0]
-                                                    val caregiverName = document.getString("name")?.replaceFirstChar { it.uppercaseChar() } ?: ""
-                                                    val caregiverSurname = document.getString("surname")?.replaceFirstChar { it.uppercaseChar() } ?: ""
-                                                    caregiverInfoText.text = "Caregiver: $caregiverName $caregiverSurname"
-                                                }
-                                                .addOnFailureListener {
-                                                    caregiverInfoText.text = "Caregiver assegnato"
-                                                }
-                                        } else {
-                                            caregiverInfoText.text = "Caregiver assegnato"
-                                        }
-                                    } else {
+                                    if (relazione.isEmpty) {
                                         caregiverInfoText.text = ""
+                                    } else {
+                                        val relazione = relazione.documents[0]
+                                        if (relazione.exists()) {
+                                            searchMenuItem?.isVisible = false
+                                            val caregiverId = relazione.getString("caregiverId")
+                                            if (caregiverId != null) {
+                                                db.collection("users")
+                                                    .whereEqualTo("email", caregiverId)
+                                                    .get()
+                                                    .addOnSuccessListener { result ->
+                                                        val document = result.documents[0]
+                                                        val caregiverName =
+                                                            document.getString("name")
+                                                                ?.replaceFirstChar { it.uppercaseChar() }
+                                                                ?: ""
+                                                        val caregiverSurname =
+                                                            document.getString("surname")
+                                                                ?.replaceFirstChar { it.uppercaseChar() }
+                                                                ?: ""
+                                                        caregiverInfoText.text =
+                                                            "Caregiver: $caregiverName $caregiverSurname"
+                                                    }
+                                                    .addOnFailureListener {
+                                                        caregiverInfoText.text =
+                                                            "Caregiver assegnato"
+                                                    }
+                                            } else {
+                                                caregiverInfoText.text = "Caregiver assegnato"
+                                            }
+                                        } else {
+                                            caregiverInfoText.text = ""
+                                        }
                                     }
                                 }
                         }
@@ -163,6 +178,29 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                 .addOnFailureListener {
                     greetingText.text = getString(R.string.greeting_message, "Utente")
                 }
+        }
+    }
+
+    private fun bottomNavigationListener(){
+
+        val bottomNav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)
+
+        bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_chat -> {
+                    startActivity(Intent(this, ChatActivity::class.java))
+                    true
+                }
+                R.id.nav_notifications -> {
+                    Toast.makeText(this, "Notifiche (coming soon)", Toast.LENGTH_SHORT).show()
+                    true
+                }
+                R.id.nav_rewards -> {
+                    Toast.makeText(this, "Premi (coming soon)", Toast.LENGTH_SHORT).show()
+                    true
+                }
+                else -> false
+            }
         }
     }
 

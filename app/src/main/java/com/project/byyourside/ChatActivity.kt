@@ -3,80 +3,150 @@ package com.project.byyourside
 import ChatAdapter
 import ChatMessage
 import android.os.Bundle
+import android.util.Log
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 
 class ChatActivity : AppCompatActivity() {
 
-    private lateinit var messagesRecyclerView: RecyclerView
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var adapter: ChatAdapter
+    private val messages = mutableListOf<ChatMessage>()
+
     private lateinit var inputMessage: EditText
     private lateinit var sendButton: ImageButton
-    private lateinit var homeButton: Button
 
-    private val db = FirebaseFirestore.getInstance()
-    private val currentUser = FirebaseAuth.getInstance().currentUser
-    private val messages = mutableListOf<ChatMessage>()
-    private lateinit var adapter: ChatAdapter
+    private val firestore = FirebaseFirestore.getInstance()
+    private var currentUserId = FirebaseAuth.getInstance().currentUser?.email ?: ""
+    private var currentUserName: String? = null
+
+    private var chatId: String? = null
+    private var otherUserId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat)
 
-        messagesRecyclerView = findViewById(R.id.messagesRecyclerView)
+        recyclerView = findViewById(R.id.messagesRecyclerView)
         inputMessage = findViewById(R.id.inputMessage)
         sendButton = findViewById(R.id.sendButton)
-        homeButton = findViewById(R.id.homeButton)
 
-        adapter = ChatAdapter(messages, currentUser?.uid ?: "")
-        messagesRecyclerView.layoutManager = LinearLayoutManager(this)
-        messagesRecyclerView.adapter = adapter
+        adapter = ChatAdapter(messages,currentUserId)
+        recyclerView.adapter = adapter
+        recyclerView.layoutManager = LinearLayoutManager(this)
+        // Carica utente correlato e inizia la chat
+        trovaAltroUtente(currentUserId) { altroId ->
+            if (altroId != null) {
+                otherUserId = altroId
+                chatId = listOf(currentUserId, altroId).sorted().joinToString("_")
 
-        loadMessages()
+                caricaNomeUser(currentUserId){
+                    listenForMessages()
+                    sendButton.setOnClickListener { sendMessage() }
 
-        sendButton.setOnClickListener {
-            val text = inputMessage.text.toString().trim()
-            if (text.isNotEmpty()) {
-                sendMessage(text)
-            }
-        }
-
-        homeButton.setOnClickListener {
-            finish()
-        }
-    }
-
-    private fun loadMessages() {
-        val uid = currentUser?.uid ?: return
-        db.collection("chats")
-            .whereArrayContains("participants", uid)
-            .orderBy("timestamp")
-            .addSnapshotListener { snapshot, _ ->
-                if (snapshot != null) {
-                    messages.clear()
-                    for (doc in snapshot.documents) {
-                        val msg = doc.toObject(ChatMessage::class.java)
-                        if (msg != null) messages.add(msg)
-                    }
-                    adapter.notifyDataSetChanged()
-                    messagesRecyclerView.scrollToPosition(messages.size - 1)
                 }
+            } else {
+                Toast.makeText(this, "Nessuna relazione trovata", Toast.LENGTH_SHORT).show()
             }
+        }
     }
 
-    private fun sendMessage(text: String) {
-        val uid = currentUser?.uid ?: return
-        val message = hashMapOf(
-            "senderId" to uid,
-            "text" to text,
-            "timestamp" to com.google.firebase.Timestamp.now(),
-            "participants" to listOf(uid, "CAREGIVER_ID") // Sostituisci con id caregiver reale
+    private fun sendMessage() {
+        val text = inputMessage.text.toString().trim()
+        if (text.isEmpty() || chatId == null) return
+
+        val message = ChatMessage(
+            senderId = currentUserId,
+            nome = currentUserName,
+            text = text,
+            timestamp = com.google.firebase.Timestamp.now()
         )
 
-        db.collection("chats").add(message)
-        inputMessage.setText("")
+        firestore.collection("chats")
+            .document(chatId!!)
+            .collection("messages")
+            .add(message)
+            .addOnSuccessListener {
+                inputMessage.text.clear()
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Errore nell'invio", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun listenForMessages() {
+        if (chatId == null) return
+
+        firestore.collection("chats")
+            .document(chatId!!)
+            .collection("messages")
+            .orderBy("timestamp")
+            .addSnapshotListener { snapshots, error ->
+                if (error != null) {
+                    Log.e("Chat", "Errore nel listening", error)
+                    return@addSnapshotListener
+                }
+
+                messages.clear()
+                for (doc in snapshots!!) {
+                    val msg = doc.toObject(ChatMessage::class.java)
+                    messages.add(msg)
+                }
+                adapter.notifyDataSetChanged()
+                recyclerView.scrollToPosition(messages.size - 1)
+            }
+    }
+
+    private fun trovaAltroUtente(currentUserId: String, onResult: (String?) -> Unit) {
+        val relazioniRef = firestore.collection("relazioni")
+        relazioniRef
+            .whereEqualTo("userId", currentUserId)
+            .get()
+            .addOnSuccessListener { snapshot1 ->
+                if (!snapshot1.isEmpty) {
+                    val doc = snapshot1.documents.first()
+                    onResult(doc.getString("caregiverId"))
+                    return@addOnSuccessListener
+                }
+
+                // Prova come secondo utente
+                relazioniRef
+                    .whereEqualTo("caregiverId", currentUserId)
+                    .get()
+                    .addOnSuccessListener { snapshot2 ->
+                        if (!snapshot2.isEmpty) {
+                            val doc = snapshot2.documents.first()
+                            onResult(doc.getString("userId"))
+                        } else {
+                            onResult(null)
+                        }
+                    }
+            }
+            .addOnFailureListener {
+                onResult(null)
+            }
+    }
+
+    private fun caricaNomeUser(email: String?, onComplete: () -> Unit) {
+        FirebaseFirestore.getInstance().collection("users")
+            .whereEqualTo("email",email)
+            .get()
+            .addOnSuccessListener { doc ->
+                val document = doc.documents[0]
+                val nome = document.getString("name") ?: ""
+                val cognome = document.getString("surname") ?: ""
+                currentUserName = "$nome $cognome"
+                onComplete()
+            }
+            .addOnFailureListener {
+                Log.e("Chat", "Errore caricamento nome caregiver", it)
+                currentUserId = "Utente"
+                onComplete()
+            }
     }
 }
