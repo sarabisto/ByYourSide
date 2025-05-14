@@ -188,7 +188,26 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_chat -> {
-                    startActivity(Intent(this, ChatActivity::class.java))
+                    val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    db.collection("users")
+                        .whereEqualTo("email", FirebaseAuth.getInstance().currentUser?.email)
+                        .get()
+                        .addOnSuccessListener { result ->
+                            if (!result.isEmpty) {
+                                val document = result.documents[0]
+                                val userType = document.getString("userType") ?: "user"
+                                if(userType == "User"){
+                                    startActivity(Intent(this, ChatActivity::class.java).apply {
+                                        putExtra(ChatActivity.TYPE, "User")
+                                    })
+                                }
+                                else{
+                                    startActivity(Intent(this, SelezionaUtenteActivity::class.java).apply {
+                                        putExtra(ChatActivity.TYPE, "Caregiver")
+                                    })
+                                }
+                            }
+                        }
                     true
                 }
                 R.id.nav_notifications -> {

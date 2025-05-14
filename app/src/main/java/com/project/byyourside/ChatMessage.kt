@@ -1,3 +1,5 @@
+package com.project.byyourside
+
 data class ChatMessage(
     val senderId: String? = "",
     val nome: String? = "",

@@ -1,7 +1,6 @@
 package com.project.byyourside
 
 import ChatAdapter
-import ChatMessage
 import android.os.Bundle
 import android.util.Log
 import android.widget.*
@@ -10,9 +9,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 
 class ChatActivity : AppCompatActivity() {
+
+    companion object
+    {
+        const val DESTINATARIO = "userId"
+        const val TYPE = "User"
+    }
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: ChatAdapter
@@ -40,18 +44,27 @@ class ChatActivity : AppCompatActivity() {
         recyclerView.adapter = adapter
         recyclerView.layoutManager = LinearLayoutManager(this)
         // Carica utente correlato e inizia la chat
-        trovaAltroUtente(currentUserId) { altroId ->
-            if (altroId != null) {
-                otherUserId = altroId
-                chatId = listOf(currentUserId, altroId).sorted().joinToString("_")
+        if(intent.getStringExtra(TYPE) == "User") {
+            trovaAltroUtente(currentUserId) { altroId ->
+                if (altroId != null) {
+                    otherUserId = altroId
+                    chatId = listOf(currentUserId, altroId).sorted().joinToString("_")
 
-                caricaNomeUser(currentUserId){
-                    listenForMessages()
-                    sendButton.setOnClickListener { sendMessage() }
+                    caricaNomeUser(currentUserId) {
+                        listenForMessages()
+                        sendButton.setOnClickListener { sendMessage() }
 
+                    }
+                } else {
+                    Toast.makeText(this, "Nessuna relazione trovata", Toast.LENGTH_SHORT).show()
                 }
-            } else {
-                Toast.makeText(this, "Nessuna relazione trovata", Toast.LENGTH_SHORT).show()
+            }
+        }
+        else{
+            chatId = listOf(currentUserId, intent.getStringExtra(DESTINATARIO).toString()).sorted().joinToString("_")
+            caricaNomeUser(currentUserId) {
+                listenForMessages()
+                sendButton.setOnClickListener { sendMessage() }
             }
         }
     }
@@ -145,7 +158,7 @@ class ChatActivity : AppCompatActivity() {
             }
             .addOnFailureListener {
                 Log.e("Chat", "Errore caricamento nome caregiver", it)
-                currentUserId = "Utente"
+                currentUserName = "Utente"
                 onComplete()
             }
     }

@@ -2,6 +2,7 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white">
@@ -18,7 +19,7 @@
             android:layout_height="wrap_content">
 
             <TextView
-                android:text="Crea nuova attività"
+                android:text="@string/newActivityText"
                 android:textColor="@color/black"
                 android:textSize="24sp"
                 android:textStyle="bold"
@@ -34,21 +35,23 @@
                 android:layout_marginBottom="12dp"
                 android:scaleType="fitCenter"
                 android:adjustViewBounds="true"
-                android:src="@drawable/person_circle" />
+                android:src="@drawable/person_circle"
+                android:contentDescription="@string/imageProfile"
+                />
 
             <Button
                 android:id="@+id/buttonPickImage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:backgroundTint="@color/lightBrown"
-                android:text="Scegli immagine"
+                android:text="@string/imageSelection"
                 android:layout_gravity="center"
                 android:textColor="@color/black" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Titolo attività"
+                android:hint="@string/titleActivity"
                 android:layout_marginTop="16dp">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -60,7 +63,7 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Descrizione">
+                android:hint="@string/descriptionActivity">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/Description"
@@ -74,13 +77,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:hint="Seleziona utente">
+                android:hint="@string/userSelection">
 
                 <AutoCompleteTextView
                     android:id="@+id/autoCompleteUser"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none"/>
+                    android:inputType="none"
+                    tools:ignore="LabelFor,SpeakableTextPresentCheck" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- NUOVO BLOCCO DATA -->
@@ -97,7 +101,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Data: Non selezionata"
+                    android:text="@string/dateSelection2"
                     android:textSize="16sp"
                     android:padding="8dp" />
 
@@ -106,7 +110,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/white"
-                    android:text="Scegli data" />
+                    android:text="@string/dateSelection"/>
             </LinearLayout>
 
             <!-- Titolo + FAB -->
@@ -117,7 +121,7 @@
                 android:gravity="center_vertical">
 
                 <TextView
-                    android:text="Sotto-attività"
+                    android:text="@string/subActivity"
                     android:textColor="@color/black"
                     android:textSize="18sp"
                     android:layout_width="0dp"
@@ -129,7 +133,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:contentDescription="Aggiungi sotto-attività"
+                    android:contentDescription="@string/addSubActivity"
                     android:src="@drawable/plus"
                     app:tint="@color/black"
                     app:backgroundTint="@color/lightBrown"
@@ -150,7 +154,7 @@
 
     <Button
         android:id="@+id/buttonSaveActivity"
-        android:text="Salva attività"
+        android:text="@string/saveActivity"
         android:textColor="@color/white"
         android:backgroundTint="@color/darkBrown"
         android:layout_gravity="bottom"

@@ -30,4 +30,15 @@
     <string name="icon_profile">Icon Profile</string>
     <string name="nameSurnameTextDefault">Nome Cognome</string>
     <string name="emailTextDefault">user@example.com</string>
+    <string name="newActivityText">Crea nuova attività</string>
+    <string name="subActivity">Sotto-attività</string>
+    <string name="titleActivity">Titolo attività</string>
+    <string name="descriptionActivity">Descrizione</string>
+    <string name="userSelection">Seleziona utente</string>
+    <string name="addSubActivity">Aggiungi sotto-attività</string>
+    <string name="imageSelection">Scegli immagine</string>
+    <string name="imageProfile">Ommagine profilo</string>
+    <string name="saveActivity">Salva attività</string>
+    <string name="dateSelection">Scegli data</string>
+    <string name="dateSelection2">Data: Non selezionata</string>
 </resources>
