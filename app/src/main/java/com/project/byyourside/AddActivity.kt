@@ -1,5 +1,6 @@
 package com.project.byyourside
 
+import android.app.DatePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -23,6 +24,9 @@ class AddActivity : AppCompatActivity() {
     private lateinit var buttonSaveActivity: Button
     private lateinit var buttonAddSubtask: ImageButton
     private lateinit var autoCompleteUser: AutoCompleteTextView
+    private lateinit var buttonSelectDate: Button
+    private lateinit var textSelectedDate: TextView
+    private var selectedDate: String? = null
 
     private var selectedImageUri: Uri? = null
     private var selectedUserId: String? = null
@@ -63,6 +67,8 @@ class AddActivity : AppCompatActivity() {
         buttonSaveActivity = findViewById(R.id.buttonSaveActivity)
         buttonAddSubtask = findViewById(R.id.buttonAddSubtask)
         autoCompleteUser = findViewById(R.id.autoCompleteUser)
+        buttonSelectDate = findViewById(R.id.buttonSelectDate)
+        textSelectedDate = findViewById(R.id.textSelectedDate)
     }
 
     private fun loadAssiciatedUsers() {
@@ -123,6 +129,19 @@ class AddActivity : AppCompatActivity() {
             } else {
                 saveActivityData(imageUrl = null)
             }
+        }
+        buttonSelectDate.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val year = calendar.get(Calendar.YEAR)
+            val month = calendar.get(Calendar.MONTH)
+            val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+            val datePickerDialog = DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
+                selectedDate = String.format("%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
+                textSelectedDate.text = "Data: $selectedDate"
+            }, year, month, day)
+
+            datePickerDialog.show()
         }
     }
 
@@ -191,6 +210,7 @@ class AddActivity : AppCompatActivity() {
                 "description" to editDescription.text.toString().trim(),
                 "caregiverId" to currentUser?.email,
                 "userId" to selectedUserId,
+                "scheduledDate" to selectedDate,
                 "imageUrl" to imageUrl,
                 "startTime" to com.google.firebase.Timestamp.now(),
                 "endTime" to ""
