@@ -1,14 +1,12 @@
 package com.project.byyourside
 
 import DayAdapter
-import android.content.Intent
-import android.os.Bundle
-import android.widget.TextView
+import android.app.DatePickerDialog
+import android.widget.ImageButton
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.firebase.auth.FirebaseAuth
+import java.util.Calendar
 
 class HomeUser : BaseHomeActivity() {
 
@@ -26,6 +24,7 @@ class HomeUser : BaseHomeActivity() {
     override fun setupSpecificViews() {
         setupDaysRecyclerView()
         setupActivitiesRecyclerView()
+        setupCalendar()
     }
 
     private fun setupDaysRecyclerView() {
@@ -108,4 +107,34 @@ class HomeUser : BaseHomeActivity() {
             activityAdapter.submitList(activityListForDay[dayIndex])
         }
     }
+
+    private fun setupCalendar(){
+        val calendarButton = findViewById<ImageButton>(R.id.buttonOpenCalendar)
+        calendarButton.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val year = calendar.get(Calendar.YEAR)
+            val month = calendar.get(Calendar.MONTH)
+            val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+            DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
+                onDateSelected(selectedDay, selectedMonth + 1, selectedYear)
+            }, year, month, day).show()
+        }
+    }
+
+    private fun onDateSelected(day: Int, month: Int, year: Int) {
+        val selectedDate = String.format("%02d/%02d/%04d", day, month, year)
+        Toast.makeText(this, "Attività per il $selectedDate", Toast.LENGTH_SHORT).show()
+
+        val index = when (day) {
+            in 1..7 -> 0
+            in 8..14 -> 1
+            in 15..21 -> 2
+            in 22..28 -> 3
+            else -> 4
+        }
+
+        updateActivitiesForDay(index)
+    }
+
 }
