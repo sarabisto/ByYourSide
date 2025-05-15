@@ -76,4 +76,10 @@ class DayAdapter(
     fun selectDay(index: Int) {
         handleDaySelection(index)
     }
+
+    fun updateDays(newDays: List<Day>) {
+        days = newDays
+        selectedPosition = days.indexOfFirst { it.isSelected }
+        notifyDataSetChanged()
+    }
 }

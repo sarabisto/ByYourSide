@@ -6,7 +6,13 @@ import android.widget.ImageButton
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
+import android.util.Log
+
 
 class HomeUser : BaseHomeActivity() {
 
@@ -14,10 +20,12 @@ class HomeUser : BaseHomeActivity() {
     data class Activity(
         val title: String,
         val description: String,
-        val time: String
     )
 
     private lateinit var activityAdapter: ActivityAdapter
+    private lateinit var days: List<Day>
+    private lateinit var dayAdapter: DayAdapter
+    private val db = FirebaseFirestore.getInstance()
 
     override fun getLayoutResource(): Int = R.layout.activity_home_user
 
@@ -27,64 +35,20 @@ class HomeUser : BaseHomeActivity() {
         setupCalendar()
     }
 
-    private lateinit var days: List<Day>
-    private lateinit var dayAdapter: DayAdapter
-
-
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
 
-        activityAdapter = ActivityAdapter().apply {
-            // Eventuali listener possono essere aggiunti qui
-        }
+        activityAdapter = ActivityAdapter()
 
         activitiesRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@HomeUser)
             adapter = activityAdapter
             setHasFixedSize(true)
         }
-
-        updateActivitiesForDay(0) // Carica le attività del primo giorno
     }
-
-    // Lista completa di attività per tutti i 7 giorni
-    private val activityListForDay = listOf(
-        // Lunedi (indice 0)
-        listOf(
-            Activity("Team Meeting", "Discussione sui nuovi progetti", "10:00 AM"),
-            Activity("Call the stylist", "Concordare look evento", "11:00 AM")
-        ),
-        // Martedi (indice 1)
-        listOf(
-            Activity("Check mail", "Controlla posta manager", "09:00 AM"),
-            Activity("Prepare gym bag", "Prepara tutto per palestra", "05:00 PM")
-        ),
-        // Mercoledì (indice 2)
-        listOf(
-            Activity("Client Presentation", "Presentazione nuovo progetto", "02:00 PM")
-        ),
-        // Giovedì (indice 3)
-        listOf(
-            Activity("Dentist Appointment", "Controllo annuale", "03:30 PM")
-        ),
-        // Venerdì (indice 4)
-        listOf(
-            Activity("Weekly Review", "Revisione obiettivi settimanali", "09:30 AM"),
-            Activity("Team Lunch", "Pranzo di squadra", "12:30 PM")
-        ),
-        // Sabato (indice 5)
-        listOf(
-            Activity("Gym Session", "Allenamento personale", "10:00 AM")
-        ),
-        // Domenica (indice 6)
-        listOf(
-            Activity("Family Day", "Giorno libero con la famiglia", "Tutto il giorno")
-        )
-    )
 
     private fun setupDaysRecyclerView() {
         val daysRecyclerView = findViewById<RecyclerView>(R.id.daysRecyclerView)
-        daysRecyclerView.isNestedScrollingEnabled = false
         daysRecyclerView.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
 
         val today = Calendar.getInstance()
@@ -93,24 +57,35 @@ class HomeUser : BaseHomeActivity() {
         val selectedIndex = days.indexOfFirst { it.isSelected } // oggi sarà selezionato
 
         dayAdapter = DayAdapter(days) { selectedDayIndex ->
-            updateActivitiesForDay(selectedDayIndex)
+            val selectedDate = days[selectedDayIndex].fullDate
+            updateActivitiesForDay(selectedDate)
         }
 
         daysRecyclerView.adapter = dayAdapter
 
-        // Mostra direttamente le attività di oggi
         if (selectedIndex != -1) {
-            updateActivitiesForDay(selectedIndex)
+            val selectedDate = days[selectedIndex].fullDate
+            updateActivitiesForDay(selectedDate)
         }
     }
 
-    private fun updateActivitiesForDay(dayIndex: Int) {
-        if (dayIndex in activityListForDay.indices) {
-            activityAdapter.submitList(activityListForDay[dayIndex])
-        } else {
-            activityAdapter.submitList(emptyList())
-            Toast.makeText(this, "Nessuna attività per la data selezionata", Toast.LENGTH_SHORT).show()
-        }
+    private fun updateActivitiesForDay(schedulateDate: String) {
+        db.collection("activities")
+            .whereEqualTo("scheduledDate", schedulateDate)
+            .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
+            .get()
+            .addOnSuccessListener { result ->
+                val activities = mutableListOf<Activity>()
+                for (document in result) {
+                    val title = document.getString("title") ?: ""
+                    val description = document.getString("description") ?: ""
+                    activities.add(Activity(title, description))
+            }
+                activityAdapter.submitList(activities)
+            }
+            .addOnFailureListener { exception ->
+                Toast.makeText(this, "Errore durante il recupero delle attività", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun setupCalendar(){
@@ -137,33 +112,33 @@ class HomeUser : BaseHomeActivity() {
         // Genera la nuova settimana
         days = generateCurrentWeekDays(selectedCalendar)
 
-        val daysRecyclerView = findViewById<RecyclerView>(R.id.daysRecyclerView)
-        dayAdapter = DayAdapter(days) { selectedDayIndex ->
-            updateActivitiesForDay(selectedDayIndex)
-        }
-        daysRecyclerView.adapter = dayAdapter
-
-        // Cerca l’indice esatto del giorno selezionato
-        val selectedDateStr = String.format("%02d/%02d/%04d", day, month, year)
+        val selectedDateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedCalendar.time)
         val selectedIndex = days.indexOfFirst { it.fullDate == selectedDateStr }
 
-        // Se lo trova, lo evidenzia, altrimenti mostra il primo
+        Log.d("HomeUser", "Data selezionata dal calendario: $selectedDateStr")
+        days.forEachIndexed { index, day ->
+            Log.d("HomeUser", "Day $index -> fullDate: ${day.fullDate}, selected: ${day.isSelected}")
+        }
+
+        dayAdapter.updateDays(days)
+
         if (selectedIndex != -1) {
             dayAdapter.selectDay(selectedIndex)
-            updateActivitiesForDay(selectedIndex)
+            updateActivitiesForDay(days[selectedIndex].fullDate)
         } else {
-            // Fallback sicuro
             dayAdapter.selectDay(0)
-            updateActivitiesForDay(0)
+            updateActivitiesForDay(days[0].fullDate)
         }
     }
 
     private fun generateCurrentWeekDays(referenceDate: Calendar = Calendar.getInstance()): List<Day> {
         val days = mutableListOf<Day>()
-
-        // Vai al lunedì della settimana
         val calendar = referenceDate.clone() as Calendar
-        calendar.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+
+        calendar.firstDayOfWeek = Calendar.MONDAY
+        val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
+        val offset = (dayOfWeek + 7 - Calendar.MONDAY) % 7
+        calendar.add(Calendar.DAY_OF_MONTH, -offset)
 
         val selectedDay = referenceDate.get(Calendar.DAY_OF_MONTH)
         val selectedMonth = referenceDate.get(Calendar.MONTH)
@@ -182,12 +157,8 @@ class HomeUser : BaseHomeActivity() {
                 else -> ""
             }
 
-            val fullDate = String.format(
-                "%02d/%02d/%04d",
-                calendar.get(Calendar.DAY_OF_MONTH),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.YEAR)
-            )
+            val fullDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(calendar.time)
+
 
             val isSelected = calendar.get(Calendar.DAY_OF_MONTH) == selectedDay &&
                     calendar.get(Calendar.MONTH) == selectedMonth &&
