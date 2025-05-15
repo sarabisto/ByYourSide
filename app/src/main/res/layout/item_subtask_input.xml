@@ -16,6 +16,15 @@
         android:textColorHint="#AAAAAA"
         android:backgroundTint="@color/lightBrown" />
 
+    <ImageButton
+        android:id="@+id/buttonPickSubtaskImage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="Seleziona immagine"
+        android:src="@drawable/image_icon" />
+
     <CheckBox
         android:id="@+id/checkboxParallelSubtask"
         android:layout_width="wrap_content"

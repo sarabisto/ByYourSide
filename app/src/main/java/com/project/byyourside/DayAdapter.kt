@@ -73,4 +73,7 @@ class DayAdapter(
 
     override fun getItemCount() = days.size
 
+    fun selectDay(index: Int) {
+        handleDaySelection(index)
+    }
 }
