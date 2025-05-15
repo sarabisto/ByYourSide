@@ -30,12 +30,29 @@ class AddActivity : AppCompatActivity() {
 
     private var selectedImageUri: Uri? = null
     private var selectedUserId: String? = null
+    private var isSaving = false
+    private val subtaskImageData = mutableMapOf<Int, Pair<Uri?, ImageButton>>()
+    private var currentImageRequestIndex: Int = -1
     private val usersList = mutableListOf<Pair<String, String>>()
 
     private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()){
         uri -> if(uri != null){
             selectedImageUri = uri
             imagePreview.setImageURI(selectedImageUri)
+        }
+    }
+
+    private val subtaskImagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null && currentImageRequestIndex >= 0) {
+            val existing = subtaskImageData[currentImageRequestIndex]
+            if (existing != null) {
+                subtaskImageData[currentImageRequestIndex] = Pair(uri, existing.second)
+
+                // cambia il colore del bottone in verde
+                existing.second.setColorFilter(ContextCompat.getColor(this, R.color.green))
+            }
+
+            Toast.makeText(this, "Immagine selezionata per sotto-attività ${currentImageRequestIndex + 1}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -124,12 +141,18 @@ class AddActivity : AppCompatActivity() {
         }
 
         buttonSaveActivity.setOnClickListener {
+            if (isSaving) return@setOnClickListener
+
+            isSaving = true
+            buttonSaveActivity.isEnabled = false
+
             if (selectedImageUri != null) {
                 uploadImageAndSaveData()
             } else {
                 saveActivityData(imageUrl = null)
             }
         }
+
         buttonSelectDate.setOnClickListener {
             val calendar = Calendar.getInstance()
             val year = calendar.get(Calendar.YEAR)
@@ -140,6 +163,9 @@ class AddActivity : AppCompatActivity() {
                 selectedDate = String.format("%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
                 textSelectedDate.text = "Data: $selectedDate"
             }, year, month, day)
+
+            // Imposta la data minima selezionabile: oggi
+            datePickerDialog.datePicker.minDate = calendar.timeInMillis
 
             datePickerDialog.show()
         }
@@ -169,36 +195,52 @@ class AddActivity : AppCompatActivity() {
         val inflater = LayoutInflater.from(this)
         val subtaskView = inflater.inflate(R.layout.item_subtask_input, subtaskContainer, false)
 
-        // TROVA la CheckBox dentro il layout della subtask
+        val index = subtaskContainer.childCount
+
         val checkbox = subtaskView.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
-
-        // APPLICA il colore verde alla spunta, solo se selezionata
         checkbox.buttonTintList = ContextCompat.getColorStateList(this, R.color.checkbox_tint)
-
         checkbox.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                Toast.makeText(
-                    this,
-                    "Questa attività verrà svolta in parallelo",
-                    Toast.LENGTH_SHORT
-                ).show()
+                Toast.makeText(this, "Questa attività verrà svolta in parallelo", Toast.LENGTH_SHORT).show()
             }
         }
-        // AGGIUNGI la subtask al contenitore
+
+        val imageButton = subtaskView.findViewById<ImageButton>(R.id.buttonPickSubtaskImage)
+        imageButton.setOnClickListener {
+            currentImageRequestIndex = index
+            subtaskImageData.putIfAbsent(index, Pair(null, imageButton)) // salva riferimento al bottone
+            subtaskImagePickerLauncher.launch("image/*")
+        }
+
         subtaskContainer.addView(subtaskView)
     }
 
     private fun uploadImageAndSaveData() {
-        val fileUri = selectedImageUri ?: return
+        val fileUri = selectedImageUri
+
+        if (fileUri == null) {
+            // Nessuna immagine: salva direttamente
+            saveActivityData(imageUrl = null)
+            return
+        }
+
         val fileRef = storage.reference.child("activity_images/${UUID.randomUUID()}.jpg")
 
         fileRef.putFile(fileUri)
             .addOnSuccessListener {
-                fileRef.downloadUrl.addOnSuccessListener { uri ->
-                    saveActivityData(imageUrl = uri.toString())
-                }
+                fileRef.downloadUrl
+                    .addOnSuccessListener { uri ->
+                        saveActivityData(imageUrl = uri.toString())
+                    }
+                    .addOnFailureListener {
+                        isSaving = false
+                        buttonSaveActivity.isEnabled = true
+                        Toast.makeText(this, "Errore ottenendo l'URL dell'immagine", Toast.LENGTH_SHORT).show()
+                    }
             }
             .addOnFailureListener {
+                isSaving = false
+                buttonSaveActivity.isEnabled = true
                 Toast.makeText(this, "Errore durante l'upload dell'immagine", Toast.LENGTH_SHORT).show()
             }
     }
@@ -228,6 +270,8 @@ class AddActivity : AppCompatActivity() {
 
     private fun saveSubtasks(activityId: String) {
         val subtasks = mutableListOf<Map<String, Any>>()
+        val imageUploadTasks = mutableListOf<com.google.android.gms.tasks.Task<Uri>>()
+        val subtaskDataList = mutableListOf<Pair<Map<String, Any>, Int>>() // Per tenere traccia dell'index
 
         for (i in 0 until subtaskContainer.childCount) {
             val view = subtaskContainer.getChildAt(i)
@@ -236,7 +280,7 @@ class AddActivity : AppCompatActivity() {
             val text = editSubtask.text.toString().trim()
 
             if (text.isNotEmpty()) {
-                val subtaskData = hashMapOf(
+                val baseData = hashMapOf(
                     "description" to text,
                     "parallel" to checkbox.isChecked,
                     "isCompleted" to false,
@@ -244,23 +288,49 @@ class AddActivity : AppCompatActivity() {
                     "startTime" to com.google.firebase.Timestamp.now(),
                     "endTime" to ""
                 )
-                subtasks.add(subtaskData)
+                subtaskDataList.add(Pair(baseData, i))
+
+                val (uri, _) = subtaskImageData[i] ?: Pair(null, null)
+                if (uri != null) {
+                    val fileRef = storage.reference.child("subtasks_images/${UUID.randomUUID()}.jpg")
+                    val uploadTask = fileRef.putFile(uri).continueWithTask { task ->
+                        if (!task.isSuccessful) throw task.exception ?: Exception("Upload fallito")
+                        fileRef.downloadUrl
+                    }
+                    imageUploadTasks.add(uploadTask)
+                } else {
+                    imageUploadTasks.add(com.google.android.gms.tasks.Tasks.forResult(null))
+                }
             }
         }
 
-        val batch = db.batch()
-        for (task in subtasks) {
-            val ref = db.collection("subtasks").document()
-            batch.set(ref, task)
-        }
+        com.google.android.gms.tasks.Tasks.whenAllComplete(imageUploadTasks)
+            .addOnSuccessListener { results ->
+                val batch = db.batch()
+                for ((index, result) in results.withIndex()) {
+                    val (originalData, _) = subtaskDataList[index]
+                    val data = originalData.toMutableMap()
 
-        batch.commit()
-            .addOnSuccessListener {
-                Toast.makeText(this, "Attività salvata con successo", Toast.LENGTH_SHORT).show()
-                startActivity(Intent(this, HomeCaregiver::class.java))
-            }
-            .addOnFailureListener {
-                Toast.makeText(this, "Errore nel salvataggio delle sotto-attività", Toast.LENGTH_SHORT).show()
+                    val downloadUri = result.result as? Uri
+                    if (downloadUri != null) {
+                        data["imageUrl"] = downloadUri.toString()
+                    }
+
+                    val ref = db.collection("subtasks").document()
+                    batch.set(ref, data)
+                }
+
+                batch.commit()
+                    .addOnSuccessListener {
+                        isSaving = false
+                        Toast.makeText(this, "Attività e sotto-attività salvate", Toast.LENGTH_SHORT).show()
+                        startActivity(Intent(this, HomeCaregiver::class.java))
+                    }
+                    .addOnFailureListener {
+                        isSaving = false
+                        buttonSaveActivity.isEnabled = true
+                        Toast.makeText(this, "Errore nel salvataggio delle sotto-attività", Toast.LENGTH_SHORT).show()
+                    }
             }
     }
 }

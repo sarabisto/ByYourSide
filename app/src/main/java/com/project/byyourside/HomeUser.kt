@@ -22,35 +22,14 @@ class HomeUser : BaseHomeActivity() {
     override fun getLayoutResource(): Int = R.layout.activity_home_user
 
     override fun setupSpecificViews() {
-        setupDaysRecyclerView()
         setupActivitiesRecyclerView()
+        setupDaysRecyclerView()
         setupCalendar()
     }
 
-    private fun setupDaysRecyclerView() {
-        val daysRecyclerView = findViewById<RecyclerView>(R.id.daysRecyclerView)
-        daysRecyclerView.isNestedScrollingEnabled = false
-        daysRecyclerView.layoutManager = LinearLayoutManager(
-            this,
-            LinearLayoutManager.HORIZONTAL,
-            false
-        )
+    private lateinit var days: List<Day>
+    private lateinit var dayAdapter: DayAdapter
 
-        // Lista dei giorni usando la classe Day da Day.kt
-        val days = listOf(
-            Day(dayNumber = "01", dayLetter = "L", isSelected = true),
-            Day(dayNumber = "02", dayLetter = "M", isSelected = false),
-            Day(dayNumber = "03", dayLetter = "M", isSelected = false),
-            Day(dayNumber = "04", dayLetter = "G", isSelected = false),
-            Day(dayNumber = "05", dayLetter = "V", isSelected = false),
-            Day(dayNumber = "06", dayLetter = "S", isSelected = false),
-            Day(dayNumber = "07", dayLetter = "D", isSelected = false)
-        )
-
-        daysRecyclerView.adapter = DayAdapter(days) { selectedDayIndex ->
-            updateActivitiesForDay(selectedDayIndex)
-        }
-    }
 
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
@@ -67,6 +46,7 @@ class HomeUser : BaseHomeActivity() {
 
         updateActivitiesForDay(0) // Carica le attività del primo giorno
     }
+
     // Lista completa di attività per tutti i 7 giorni
     private val activityListForDay = listOf(
         // Lunedi (indice 0)
@@ -102,9 +82,34 @@ class HomeUser : BaseHomeActivity() {
         )
     )
 
+    private fun setupDaysRecyclerView() {
+        val daysRecyclerView = findViewById<RecyclerView>(R.id.daysRecyclerView)
+        daysRecyclerView.isNestedScrollingEnabled = false
+        daysRecyclerView.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+
+        val today = Calendar.getInstance()
+        days = generateCurrentWeekDays(today)
+
+        val selectedIndex = days.indexOfFirst { it.isSelected } // oggi sarà selezionato
+
+        dayAdapter = DayAdapter(days) { selectedDayIndex ->
+            updateActivitiesForDay(selectedDayIndex)
+        }
+
+        daysRecyclerView.adapter = dayAdapter
+
+        // Mostra direttamente le attività di oggi
+        if (selectedIndex != -1) {
+            updateActivitiesForDay(selectedIndex)
+        }
+    }
+
     private fun updateActivitiesForDay(dayIndex: Int) {
         if (dayIndex in activityListForDay.indices) {
             activityAdapter.submitList(activityListForDay[dayIndex])
+        } else {
+            activityAdapter.submitList(emptyList())
+            Toast.makeText(this, "Nessuna attività per la data selezionata", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -123,18 +128,75 @@ class HomeUser : BaseHomeActivity() {
     }
 
     private fun onDateSelected(day: Int, month: Int, year: Int) {
-        val selectedDate = String.format("%02d/%02d/%04d", day, month, year)
-        Toast.makeText(this, "Attività per il $selectedDate", Toast.LENGTH_SHORT).show()
-
-        val index = when (day) {
-            in 1..7 -> 0
-            in 8..14 -> 1
-            in 15..21 -> 2
-            in 22..28 -> 3
-            else -> 4
+        val selectedCalendar = Calendar.getInstance().apply {
+            set(Calendar.YEAR, year)
+            set(Calendar.MONTH, month - 1)
+            set(Calendar.DAY_OF_MONTH, day)
         }
 
-        updateActivitiesForDay(index)
+        // Genera la nuova settimana
+        days = generateCurrentWeekDays(selectedCalendar)
+
+        val daysRecyclerView = findViewById<RecyclerView>(R.id.daysRecyclerView)
+        dayAdapter = DayAdapter(days) { selectedDayIndex ->
+            updateActivitiesForDay(selectedDayIndex)
+        }
+        daysRecyclerView.adapter = dayAdapter
+
+        // Cerca l’indice esatto del giorno selezionato
+        val selectedDateStr = String.format("%02d/%02d/%04d", day, month, year)
+        val selectedIndex = days.indexOfFirst { it.fullDate == selectedDateStr }
+
+        // Se lo trova, lo evidenzia, altrimenti mostra il primo
+        if (selectedIndex != -1) {
+            dayAdapter.selectDay(selectedIndex)
+            updateActivitiesForDay(selectedIndex)
+        } else {
+            // Fallback sicuro
+            dayAdapter.selectDay(0)
+            updateActivitiesForDay(0)
+        }
     }
 
+    private fun generateCurrentWeekDays(referenceDate: Calendar = Calendar.getInstance()): List<Day> {
+        val days = mutableListOf<Day>()
+
+        // Vai al lunedì della settimana
+        val calendar = referenceDate.clone() as Calendar
+        calendar.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+
+        val selectedDay = referenceDate.get(Calendar.DAY_OF_MONTH)
+        val selectedMonth = referenceDate.get(Calendar.MONTH)
+        val selectedYear = referenceDate.get(Calendar.YEAR)
+
+        for (i in 0 until 7) {
+            val dayNumber = String.format("%02d", calendar.get(Calendar.DAY_OF_MONTH))
+            val dayLetter = when (calendar.get(Calendar.DAY_OF_WEEK)) {
+                Calendar.MONDAY -> "L"
+                Calendar.TUESDAY -> "M"
+                Calendar.WEDNESDAY -> "M"
+                Calendar.THURSDAY -> "G"
+                Calendar.FRIDAY -> "V"
+                Calendar.SATURDAY -> "S"
+                Calendar.SUNDAY -> "D"
+                else -> ""
+            }
+
+            val fullDate = String.format(
+                "%02d/%02d/%04d",
+                calendar.get(Calendar.DAY_OF_MONTH),
+                calendar.get(Calendar.MONTH) + 1,
+                calendar.get(Calendar.YEAR)
+            )
+
+            val isSelected = calendar.get(Calendar.DAY_OF_MONTH) == selectedDay &&
+                    calendar.get(Calendar.MONTH) == selectedMonth &&
+                    calendar.get(Calendar.YEAR) == selectedYear
+
+            days.add(Day(dayNumber, dayLetter, fullDate, isSelected = isSelected))
+            calendar.add(Calendar.DAY_OF_MONTH, 1)
+        }
+
+        return days
+    }
 }
