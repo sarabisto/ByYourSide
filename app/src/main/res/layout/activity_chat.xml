@@ -5,14 +5,37 @@
     android:layout_height="match_parent"
     android:padding="16dp">
 
-    <TextView
-        android:id="@+id/chatTitle"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Chat con il caregiver"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="8dp" />
+        android:orientation="horizontal"
+        android:paddingBottom="8dp"
+        >
+
+
+        <TextView
+            android:id="@+id/chatTitle"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_gravity=""
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/chatCaregiver"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chatBack"
+            android:src="@drawable/ic_back"
+            android:layout_gravity="center"
+            />
+
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/messagesRecyclerView"
@@ -34,27 +57,22 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Scrivi un messaggio..."
+            android:hint="@string/textMessage"
             android:backgroundTint="@color/lightBrown"
-            android:textColor="@color/black" />
+            android:textColor="@color/black"
+            android:inputType="text"
+            android:autofillHints="@string/textMessage"
+            />
 
         <ImageButton
             android:id="@+id/sendButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_send"
-            android:contentDescription="Invia"
+            android:contentDescription="@string/chatSend"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:tint="@color/black"
-            android:layout_marginStart="8dp" />
+            android:layout_marginStart="8dp"
+            android:layout_gravity="center"
+            />
     </LinearLayout>
-
-    <Button
-        android:id="@+id/homeButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Torna alla home"
-        android:textColor="@android:color/white"
-        android:backgroundTint="@color/darkBrown"
-        android:layout_marginTop="12dp" />
 </LinearLayout>

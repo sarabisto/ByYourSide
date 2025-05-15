@@ -41,4 +41,11 @@
     <string name="saveActivity">Salva attività</string>
     <string name="dateSelection">Scegli data</string>
     <string name="dateSelection2">Data: Non selezionata</string>
+    <string name="chatCaregiver">Chat con il caregiver</string>
+    <string name="chatUser">Chat con l\'utente</string>
+    <string name="textMessage">Scrivi un messaggio&#8230;&#8230;&#8230;</string>
+    <string name="chatSend">Invia</string>
+    <string name="chatBack">Torna Indietro</string>
+    <string name="chatSelection">Seleziona un utente</string>
+
 </resources>

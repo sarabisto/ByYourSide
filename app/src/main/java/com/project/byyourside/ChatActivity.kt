@@ -24,6 +24,7 @@ class ChatActivity : AppCompatActivity() {
 
     private lateinit var inputMessage: EditText
     private lateinit var sendButton: ImageButton
+    private lateinit var homeButton: ImageButton
 
     private val firestore = FirebaseFirestore.getInstance()
     private var currentUserId = FirebaseAuth.getInstance().currentUser?.email ?: ""
@@ -39,10 +40,14 @@ class ChatActivity : AppCompatActivity() {
         recyclerView = findViewById(R.id.messagesRecyclerView)
         inputMessage = findViewById(R.id.inputMessage)
         sendButton = findViewById(R.id.sendButton)
+        homeButton = findViewById(R.id.backButton)
 
         adapter = ChatAdapter(messages,currentUserId)
         recyclerView.adapter = adapter
         recyclerView.layoutManager = LinearLayoutManager(this)
+
+        setupChat()
+
         // Carica utente correlato e inizia la chat
         if(intent.getStringExtra(TYPE) == "User") {
             trovaAltroUtente(currentUserId) { altroId ->
@@ -66,6 +71,21 @@ class ChatActivity : AppCompatActivity() {
                 listenForMessages()
                 sendButton.setOnClickListener { sendMessage() }
             }
+        }
+
+        homeButton.setOnClickListener {
+            finish()
+        }
+    }
+
+    private fun setupChat(){
+        val chatTitle = findViewById<TextView>(R.id.chatTitle)
+        if(intent.getStringExtra(TYPE) == "User") {
+            chatTitle.text = getString(R.string.chatCaregiver)
+        }
+        else {
+            chatTitle.text = getString(R.string.chatUser)
+
         }
     }
 

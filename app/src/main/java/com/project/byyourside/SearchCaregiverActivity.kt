@@ -12,7 +12,6 @@ import com.google.firebase.firestore.FirebaseFirestore
 class SearchCaregiverActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
-    private val caregiverList = mutableListOf<Caregiver>()
     private lateinit var adapter: CaregiverAdapter
     private lateinit var confirmButton: Button
 
@@ -26,7 +25,7 @@ class SearchCaregiverActivity : AppCompatActivity() {
         confirmButton = findViewById(R.id.buttonConfirmCaregiver)
         confirmButton.visibility = View.GONE
 
-        adapter = CaregiverAdapter(caregiverList) { caregiver ->
+        adapter = CaregiverAdapter { caregiver ->
             selectedCaregiver = caregiver
             confirmButton.visibility = View.VISIBLE
         }
@@ -66,7 +65,7 @@ class SearchCaregiverActivity : AppCompatActivity() {
             .whereEqualTo("userType", "Caregiver")
             .get()
             .addOnSuccessListener { result ->
-                caregiverList.clear()
+                val caregiverList = mutableListOf<Caregiver>()
                 for (doc in result) {
                     val caregiver = Caregiver(
                         id = doc.id,
@@ -76,10 +75,7 @@ class SearchCaregiverActivity : AppCompatActivity() {
                     )
                     caregiverList.add(caregiver)
                 }
-                adapter.notifyDataSetChanged()
-            }
-            .addOnFailureListener {
-                // Gestione errore (puoi decidere se lasciare un messaggio)
+                adapter.submitList(caregiverList)
             }
     }
 }

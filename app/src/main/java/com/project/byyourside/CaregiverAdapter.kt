@@ -6,12 +6,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 
 class CaregiverAdapter(
-    private val caregivers: List<Caregiver>,
     private val onClick: (Caregiver) -> Unit
-) : RecyclerView.Adapter<CaregiverAdapter.ViewHolder>() {
+) : ListAdapter<Caregiver, CaregiverAdapter.ViewHolder>(
+    object: DiffUtil.ItemCallback<Caregiver>(){
+        override fun areItemsTheSame(oldItem: Caregiver, newItem: Caregiver): Boolean {
+            return oldItem.id == newItem.id
+        }
+
+        override fun areContentsTheSame(oldItem: Caregiver, newItem: Caregiver): Boolean {
+            return oldItem == newItem
+        }
+    }
+) {
 
     private var selectedPosition: Int = RecyclerView.NO_POSITION
 
@@ -33,7 +44,7 @@ class CaregiverAdapter(
 
             itemView.setOnClickListener {
                 val previousPosition = selectedPosition
-                selectedPosition = adapterPosition
+                selectedPosition = bindingAdapterPosition
                 notifyItemChanged(previousPosition)
                 notifyItemChanged(selectedPosition)
                 onClick(caregiver)
@@ -48,8 +59,6 @@ class CaregiverAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(caregivers[position], position == selectedPosition)
+        holder.bind(getItem(position), position == selectedPosition)
     }
-
-    override fun getItemCount(): Int = caregivers.size
 }

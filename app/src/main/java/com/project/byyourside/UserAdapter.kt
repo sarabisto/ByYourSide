@@ -4,14 +4,25 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.ListAdapter
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 
 class UserAdapter(
-    private val users: List<User>,
     private val onClick: (User) -> Unit
-) : RecyclerView.Adapter<UserAdapter.ViewHolder>() {
+) : ListAdapter<User, UserAdapter.ViewHolder>(
+    object: DiffUtil.ItemCallback<User>(){
+        override fun areItemsTheSame(oldItem: User, newItem: User): Boolean {
+            return oldItem.id == newItem.id
+        }
+
+        override fun areContentsTheSame(oldItem: User, newItem: User): Boolean {
+            return oldItem == newItem
+        }
+    }
+) {
 
     private var selectedPosition = RecyclerView.NO_POSITION
 
@@ -32,9 +43,9 @@ class UserAdapter(
 
             itemView.setOnClickListener {
                 val previousPosition = selectedPosition
-                selectedPosition = adapterPosition
+                selectedPosition = bindingAdapterPosition
                 notifyItemChanged(previousPosition)
-                notifyItemChanged(adapterPosition)
+                notifyItemChanged(selectedPosition)
                 onClick(user)
             }
         }
@@ -47,8 +58,6 @@ class UserAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(users[position], position == selectedPosition)
+        holder.bind(getItem(position), position == selectedPosition)
     }
-
-    override fun getItemCount(): Int = users.size
 }

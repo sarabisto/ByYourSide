@@ -184,7 +184,6 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     private fun bottomNavigationListener(){
 
         val bottomNav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)
-
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_chat -> {
@@ -221,6 +220,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                 else -> false
             }
         }
+        bottomNav.menu.findItem(R.id.nav_chat).isChecked = false
     }
 
 }

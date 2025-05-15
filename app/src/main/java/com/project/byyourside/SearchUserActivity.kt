@@ -1,6 +1,5 @@
 package com.project.byyourside
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -15,7 +14,6 @@ class SearchUserActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var confirmButton: Button
-    private val userList = mutableListOf<User>()
     private lateinit var adapter: UserAdapter
     private var selectedUser: User? = null
 
@@ -30,7 +28,7 @@ class SearchUserActivity : AppCompatActivity() {
         confirmButton = findViewById(R.id.buttonConfirmUser)
         confirmButton.visibility = View.GONE
 
-        adapter = UserAdapter(userList) { user ->
+        adapter = UserAdapter { user ->
             selectedUser = user
             confirmButton.visibility = View.VISIBLE
         }
@@ -48,21 +46,31 @@ class SearchUserActivity : AppCompatActivity() {
     }
 
     private fun loadUsers() {
-        db.collection("users")
-            .whereEqualTo("userType", "User")
+        db.collection("relazioni")
             .get()
-            .addOnSuccessListener { result ->
-                userList.clear()
-                for (doc in result) {
-                    val user = User(
-                        id = doc.id,
-                        name = doc.getString("name")?.replaceFirstChar { it.uppercaseChar() } ?: "",
-                        surname = doc.getString("surname")?.replaceFirstChar { it.uppercaseChar() } ?: "",
-                        email = doc.getString("email") ?: ""
-                    )
-                    userList.add(user)
-                }
-                adapter.notifyDataSetChanged()
+            .addOnSuccessListener { relazioni ->
+                val emails = relazioni.mapNotNull { it.getString("userId")}
+
+                db.collection("users")
+                    .whereEqualTo("userType", "User")
+                    .get()
+                    .addOnSuccessListener { result ->
+                        val userList = mutableListOf<User>()
+                        for (doc in result) {
+                            if (!emails.contains(doc.getString("email"))) {
+                                val user = User(
+                                    id = doc.id,
+                                    name = doc.getString("name")
+                                        ?.replaceFirstChar { it.uppercaseChar() } ?: "",
+                                    surname = doc.getString("surname")
+                                        ?.replaceFirstChar { it.uppercaseChar() } ?: "",
+                                    email = doc.getString("email") ?: ""
+                                )
+                                userList.add(user)
+                            }
+                        }
+                        adapter.submitList(userList)
+                    }
             }
     }
 

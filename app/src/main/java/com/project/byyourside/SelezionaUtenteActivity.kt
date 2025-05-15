@@ -3,6 +3,7 @@ package com.project.byyourside
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
+import android.widget.ImageButton
 import android.widget.ListView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -14,17 +15,24 @@ class SelezionaUtenteActivity : AppCompatActivity() {
     private lateinit var listView: ListView
     private val db = FirebaseFirestore.getInstance()
     private val currentCaregiverEmail = FirebaseAuth.getInstance().currentUser?.email ?: ""
-    private val utentiAssociati = mutableListOf<Pair<String, String>>() // email to Nome Cognome
+    private val utentiAssociati = mutableListOf<Pair<String, String>>()
+    private lateinit var homeButton: ImageButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_seleziona_utente)
 
         listView = findViewById(R.id.utentiListView)
-
+        setupListView()
         caricaUtentiAssociati()
     }
 
+    private fun setupListView() {
+        homeButton = findViewById(R.id.backButtonMenu)
+        homeButton.setOnClickListener {
+            finish()
+        }
+    }
     private fun caricaUtentiAssociati() {
         db.collection("relazioni")
             .whereEqualTo("caregiverId", currentCaregiverEmail)
