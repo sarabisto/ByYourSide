@@ -1,10 +1,18 @@
 package com.project.byyourside
 
 import ChatAdapter
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
@@ -47,6 +55,8 @@ class ChatActivity : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         setupChat()
+        requestNotificationPermission()
+        createNotificationChannel()
 
         // Carica utente correlato e inizia la chat
         if(intent.getStringExtra(TYPE) == "User") {
@@ -58,7 +68,6 @@ class ChatActivity : AppCompatActivity() {
                     caricaNomeUser(currentUserId) {
                         listenForMessages()
                         sendButton.setOnClickListener { sendMessage() }
-
                     }
                 } else {
                     Toast.makeText(this, "Nessuna relazione trovata", Toast.LENGTH_SHORT).show()
@@ -66,7 +75,8 @@ class ChatActivity : AppCompatActivity() {
             }
         }
         else{
-            chatId = listOf(currentUserId, intent.getStringExtra(DESTINATARIO).toString()).sorted().joinToString("_")
+            otherUserId = intent.getStringExtra(DESTINATARIO)
+            chatId = listOf(currentUserId,otherUserId.toString()).sorted().joinToString("_")
             caricaNomeUser(currentUserId) {
                 listenForMessages()
                 sendButton.setOnClickListener { sendMessage() }
@@ -75,6 +85,27 @@ class ChatActivity : AppCompatActivity() {
 
         homeButton.setOnClickListener {
             finish()
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 100)
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 100) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Log.d("Chat", "Permesso notifiche CONCESSO")
+            } else {
+                Toast.makeText(this, "Le notifiche sono disabilitate", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -97,6 +128,7 @@ class ChatActivity : AppCompatActivity() {
             senderId = currentUserId,
             nome = currentUserName,
             text = text,
+            read = false,
             timestamp = com.google.firebase.Timestamp.now()
         )
 
@@ -125,6 +157,7 @@ class ChatActivity : AppCompatActivity() {
                     return@addSnapshotListener
                 }
 
+                val previousSize = messages.size
                 messages.clear()
                 for (doc in snapshots!!) {
                     val msg = doc.toObject(ChatMessage::class.java)
@@ -132,7 +165,44 @@ class ChatActivity : AppCompatActivity() {
                 }
                 adapter.notifyDataSetChanged()
                 recyclerView.scrollToPosition(messages.size - 1)
+
+                val latestMessage = messages.lastOrNull()
+                if (latestMessage != null && latestMessage.senderId != currentUserId && messages.size > previousSize) {
+                    showLocalNotification(latestMessage.nome, latestMessage.text)
+                }
             }
+    }
+
+    private fun showLocalNotification(name: String?, message: String?) {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ActivityCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return // Permesso non concesso
+        }
+
+        val builder = NotificationCompat.Builder(this, "chat_channel")
+            .setSmallIcon(R.drawable.ic_message)
+            .setContentTitle(name ?: "Nuovo messaggio")
+            .setContentText(message)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+
+        with(NotificationManagerCompat.from(this)) {
+            notify(1001, builder.build())
+        }
+    }
+
+    private fun createNotificationChannel(){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val name = "Chat Notifiche"
+            val descriptionText = "Notifiche per nuovi messaggi in chat"
+            val importance = NotificationManager.IMPORTANCE_HIGH
+            val channel = NotificationChannel("chat_channel", name, importance).apply {
+                description = descriptionText
+            }
+            val notificationManager: NotificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
     }
 
     private fun trovaAltroUtente(currentUserId: String, onResult: (String?) -> Unit) {

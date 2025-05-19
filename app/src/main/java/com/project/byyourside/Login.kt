@@ -6,12 +6,9 @@ import android.util.Log
 import android.util.Patterns
 import android.widget.Button
 import android.widget.EditText
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.firestore
@@ -42,8 +39,21 @@ class Login : AppCompatActivity() {
     public override fun onStart(){
         super.onStart()
         val currentUser = auth.currentUser
-        if(currentUser != null){
-            //startActivity(Intent(this, Home::class.java))
+        if (currentUser != null) {
+            db.collection("users")
+                .whereEqualTo("email", currentUser.email)
+                .get()
+                .addOnSuccessListener { documents ->
+                    if (!documents.isEmpty) {
+                        val userType = documents.documents[0].getString("userType")
+                        if (userType == "User") {
+                            startActivity(Intent(this, HomeUser::class.java))
+                        } else {
+                            startActivity(Intent(this, HomeCaregiver::class.java))
+                        }
+                        finish() // chiude la schermata di login
+                    }
+                }
         }
     }
 
@@ -76,6 +86,13 @@ class Login : AppCompatActivity() {
                     db.collection("users").whereEqualTo("email",user.email).get().addOnSuccessListener { documents ->
                         if(!documents.isEmpty){
                             val userType = documents.documents[0].getString("userType")
+                            val userId = documents.documents[0].id
+
+                            com.google.firebase.messaging.FirebaseMessaging.getInstance().token
+                                .addOnSuccessListener { token ->
+                                    db.collection("users").document(userId).update("token", token)
+                                }
+
                             if(userType!=null) {
                                 if (userType == "User") {
                                     startActivity(Intent(this, HomeUser::class.java))

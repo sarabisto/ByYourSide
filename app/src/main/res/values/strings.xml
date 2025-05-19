@@ -26,6 +26,7 @@
     <string name="errorName">Please Enter Name</string>
     <string name="errorSurname">Please Enter Surname</string>
     <string name="full_name_format">%1$s %2$s</string>
+    <string name="full_name_format_caregiver">Caregiver: %1$s %2$s</string>
     <string name="greeting_message">Ciao, %s!</string>
     <string name="icon_profile">Icon Profile</string>
     <string name="nameSurnameTextDefault">Nome Cognome</string>
@@ -47,5 +48,6 @@
     <string name="chatSend">Invia</string>
     <string name="chatBack">Torna Indietro</string>
     <string name="chatSelection">Seleziona un utente</string>
+    <string name="assignedCaregiver">Caregiver assegnato</string>
 
 </resources>

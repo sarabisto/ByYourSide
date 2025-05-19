@@ -24,6 +24,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         setupCommonViews()
         setupSpecificViews()
         setupGreetingText()
+        startListenerChat()
     }
 
     abstract fun getLayoutResource(): Int
@@ -88,6 +89,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
             .setTitle("Logout")
             .setMessage("Sei sicuro di voler uscire?")
             .setPositiveButton("Sì") { _, _ ->
+                stopService(Intent(this, ChatListenerService::class.java))
                 FirebaseAuth.getInstance().signOut()  // Esempio con Firebase
                 startActivity(Intent(this, Login::class.java))
                 finish()
@@ -129,15 +131,15 @@ abstract class BaseHomeActivity:AppCompatActivity() {
 
                         val caregiverInfoText = headerView.findViewById<TextView>(R.id.textViewCaregiverInfo)
 
-                        if (user != null && userType == "User") {
+                        if (userType == "User") {
                             db.collection("relazioni")
                                 .whereEqualTo("userId", email)
                                 .get()
-                                .addOnSuccessListener { relazione ->
-                                    if (relazione.isEmpty) {
+                                .addOnSuccessListener { rel ->
+                                    if (rel.isEmpty) {
                                         caregiverInfoText.text = ""
                                     } else {
-                                        val relazione = relazione.documents[0]
+                                        val relazione = rel.documents[0]
                                         if (relazione.exists()) {
                                             searchMenuItem?.isVisible = false
                                             val caregiverId = relazione.getString("caregiverId")
@@ -146,24 +148,22 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                                                     .whereEqualTo("email", caregiverId)
                                                     .get()
                                                     .addOnSuccessListener { result ->
-                                                        val document = result.documents[0]
+                                                        val doc = result.documents[0]
                                                         val caregiverName =
-                                                            document.getString("name")
+                                                            doc.getString("name")
                                                                 ?.replaceFirstChar { it.uppercaseChar() }
                                                                 ?: ""
                                                         val caregiverSurname =
-                                                            document.getString("surname")
+                                                            doc.getString("surname")
                                                                 ?.replaceFirstChar { it.uppercaseChar() }
                                                                 ?: ""
-                                                        caregiverInfoText.text =
-                                                            "Caregiver: $caregiverName $caregiverSurname"
+                                                        caregiverInfoText.text = getString(R.string.full_name_format_caregiver, caregiverName, caregiverSurname)
                                                     }
                                                     .addOnFailureListener {
-                                                        caregiverInfoText.text =
-                                                            "Caregiver assegnato"
+                                                        caregiverInfoText.text = getString(R.string.assignedCaregiver)
                                                     }
                                             } else {
-                                                caregiverInfoText.text = "Caregiver assegnato"
+                                                caregiverInfoText.text = getString(R.string.assignedCaregiver)
                                             }
                                         } else {
                                             caregiverInfoText.text = ""
@@ -221,6 +221,10 @@ abstract class BaseHomeActivity:AppCompatActivity() {
             }
         }
         bottomNav.menu.findItem(R.id.nav_chat).isChecked = false
+    }
+
+    private fun startListenerChat(){
+        startForegroundService(Intent(this, ChatListenerService::class.java))
     }
 
 }

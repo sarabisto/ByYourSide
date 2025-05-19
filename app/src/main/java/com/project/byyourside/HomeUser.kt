@@ -115,11 +115,6 @@ class HomeUser : BaseHomeActivity() {
         val selectedDateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedCalendar.time)
         val selectedIndex = days.indexOfFirst { it.fullDate == selectedDateStr }
 
-        Log.d("HomeUser", "Data selezionata dal calendario: $selectedDateStr")
-        days.forEachIndexed { index, day ->
-            Log.d("HomeUser", "Day $index -> fullDate: ${day.fullDate}, selected: ${day.isSelected}")
-        }
-
         dayAdapter.updateDays(days)
 
         if (selectedIndex != -1) {
