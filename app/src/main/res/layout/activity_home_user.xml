@@ -7,84 +7,141 @@
     android:layout_height="match_parent"
     android:fitsSystemWindows="true">
 
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-        <!-- Qui metti il contenuto della tua activity -->
 
-        <!-- Greeting -->
-        <TextView
-            android:id="@+id/greetingText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="24dp"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:maxLines="1"
-            android:ellipsize="end"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/buttonOpenCalendar"
-            />
-
-        <ImageButton
-            android:id="@+id/buttonOpenCalendar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:src="@drawable/ic_calendar"
-            android:contentDescription="Apri calendario"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:tint="@color/black"
-            android:layout_marginTop="24dp"
-            android:layout_marginEnd="16dp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="@id/greetingText"
-            app:layout_constraintStart_toEndOf="@id/greetingText"
-            />
-
-        <!-- RecyclerView per i giorni -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/daysRecyclerView"
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollContainer"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:overScrollMode="never"
-            android:scrollbars="none"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/greetingText"
-            tools:listitem="@layout/item_day" />
-
-        <!-- Titolo attività -->
-        <TextView
-            android:id="@+id/activitiesTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="24dp"
-            android:text="Attività del giorno"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/daysRecyclerView" />
-
-        <!-- RecyclerView per le attività -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/activitiesRecyclerView"
-            android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="16dp"
-            android:clipToPadding="false"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/activitiesTitle"
-            tools:listitem="@layout/item_activity" />
+            android:fillViewport="true"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/bottom_navigation">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <!-- Greeting -->
+                <TextView
+                    android:id="@+id/greetingText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="24dp"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/buttonOpenCalendar" />
+
+                <ImageButton
+                    android:id="@+id/buttonOpenCalendar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/ic_calendar"
+                    android:contentDescription="Apri calendario"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:tint="@color/black"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginEnd="16dp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/greetingText"
+                    app:layout_constraintStart_toEndOf="@id/greetingText" />
+
+                <!-- RecyclerView per i giorni -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/daysRecyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:overScrollMode="never"
+                    android:scrollbars="none"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/greetingText"
+                    tools:listitem="@layout/item_day" />
+
+                <!-- Titolo attività -->
+                <TextView
+                    android:id="@+id/activitiesTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="24dp"
+                    android:text="Attività del giorno"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/daysRecyclerView" />
+
+                <!-- RecyclerView per le attività -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/activitiesRecyclerView"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="16dp"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/activitiesTitle"
+                    tools:listitem="@layout/item_activity" />
+
+                <!-- Spazio extra tra attività con data e titolo attività senza data -->
+                <View
+                    android:id="@+id/separatorSpace"
+                    android:layout_width="0dp"
+                    android:layout_height="70dp"
+                    app:layout_constraintTop_toBottomOf="@id/activitiesRecyclerView"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <!-- Titolo "Attività senza data" -->
+                <TextView
+                    android:id="@+id/undatedTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="Attività senza data"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    app:layout_constraintTop_toBottomOf="@id/separatorSpace"
+                    app:layout_constraintStart_toStartOf="parent" />
+
+                <!-- RecyclerView attività senza data -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerViewUndated"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    app:layout_constraintTop_toBottomOf="@id/undatedTitle"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    tools:listitem="@layout/item_activity" />
+
+                <!-- View per spazio extra -->
+                <View
+                    android:id="@+id/emptySpacer"
+                    android:layout_width="0dp"
+                    android:layout_height="64dp"
+                    android:layout_marginBottom="64dp"
+                    app:layout_constraintTop_toBottomOf="@id/recyclerViewUndated"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </androidx.core.widget.NestedScrollView>
 
         <!-- Bottom Navigation -->
         <com.google.android.material.bottomnavigation.BottomNavigationView
@@ -93,10 +150,10 @@
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:menu="@menu/bottom_nav_menu"
             app:itemIconTint="@android:color/black"
-            app:itemTextColor="@android:color/black"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:itemTextColor="@android:color/black" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

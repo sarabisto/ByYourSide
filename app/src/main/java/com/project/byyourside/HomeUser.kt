@@ -1,7 +1,9 @@
+// HomeUser.kt
 package com.project.byyourside
 
 import DayAdapter
 import android.app.DatePickerDialog
+import android.content.Intent
 import android.widget.ImageButton
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,13 +15,12 @@ import java.util.Calendar
 import java.util.Locale
 import android.util.Log
 
-
 class HomeUser : BaseHomeActivity() {
 
-    // Modello dati per le attività (mantenuto qui poiché specifico di questa schermata)
     data class Activity(
         val title: String,
         val description: String,
+        val id: String
     )
 
     private lateinit var activityAdapter: ActivityAdapter
@@ -31,20 +32,55 @@ class HomeUser : BaseHomeActivity() {
 
     override fun setupSpecificViews() {
         setupActivitiesRecyclerView()
+        setupUndatedActivitiesRecyclerView()
         setupDaysRecyclerView()
         setupCalendar()
     }
 
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
-
-        activityAdapter = ActivityAdapter()
+        activityAdapter = ActivityAdapter { activityId ->
+            val intent = Intent(this, SubtaskDialogActivity::class.java)
+            intent.putExtra("activityId", activityId)
+            startActivity(intent)
+        }
 
         activitiesRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@HomeUser)
             adapter = activityAdapter
             setHasFixedSize(true)
         }
+    }
+
+    private fun setupUndatedActivitiesRecyclerView() {
+        val recyclerViewUndated = findViewById<RecyclerView>(R.id.recyclerViewUndated)
+        val undatedList = mutableListOf<Activity>()
+        val undatedAdapter = ActivityAdapter { activityId ->
+            val intent = Intent(this, SubtaskDialogActivity::class.java)
+            intent.putExtra("activityId", activityId)
+            startActivity(intent)
+        }
+
+        recyclerViewUndated.layoutManager = LinearLayoutManager(this)
+        recyclerViewUndated.adapter = undatedAdapter
+
+        db.collection("activities")
+            .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
+            .whereEqualTo("ripetibile", true)
+            .whereEqualTo("completata", false)
+            .get()
+            .addOnSuccessListener { result ->
+                for (document in result) {
+                    val title = document.getString("title") ?: ""
+                    val description = document.getString("description") ?: ""
+                    val id = document.id
+                    undatedList.add(Activity(title, description, id))
+                }
+                undatedAdapter.submitList(undatedList)
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Errore nel caricamento delle attività senza data", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun setupDaysRecyclerView() {
@@ -54,7 +90,7 @@ class HomeUser : BaseHomeActivity() {
         val today = Calendar.getInstance()
         days = generateCurrentWeekDays(today)
 
-        val selectedIndex = days.indexOfFirst { it.isSelected } // oggi sarà selezionato
+        val selectedIndex = days.indexOfFirst { it.isSelected }
 
         dayAdapter = DayAdapter(days) { selectedDayIndex ->
             val selectedDate = days[selectedDayIndex].fullDate
@@ -79,11 +115,12 @@ class HomeUser : BaseHomeActivity() {
                 for (document in result) {
                     val title = document.getString("title") ?: ""
                     val description = document.getString("description") ?: ""
-                    activities.add(Activity(title, description))
-            }
+                    val id = document.id
+                    activities.add(Activity(title, description, id))
+                }
                 activityAdapter.submitList(activities)
             }
-            .addOnFailureListener { exception ->
+            .addOnFailureListener {
                 Toast.makeText(this, "Errore durante il recupero delle attività", Toast.LENGTH_SHORT).show()
             }
     }
@@ -109,16 +146,10 @@ class HomeUser : BaseHomeActivity() {
             set(Calendar.DAY_OF_MONTH, day)
         }
 
-        // Genera la nuova settimana
         days = generateCurrentWeekDays(selectedCalendar)
 
         val selectedDateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedCalendar.time)
         val selectedIndex = days.indexOfFirst { it.fullDate == selectedDateStr }
-
-        Log.d("HomeUser", "Data selezionata dal calendario: $selectedDateStr")
-        days.forEachIndexed { index, day ->
-            Log.d("HomeUser", "Day $index -> fullDate: ${day.fullDate}, selected: ${day.isSelected}")
-        }
 
         dayAdapter.updateDays(days)
 
@@ -158,13 +189,11 @@ class HomeUser : BaseHomeActivity() {
             }
 
             val fullDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(calendar.time)
-
-
             val isSelected = calendar.get(Calendar.DAY_OF_MONTH) == selectedDay &&
                     calendar.get(Calendar.MONTH) == selectedMonth &&
                     calendar.get(Calendar.YEAR) == selectedYear
 
-            days.add(Day(dayNumber, dayLetter, fullDate, isSelected = isSelected))
+            days.add(Day(dayNumber, dayLetter, fullDate, isSelected))
             calendar.add(Calendar.DAY_OF_MONTH, 1)
         }
 

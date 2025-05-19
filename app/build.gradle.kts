@@ -1,8 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.google.gms.google.services)
-}
+    alias(libs.plugins.google.gms.google.services)}
 
 android {
     namespace = "com.project.byyourside"
@@ -50,8 +49,8 @@ dependencies {
     implementation(libs.androidx.drawerlayout)
     implementation(libs.firebase.storage.ktx)
     implementation(libs.firebase.storage)
-
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }
+
