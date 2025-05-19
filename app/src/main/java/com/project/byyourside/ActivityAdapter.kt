@@ -1,18 +1,25 @@
+// ActivityAdapter.kt
 package com.project.byyourside
 
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 
-class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
+class ActivityAdapter(
+    private val onActivityClick: (String) -> Unit
+) : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
 
     private var activities: List<HomeUser.Activity> = emptyList()
 
     inner class ActivityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tvTitle)
         val description: TextView = view.findViewById(R.id.tvDescription)
+        val separator: View = view.findViewById(R.id.separator)
+        val completionCheckbox: CheckBox = view.findViewById(R.id.activityCompletionCheckbox)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActivityViewHolder {
@@ -25,6 +32,28 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
         val activity = activities[position]
         holder.title.text = activity.title
         holder.description.text = activity.description
+
+        holder.separator.visibility = if (position == activities.size - 1) View.GONE else View.VISIBLE
+
+        holder.itemView.setOnClickListener {
+            onActivityClick(activity.id)
+        }
+
+        holder.completionCheckbox.isEnabled = false
+
+        holder.completionCheckbox.buttonTintList = ContextCompat.getColorStateList(
+            holder.itemView.context,
+            R.color.checkbox_tint
+        )
+
+        // Mostra lo stato della macro-attività solo se tutte le sotto-attività sono completate
+        com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("subtasks")
+            .whereEqualTo("activityId", activity.id)
+            .get()
+            .addOnSuccessListener { documents ->
+                val allCompleted = documents.all { it.getBoolean("isCompleted") == true }
+                holder.completionCheckbox.isChecked = allCompleted
+            }
     }
 
     override fun getItemCount(): Int = activities.size
