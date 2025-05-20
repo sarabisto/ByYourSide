@@ -34,7 +34,7 @@ class ChatActivity : AppCompatActivity() {
     private lateinit var sendButton: ImageButton
     private lateinit var homeButton: ImageButton
 
-    private val firestore = FirebaseFirestore.getInstance()
+    private val db = FirebaseFirestore.getInstance()
     private var currentUserId = FirebaseAuth.getInstance().currentUser?.email ?: ""
     private var currentUserName: String? = null
 
@@ -64,9 +64,9 @@ class ChatActivity : AppCompatActivity() {
                 if (altroId != null) {
                     otherUserId = altroId
                     chatId = listOf(currentUserId, altroId).sorted().joinToString("_")
-
                     caricaNomeUser(currentUserId) {
                         listenForMessages()
+                        markMessagesAsRead(chatId)
                         sendButton.setOnClickListener { sendMessage() }
                     }
                 } else {
@@ -79,6 +79,7 @@ class ChatActivity : AppCompatActivity() {
             chatId = listOf(currentUserId,otherUserId.toString()).sorted().joinToString("_")
             caricaNomeUser(currentUserId) {
                 listenForMessages()
+                //markMessagesAsRead(chatId)
                 sendButton.setOnClickListener { sendMessage() }
             }
         }
@@ -132,7 +133,7 @@ class ChatActivity : AppCompatActivity() {
             timestamp = com.google.firebase.Timestamp.now()
         )
 
-        firestore.collection("chats")
+        db.collection("chats")
             .document(chatId!!)
             .collection("messages")
             .add(message)
@@ -147,7 +148,7 @@ class ChatActivity : AppCompatActivity() {
     private fun listenForMessages() {
         if (chatId == null) return
 
-        firestore.collection("chats")
+        db.collection("chats")
             .document(chatId!!)
             .collection("messages")
             .orderBy("timestamp")
@@ -206,7 +207,7 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private fun trovaAltroUtente(currentUserId: String, onResult: (String?) -> Unit) {
-        val relazioniRef = firestore.collection("relazioni")
+        val relazioniRef = db.collection("relazioni")
         relazioniRef
             .whereEqualTo("userId", currentUserId)
             .get()
@@ -236,7 +237,7 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private fun caricaNomeUser(email: String?, onComplete: () -> Unit) {
-        FirebaseFirestore.getInstance().collection("users")
+        db.collection("users")
             .whereEqualTo("email",email)
             .get()
             .addOnSuccessListener { doc ->
@@ -250,6 +251,22 @@ class ChatActivity : AppCompatActivity() {
                 Log.e("Chat", "Errore caricamento nome caregiver", it)
                 currentUserName = "Utente"
                 onComplete()
+            }
+    }
+
+    private fun markMessagesAsRead(chatId: String?) {
+        db.collection("chats")
+            .document(chatId!!)
+            .collection("messages")
+            .whereEqualTo("read", false)
+            .whereEqualTo("senderId",otherUserId)
+            .get()
+            .addOnSuccessListener { msgs ->
+                val batch = db.batch()
+                for (msg in msgs) {
+                    batch.update(msg.reference, "read", true)
+                }
+                batch.commit()
             }
     }
 }

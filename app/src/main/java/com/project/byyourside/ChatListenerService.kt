@@ -53,8 +53,8 @@ class ChatListenerService : Service() {
                         }
 
                         snapshotCaregiver.documents.forEach{ doc ->
-                            doc.getString("userId")?.let { caregiver ->
-                                chats.add(createChatId(currentUserEmail,caregiver))
+                            doc.getString("userId")?.let { user ->
+                                chats.add(createChatId(currentUserEmail,user))
                             }
                         }
 
@@ -65,6 +65,7 @@ class ChatListenerService : Service() {
                                 .orderBy("timestamp")
                                 .addSnapshotListener { snapshots, error ->
                                     if (snapshots != null && error == null && snapshots.size() > 0) {
+
                                         val latestMsg = snapshots.documents.lastOrNull()
                                             ?.toObject(ChatMessage::class.java)
 
