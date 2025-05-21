@@ -49,5 +49,8 @@
     <string name="chatBack">Torna Indietro</string>
     <string name="chatSelection">Seleziona un utente</string>
     <string name="assignedCaregiver">Caregiver assegnato</string>
+    <string name="imageUserDescription">Immagine profilo</string>
+    <string name="imageUserPasswordDescription">Immagine password</string>
+    <string name="imageScreenDescription">Immagine pagina sotto-attività</string>
 
 </resources>

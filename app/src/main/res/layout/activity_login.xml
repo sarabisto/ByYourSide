@@ -27,7 +27,9 @@
             android:layout_marginTop="60dp"
             android:layout_marginBottom="70dp"
             android:src="@drawable/person_circle"
-            app:tint="@color/lightBrown" />
+            app:tint="@color/lightBrown"
+            android:contentDescription="@string/imageUserDescription"
+            />
 
         <FrameLayout
             android:id="@+id/usernameLayout"
@@ -51,7 +53,9 @@
                 android:layout_gravity="start"
                 android:gravity="center"
                 android:paddingLeft="20dp"
-                android:src="@drawable/user_svgrepo_com"></ImageView>
+                android:src="@drawable/user_svgrepo_com"
+                android:contentDescription="@string/imageUserDescription"
+                />
         </FrameLayout>
 
         <FrameLayout
@@ -75,7 +79,9 @@
                 android:layout_gravity="start"
                 android:gravity="center"
                 android:paddingLeft="20dp"
-                android:src="@drawable/lock_svgrepo_com"></ImageView>
+                android:src="@drawable/lock_svgrepo_com"
+                android:contentDescription="@string/imageUserPasswordDescription"
+                />
         </FrameLayout>
 
         <TextView

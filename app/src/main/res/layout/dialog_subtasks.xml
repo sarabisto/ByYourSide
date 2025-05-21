@@ -53,6 +53,8 @@
             android:layout_height="wrap_content"
             android:adjustViewBounds="true"
             android:scaleType="fitCenter"
-            android:layout_gravity="center" />
+            android:layout_gravity="center"
+            android:contentDescription="@string/imageScreenDescription"
+            />
     </FrameLayout>
 </FrameLayout>

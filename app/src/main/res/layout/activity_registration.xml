@@ -26,6 +26,7 @@
                 android:layout_marginBottom="40dp"
                 android:src="@drawable/person_circle"
                 app:tint="@color/lightBrown"
+                android:contentDescription="@string/imageUserDescription"
             />
 
             <!-- Nome -->
