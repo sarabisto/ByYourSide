@@ -79,7 +79,7 @@ class ChatActivity : AppCompatActivity() {
             chatId = listOf(currentUserId,otherUserId.toString()).sorted().joinToString("_")
             caricaNomeUser(currentUserId) {
                 listenForMessages()
-                //markMessagesAsRead(chatId)
+                markMessagesAsRead(chatId)
                 sendButton.setOnClickListener { sendMessage() }
             }
         }

@@ -22,7 +22,8 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var navigationView: NavigationView
     private lateinit var unreadMessagesBadge: BadgeDrawable
-    private var unreadListener: ListenerRegistration? = null
+    private val activeUnreadListeners = mutableMapOf<String,ListenerRegistration>()
+    private val unreadMessages = mutableMapOf<String, Int>()
     private var currentUserType: String? = null
     private var currentUserName: String? = null
     private var currentUserSurname: String? = null
@@ -42,12 +43,17 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     abstract fun setupSpecificViews()
 
     private fun setupCommonViews(){
+        setupUserData()
         navigationDrawer()
         navigationListener()
         bottomNavigationListener()
         setupGreetingText()
         startListenerChat()
         setupUnreadMessagesBadge()
+    }
+
+    private fun setupUserData(){
+
     }
 
     private fun navigationDrawer(){
@@ -235,50 +241,124 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     private fun setupUnreadMessagesListener() {
         Log.d("BadgeDebug", "Chat ID: $currentUserType")
         if(currentUserType=="User"){
-            FirebaseFirestore.getInstance().collection("relazioni")
+            clearListenersAndCountsChat()
+            db.collection("relazioni")
                 .whereEqualTo("userId", currentUserEmail)
                 .get()
                 .addOnSuccessListener { relazioni->
+                    if (relazioni.isEmpty) {
+                        Log.d("BadgeDebug", "Nessuna relazione trovata per l'utente: $currentUserEmail")
+                        updateUnreadBadge()
+                        return@addOnSuccessListener
+                    }
+                    val relazione = relazioni.documents[0]
+                    Log.d("relazione",relazioni.toString())
+                    val caregiverId = relazione.getString("caregiverId") ?: ""
+                    val chatId = listOf(currentUserEmail, caregiverId).sorted().joinToString("_")
+                    Log.d("BadgeDebug", "Chat ID: $chatId")
+
+                    val listener = db
+                        .collection("chats/$chatId/messages")
+                        .whereEqualTo("read", false)
+                        .addSnapshotListener { messages, error->
+                            if(error!=null) {
+                                Log.e("BadgeDebug", "Errore snapshot: ${error.message}")
+                                updateUnreadBadge()
+                                return@addSnapshotListener
+                            }
+                            if(messages==null) {
+                                updateUnreadBadge()
+                                return@addSnapshotListener
+                            }
+                            val unreadCount = messages.documents.count{ doc ->
+                                val senderId = doc.getString("senderId")
+                                senderId != currentUserEmail
+                            }
+                            Log.d("BadgeDebug", "Unread in realtime: $unreadCount")
+                            unreadMessages[chatId] = unreadCount
+                            updateUnreadBadge()
+                        }
+                    activeUnreadListeners[chatId] = listener
+                }.addOnFailureListener{
+                    Log.e("BadgeDebug", "Errore recupero relazioni: ${it.message}")
+                }
+
+        }else{
+            clearListenersAndCountsChat()
+            db.collection("relazioni")
+                .whereEqualTo("caregiverId", currentUserEmail)
+                .get()
+                .addOnSuccessListener { relazioni->
+
+                    if (relazioni.isEmpty) {
+                        Log.d("BadgeDebug", "Nessuna relazione trovata per il caregiver: $currentUserEmail")
+                        updateUnreadBadge()
+                        return@addOnSuccessListener
+                    }
+
                     for(relazione in relazioni){
                         Log.d("relazione",relazioni.toString())
-                        val caregiverId = relazione.getString("caregiverId") ?: ""
-                        val chatId = listOf(currentUserEmail, caregiverId).sorted().joinToString("_")
+                        val userId = relazione.getString("userId") ?: ""
+                        val chatId = listOf(currentUserEmail, userId).sorted().joinToString("_")
                         Log.d("BadgeDebug", "Chat ID: $chatId")
 
-                        unreadListener = FirebaseFirestore.getInstance()
+                        unreadMessages.putIfAbsent(chatId, 0)
+
+                        val listener = db
                             .collection("chats/$chatId/messages")
                             .whereEqualTo("read", false)
                             .addSnapshotListener { messages, error->
                                 if(error!=null) {
                                     Log.e("BadgeDebug", "Errore snapshot: ${error.message}")
+                                    unreadMessages.remove(chatId)
+                                    updateUnreadBadge()
                                     return@addSnapshotListener
                                 }
-                                val unreadCount = messages?.size() ?: 0
-                                Log.d("BadgeDebug", "Unread in realtime: $unreadCount")
-                                updateUnreadBadge(unreadCount)
-                            }
-                    }
-                }
 
-        }else{
-            Log.d(currentUserType,"da fare")
+                                if(messages==null) {
+                                    unreadMessages[chatId] = 0
+                                    updateUnreadBadge()
+                                    return@addSnapshotListener
+                                }
+                                val unreadCount = messages.documents.count { doc ->
+                                    val senderId = doc.getString("senderId")
+                                    senderId != currentUserEmail
+                                }
+                                Log.d("BadgeDebug", "Unread from user in chat $chatId: $unreadCount")
+                                unreadMessages[chatId] = unreadCount
+                                updateUnreadBadge()
+                            }
+                        activeUnreadListeners[chatId] = listener
+                    }
+                    updateUnreadBadge()
+                }
+                .addOnFailureListener {
+                    Log.e("BadgeDebug", "Errore recupero relazioni: ${it.message}")
+                }
         }
     }
 
-    private fun updateUnreadBadge(count: Int) {
-        runOnUiThread {
-            if (count > 0) {
-                unreadMessagesBadge.number = count
-                unreadMessagesBadge.isVisible = true
-            } else {
-                unreadMessagesBadge.isVisible = false
-            }
+    private fun updateUnreadBadge() {
+        val totalUnread = unreadMessages.values.sum()
+        if (totalUnread > 0 ) {
+            unreadMessagesBadge.number = totalUnread
+            unreadMessagesBadge.isVisible = true
+        } else {
+            unreadMessagesBadge.isVisible = false
         }
+    }
+
+    private fun clearListenersAndCountsChat() {
+        activeUnreadListeners.values.forEach { it.remove() }
+        activeUnreadListeners.clear()
+        unreadMessages.clear()
+        Log.d("BadgeDebug", "Cleared caregiver listeners and counts.")
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        unreadListener?.remove()
+        activeUnreadListeners.values.forEach { it.remove() }
+        activeUnreadListeners.clear()
     }
 
 

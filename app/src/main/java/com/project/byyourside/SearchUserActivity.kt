@@ -59,12 +59,12 @@ class SearchUserActivity : AppCompatActivity() {
                         for (doc in result) {
                             if (!emails.contains(doc.getString("email"))) {
                                 val user = User(
-                                    id = doc.id,
                                     name = doc.getString("name")
                                         ?.replaceFirstChar { it.uppercaseChar() } ?: "",
                                     surname = doc.getString("surname")
                                         ?.replaceFirstChar { it.uppercaseChar() } ?: "",
-                                    email = doc.getString("email") ?: ""
+                                    email = doc.getString("email") ?: "",
+                                    unreadMessages = 0
                                 )
                                 userList.add(user)
                             }

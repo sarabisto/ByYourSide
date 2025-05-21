@@ -2,28 +2,39 @@ package com.project.byyourside
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.ArrayAdapter
 import android.widget.ImageButton
 import android.widget.ListView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 class SelezionaUtenteActivity : AppCompatActivity() {
 
-    private lateinit var listView: ListView
+    private lateinit var recyclerView: RecyclerView
     private val db = FirebaseFirestore.getInstance()
     private val currentCaregiverEmail = FirebaseAuth.getInstance().currentUser?.email ?: ""
-    private val utentiAssociati = mutableListOf<Pair<String, String>>()
+    private val utentiAssociati = mutableListOf<User>()
+    private var utentiListener : ListenerRegistration? = null
+    private lateinit var adapter: SelezionaUtenteAdapter
     private lateinit var homeButton: ImageButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_seleziona_utente)
 
-        listView = findViewById(R.id.utentiListView)
+        recyclerView = findViewById(R.id.utentiRecyclerView)
+        recyclerView.layoutManager = LinearLayoutManager(this)
         setupListView()
+        adapter = SelezionaUtenteAdapter(utentiAssociati){ user ->
+            val intent = Intent(this, ChatActivity::class.java)
+            intent.putExtra(ChatActivity.DESTINATARIO, user.email)
+            startActivity(intent)
+        }
+        recyclerView.adapter = adapter
         caricaUtentiAssociati()
     }
 
@@ -34,6 +45,7 @@ class SelezionaUtenteActivity : AppCompatActivity() {
         }
     }
     private fun caricaUtentiAssociati() {
+        adapter.clearAll()
         db.collection("relazioni")
             .whereEqualTo("caregiverId", currentCaregiverEmail)
             .get()
@@ -49,23 +61,24 @@ class SelezionaUtenteActivity : AppCompatActivity() {
                     .whereIn("email", emails)
                     .get()
                     .addOnSuccessListener { utentiDocs ->
-                        utentiAssociati.clear()
                         for (doc in utentiDocs) {
                             val email = doc.getString("email") ?: continue
                             val nome = doc.getString("name") ?: ""
                             val cognome = doc.getString("surname") ?: ""
-                            utentiAssociati.add(email to "$nome $cognome")
-                        }
+                            val chatId = listOf(currentCaregiverEmail, email).sorted().joinToString("_")
 
-                        val nomi = utentiAssociati.map { it.second }
-                        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, nomi)
-                        listView.adapter = adapter
-
-                        listView.setOnItemClickListener { _, _, position, _ ->
-                            val selectedUserEmail = utentiAssociati[position].first
-                            val intent = Intent(this, ChatActivity::class.java)
-                            intent.putExtra(ChatActivity.DESTINATARIO, selectedUserEmail)
-                            startActivity(intent)
+                            db.collection("chats/$chatId/messages")
+                                .whereEqualTo("read", false)
+                                .whereEqualTo("senderId", email)
+                                .addSnapshotListener{ messages,error ->
+                                    if(error!=null){
+                                        Toast.makeText(this, "Errore nel caricamento messaggi", Toast.LENGTH_SHORT).show()
+                                        return@addSnapshotListener
+                                    }
+                                    val unreadCount = messages?.size() ?:0
+                                    val user = User(nome, cognome, email, unreadCount)
+                                    adapter.updateUser(user)
+                                }
                         }
                     }
             }
