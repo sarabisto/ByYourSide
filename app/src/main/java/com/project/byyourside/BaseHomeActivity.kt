@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
@@ -22,7 +21,9 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var navigationView: NavigationView
     private lateinit var unreadMessagesBadge: BadgeDrawable
+    private lateinit var unreadNotificationsBadge: BadgeDrawable
     private val activeUnreadListeners = mutableMapOf<String,ListenerRegistration>()
+    private var notificationsListener: ListenerRegistration? = null
     private val unreadMessages = mutableMapOf<String, Int>()
     private var currentUserType: String? = null
     private var currentUserName: String? = null
@@ -49,7 +50,8 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         bottomNavigationListener()
         setupGreetingText()
         startListenerChat()
-        setupUnreadMessagesBadge()
+        setupUnreadBadge()
+        updateNotificationBadge()
     }
 
     private fun setupUserData(){
@@ -233,10 +235,12 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         startForegroundService(Intent(this, ChatListenerService::class.java))
     }
 
-    private fun setupUnreadMessagesBadge() {
+    private fun setupUnreadBadge() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
         unreadMessagesBadge = bottomNav.getOrCreateBadge(R.id.nav_chat)
         unreadMessagesBadge.isVisible = false
+        unreadNotificationsBadge = bottomNav.getOrCreateBadge(R.id.nav_notifications)
+        unreadNotificationsBadge.isVisible = false
     }
 
     private fun setupUnreadMessagesListener() {
@@ -356,10 +360,45 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         Log.d("BadgeDebug", "Cleared caregiver listeners and counts.")
     }
 
+    private fun setupUnreadNotificationsListener(onResult: (Int) -> Unit) {
+        notificationsListener?.remove()
+
+        notificationsListener = db.collection("notifications")
+            .whereEqualTo("userId", currentUserEmail)
+            .whereEqualTo("read", false)
+            .addSnapshotListener { notifications,error ->
+                if(error!=null){
+                    Log.e("Notifications", "Errore durante l'ascolto delle notifiche: ${error.message}")
+                    onResult(0)
+                    return@addSnapshotListener
+                }
+
+                onResult(notifications?.size()?:0)
+            }
+    }
+
+    private fun updateNotificationBadge() {
+        setupUnreadNotificationsListener { count ->
+            if (count > 0) {
+                unreadNotificationsBadge.number = count
+                unreadNotificationsBadge.isVisible = true
+            } else {
+                unreadNotificationsBadge.isVisible = false
+            }
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         activeUnreadListeners.values.forEach { it.remove() }
         activeUnreadListeners.clear()
+        notificationsListener?.remove()
+    }
+
+    override fun onResume(){
+        super.onResume()
+        updateUnreadBadge()
+        updateNotificationBadge()
     }
 
 

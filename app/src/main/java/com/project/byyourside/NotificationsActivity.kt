@@ -54,6 +54,12 @@ class NotificationsActivity:AppCompatActivity() {
                         val body = doc.getString("body") ?: return@mapNotNull null
                         val timestamp = doc.getTimestamp("timestamp")
                         val id = doc.id
+
+                        // Imposta "read" su true
+                        if (doc.getBoolean("read") == false) {
+                            doc.reference.update("read", true)
+                        }
+
                         Notification(id = id, title = title, body = body, timestamp = timestamp)
                     }
                     adapter.submitList(not)

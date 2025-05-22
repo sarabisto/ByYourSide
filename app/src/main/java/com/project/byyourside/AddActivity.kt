@@ -340,6 +340,7 @@ class AddActivity : AppCompatActivity() {
             "userId" to userId,
             "title" to "Nuova attività assegnata",
             "body" to body,
+            "read" to false,
             "timestamp" to com.google.firebase.Timestamp.now()
         )
         db.collection("notifications")
