@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
@@ -174,17 +175,17 @@ class AddActivity : AppCompatActivity() {
     private fun validateForm(): Boolean {
         if(editTitle.text.toString().trim().isEmpty()){
             Toast.makeText(this, "Inserisci un titolo", Toast.LENGTH_SHORT).show()
-            return false;
+            return false
         }
         if(selectedUserId == null){
             Toast.makeText(this, "Seleziona un utente", Toast.LENGTH_SHORT).show()
-            return false;
+            return false
         }
         if(editDescription.text.toString().trim().isEmpty()){
             Toast.makeText(this, "Inserisci una descrizione", Toast.LENGTH_SHORT).show()
-            return false;
+            return false
         }
-        return true;
+        return true
     }
 
     private fun pickImageFromGallery() {
@@ -269,7 +270,6 @@ class AddActivity : AppCompatActivity() {
     }
 
     private fun saveSubtasks(activityId: String) {
-        val subtasks = mutableListOf<Map<String, Any>>()
         val imageUploadTasks = mutableListOf<com.google.android.gms.tasks.Task<Uri>>()
         val subtaskDataList = mutableListOf<Pair<Map<String, Any>, Int>>() // Per tenere traccia dell'index
 
@@ -324,6 +324,7 @@ class AddActivity : AppCompatActivity() {
                     .addOnSuccessListener {
                         isSaving = false
                         Toast.makeText(this, "Attività e sotto-attività salvate", Toast.LENGTH_SHORT).show()
+                        addNotification(selectedUserId,"Ti è stata assegnata una nuova attività: ${editTitle.text.toString().trim()}")
                         startActivity(Intent(this, HomeCaregiver::class.java))
                     }
                     .addOnFailureListener {
@@ -331,6 +332,23 @@ class AddActivity : AppCompatActivity() {
                         buttonSaveActivity.isEnabled = true
                         Toast.makeText(this, "Errore nel salvataggio delle sotto-attività", Toast.LENGTH_SHORT).show()
                     }
+            }
+    }
+
+    private fun addNotification(userId:String?,body:String){
+        val notification = hashMapOf(
+            "userId" to userId,
+            "title" to "Nuova attività assegnata",
+            "body" to body,
+            "timestamp" to com.google.firebase.Timestamp.now()
+        )
+        db.collection("notifications")
+            .add(notification)
+            .addOnSuccessListener {
+                Log.d("Notifications", "Notifica aggiunta con successo")
+            }
+            .addOnFailureListener{
+                Log.e("Notifications", "Errore durante l'aggiunta della notifica: ${it.message}")
             }
     }
 }

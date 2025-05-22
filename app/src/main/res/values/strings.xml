@@ -52,5 +52,6 @@
     <string name="imageUserDescription">Immagine profilo</string>
     <string name="imageUserPasswordDescription">Immagine password</string>
     <string name="imageScreenDescription">Immagine pagina sotto-attività</string>
+    <string name="noNotifications">Nessuna notifica disponibile</string>
 
 </resources>

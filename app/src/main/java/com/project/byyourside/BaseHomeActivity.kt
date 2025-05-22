@@ -215,7 +215,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                     true
                 }
                 R.id.nav_notifications -> {
-                    Toast.makeText(this, "Notifiche (coming soon)", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this, NotificationsActivity::class.java))
                     true
                 }
                 R.id.nav_rewards -> {
