@@ -219,7 +219,8 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                     true
                 }
                 R.id.nav_rewards -> {
-                    Toast.makeText(this, "Premi (coming soon)", Toast.LENGTH_SHORT).show()
+                    val intent = Intent(this, GamificationActivity::class.java)
+                    startActivity(intent)
                     true
                 }
                 else -> false
