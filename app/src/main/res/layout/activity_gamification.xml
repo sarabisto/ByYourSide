@@ -11,14 +11,35 @@
         android:layout_height="wrap_content">
 
         <!-- Sezione Badge -->
-        <TextView
-            android:text="Badge Attività"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp"
-            android:textColor="#000"
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:id="@+id/titleBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Badge Attività"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#000"
+                android:layout_centerVertical="true"
+                android:layout_alignParentStart="true"/>
+
+            <ImageButton
+                android:id="@+id/btnBackGamification"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@android:color/transparent"
+                android:src="@drawable/ic_back"
+                android:contentDescription="@string/go_back"/>
+        </RelativeLayout>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="25dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -42,7 +63,9 @@
                 android:layout_height="wrap_content"/>
         </LinearLayout>
 
-        <View android:layout_height="1dp" android:layout_width="match_parent" android:background="#CCC" android:layout_marginVertical="16dp"/>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="75dp" />
 
         <!-- Sezione Icone Profilo -->
         <TextView
@@ -62,14 +85,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="25dp" />
+
         <GridView
             android:id="@+id/unlockedIconsGrid"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:numColumns="3"
+            android:layout_height="600dp"
             android:horizontalSpacing="8dp"
-            android:verticalSpacing="8dp"
+            android:verticalSpacing="32dp"
             android:stretchMode="columnWidth"
             android:gravity="center"/>
+
     </LinearLayout>
 </ScrollView>

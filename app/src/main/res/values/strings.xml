@@ -53,5 +53,6 @@
     <string name="imageUserPasswordDescription">Immagine password</string>
     <string name="imageScreenDescription">Immagine pagina sotto-attività</string>
     <string name="noNotifications">Nessuna notifica disponibile</string>
+    <string name="go_back">Torna indietro</string>
 
 </resources>

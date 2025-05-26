@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -131,6 +132,10 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         val headerView = navigationView.getHeaderView(0)
         val nameSurnameText = headerView.findViewById<TextView>(R.id.textViewName)
         val emailText = headerView.findViewById<TextView>(R.id.textViewEmail)
+        val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
+        val sharedPreferences = getSharedPreferences("UserProgress", MODE_PRIVATE)
+        val selectedImageRes = sharedPreferences.getInt("selectedProfileImage", R.drawable.person_circle)
+        profileImageView.setImageResource(selectedImageRes)
 
         val menu = navigationView.menu
         val searchMenuItem = menu.findItem(R.id.action_search)

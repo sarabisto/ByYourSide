@@ -15,10 +15,18 @@ class GamificationActivity : AppCompatActivity() {
 
     private val badgeThreshold = 50
     private val profileThreshold = 15
+
+    // Tutte le icone profilo disponibili
     private val iconImages = listOf(
         R.drawable.user_icon1,
         R.drawable.user_icon2,
         R.drawable.user_icon3,
+        R.drawable.user_icon4,
+        R.drawable.user_icon5,
+        R.drawable.user_icon6,
+        R.drawable.user_icon7,
+        R.drawable.user_icon8,
+        R.drawable.user_icon9,
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,16 +40,18 @@ class GamificationActivity : AppCompatActivity() {
         profileDaysText = findViewById(R.id.profileDaysText)
         unlockedIconsGrid = findViewById(R.id.unlockedIconsGrid)
 
-        val completedActivities = sharedPreferences.getInt("completedActivities", 0)
-        val consecutiveDays = sharedPreferences.getInt("consecutiveDays", 0)
+        val completed = sharedPreferences.getInt("completedActivities", 0)
+        val days = sharedPreferences.getInt("consecutiveDays", 0)
 
-        val badgeLevel = completedActivities / badgeThreshold
+        // Gestione badge
+        val badgeLevel = completed / badgeThreshold
         val nextBadgeGoal = (badgeLevel + 1) * badgeThreshold
-        badgeProgressText.text = "$completedActivities / $nextBadgeGoal attività"
+        badgeProgressText.text = "$completed / $nextBadgeGoal attività"
         badgeImage.setImageResource(getBadgeImage(badgeLevel))
 
-        profileDaysText.text = "$consecutiveDays / $profileThreshold giorni consecutivi"
-        val unlockedCount = consecutiveDays / profileThreshold
+        // Gestione sblocco icone profilo
+        profileDaysText.text = "$days / $profileThreshold giorni consecutivi"
+        val unlockedCount = (days / profileThreshold) - 1  // es. 15 giorni = 0 sbloccate, 30 = 1, ...
         val iconsToShow = iconImages.mapIndexed { index, resId ->
             if (index <= unlockedCount) resId else R.drawable.lock_svgrepo_com
         }
@@ -49,11 +59,19 @@ class GamificationActivity : AppCompatActivity() {
         unlockedIconsGrid.adapter = ImageAdapter(this, iconsToShow)
         unlockedIconsGrid.setOnItemClickListener { _, _, position, _ ->
             if (position <= unlockedCount) {
-                sharedPreferences.edit().putInt("selectedProfileImage", iconImages[position]).apply()
+                sharedPreferences.edit()
+                    .putInt("selectedProfileImage", iconImages[position])
+                    .apply()
                 Toast.makeText(this, "Icona del profilo aggiornata!", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this, "Icona ancora bloccata!", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        // Pulsante indietro
+        val btnBack = findViewById<ImageButton>(R.id.btnBackGamification)
+        btnBack.setOnClickListener {
+            finish()  // oppure usa startActivity(...) per forzare il ritorno alla home
         }
     }
 
@@ -66,11 +84,15 @@ class GamificationActivity : AppCompatActivity() {
         }
     }
 
-    class ImageAdapter(private val context: GamificationActivity, private val images: List<Int>) :
-        BaseAdapter() {
+    class ImageAdapter(
+        private val context: GamificationActivity,
+        private val images: List<Int>
+    ) : BaseAdapter() {
+
         override fun getCount() = images.size
         override fun getItem(position: Int) = images[position]
         override fun getItemId(position: Int) = position.toLong()
+
         override fun getView(position: Int, convertView: android.view.View?, parent: android.view.ViewGroup?): android.view.View {
             val imageView = ImageView(context)
             imageView.setImageResource(images[position])
