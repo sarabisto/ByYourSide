@@ -1,12 +1,13 @@
+package com.project.byyourside
+
+import android.annotation.SuppressLint
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.cardview.widget.CardView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.project.byyourside.Day
-import com.project.byyourside.R
 
 class DayAdapter(
     private var days: List<Day>,
@@ -46,30 +47,32 @@ class DayAdapter(
 
     private fun handleDaySelection(newPosition: Int) {
         if (selectedPosition != newPosition) {
-            // Copia la lista in una mutabile
             val mutableDays = days.toMutableList()
 
-            // Deseleziona il precedente
             if (selectedPosition in mutableDays.indices) {
                 val oldDay = mutableDays[selectedPosition]
                 mutableDays[selectedPosition] = oldDay.copy(isSelected = false)
             }
 
-            // Seleziona il nuovo
             val newDay = mutableDays[newPosition]
             mutableDays[newPosition] = newDay.copy(isSelected = true)
 
-            // Aggiorna lista e stato
-            days = mutableDays
-            val oldPosition = selectedPosition
             selectedPosition = newPosition
 
-            notifyItemChanged(oldPosition)
-            notifyItemChanged(newPosition)
+            val diffCallback = DiffCallback(
+                oldList = days,
+                newList = mutableDays,
+                areItemsSame = { old, new -> old.fullDate == new.fullDate }
+            )
+            val diffResult = DiffUtil.calculateDiff(diffCallback)
+
+            days = mutableDays
+            diffResult.dispatchUpdatesTo(this)
 
             onDaySelected(newPosition)
         }
     }
+
 
     override fun getItemCount() = days.size
 
@@ -77,9 +80,10 @@ class DayAdapter(
         handleDaySelection(index)
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     fun updateDays(newDays: List<Day>) {
         days = newDays
-        selectedPosition = days.indexOfFirst { it.isSelected }
+        selectedPosition = newDays.indexOfFirst { it.isSelected }
         notifyDataSetChanged()
     }
 }

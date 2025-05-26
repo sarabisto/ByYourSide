@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 
@@ -13,7 +14,7 @@ class ActivityAdapter(
     private val onActivityClick: (String) -> Unit
 ) : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
 
-    private var activities: List<HomeUser.Activity> = emptyList()
+    private var activities: List<Activity> = emptyList()
 
     inner class ActivityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tvTitle)
@@ -36,7 +37,8 @@ class ActivityAdapter(
         holder.separator.visibility = if (position == activities.size - 1) View.GONE else View.VISIBLE
 
         holder.itemView.setOnClickListener {
-            onActivityClick(activity.id)
+            val dialog = SubtaskDialogFragment(activity.id)
+            dialog.show((holder.itemView.context as AppCompatActivity).supportFragmentManager, "SubtaskDialogFragment")
         }
 
         holder.completionCheckbox.isEnabled = false
@@ -58,7 +60,7 @@ class ActivityAdapter(
 
     override fun getItemCount(): Int = activities.size
 
-    fun submitList(newActivities: List<HomeUser.Activity>) {
+    fun submitList(newActivities: List<Activity>) {
         activities = newActivities
         notifyDataSetChanged()
     }

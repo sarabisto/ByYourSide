@@ -1,7 +1,5 @@
-// HomeUser.kt
 package com.project.byyourside
 
-import DayAdapter
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.widget.ImageButton
@@ -13,15 +11,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import android.util.Log
 
 class HomeUser : BaseHomeActivity() {
-
-    data class Activity(
-        val title: String,
-        val description: String,
-        val id: String
-    )
 
     private lateinit var activityAdapter: ActivityAdapter
     private lateinit var days: List<Day>
@@ -40,7 +31,7 @@ class HomeUser : BaseHomeActivity() {
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
         activityAdapter = ActivityAdapter { activityId ->
-            val intent = Intent(this, SubtaskDialogActivity::class.java)
+            val intent = Intent(this, SubtaskDialogFragment::class.java)
             intent.putExtra("activityId", activityId)
             startActivity(intent)
         }
@@ -54,9 +45,8 @@ class HomeUser : BaseHomeActivity() {
 
     private fun setupUndatedActivitiesRecyclerView() {
         val recyclerViewUndated = findViewById<RecyclerView>(R.id.recyclerViewUndated)
-        val undatedList = mutableListOf<Activity>()
         val undatedAdapter = ActivityAdapter { activityId ->
-            val intent = Intent(this, SubtaskDialogActivity::class.java)
+            val intent = Intent(this, SubtaskDialogFragment::class.java)
             intent.putExtra("activityId", activityId)
             startActivity(intent)
         }
@@ -66,17 +56,18 @@ class HomeUser : BaseHomeActivity() {
 
         db.collection("activities")
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
-            .whereEqualTo("ripetibile", true)
-            .whereEqualTo("completata", false)
+            .whereEqualTo("isCompleted", false)
+            .whereEqualTo("scheduledDate", null)
             .get()
             .addOnSuccessListener { result ->
-                for (document in result) {
-                    val title = document.getString("title") ?: ""
-                    val description = document.getString("description") ?: ""
-                    val id = document.id
-                    undatedList.add(Activity(title, description, id))
+                val activities = result.map { doc ->
+                    Activity(
+                        title = doc.getString("title") ?: "",
+                        description = doc.getString("description") ?: "",
+                        id = doc.id
+                    )
                 }
-                undatedAdapter.submitList(undatedList)
+                undatedAdapter.submitList(activities)
             }
             .addOnFailureListener {
                 Toast.makeText(this, "Errore nel caricamento delle attività senza data", Toast.LENGTH_SHORT).show()
@@ -111,12 +102,12 @@ class HomeUser : BaseHomeActivity() {
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
             .get()
             .addOnSuccessListener { result ->
-                val activities = mutableListOf<Activity>()
-                for (document in result) {
-                    val title = document.getString("title") ?: ""
-                    val description = document.getString("description") ?: ""
-                    val id = document.id
-                    activities.add(Activity(title, description, id))
+                val activities = result.map { doc ->
+                    Activity(
+                        title = doc.getString("title") ?: "",
+                        description = doc.getString("description") ?: "",
+                        id = doc.id
+                    )
                 }
                 activityAdapter.submitList(activities)
             }

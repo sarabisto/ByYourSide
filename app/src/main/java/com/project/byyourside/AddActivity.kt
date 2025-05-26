@@ -254,6 +254,7 @@ class AddActivity : AppCompatActivity() {
                 "caregiverId" to currentUser?.email,
                 "userId" to selectedUserId,
                 "scheduledDate" to selectedDate,
+                "isCompleted" to false,
                 "imageUrl" to imageUrl,
                 "startTime" to com.google.firebase.Timestamp.now(),
                 "endTime" to ""
