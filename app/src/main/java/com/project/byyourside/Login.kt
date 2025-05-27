@@ -29,7 +29,7 @@ class Login : AppCompatActivity() {
             startActivity(Intent(this, Registration::class.java))
         }
 
-        var logIn = findViewById<Button>(R.id.buttonLogin)
+        val logIn = findViewById<Button>(R.id.buttonLogin)
 
         logIn.setOnClickListener {
             loginUser()
@@ -57,9 +57,9 @@ class Login : AppCompatActivity() {
         }
     }
 
-    fun loginUser(){
-        var email = findViewById<EditText>(R.id.Email)
-        var password = findViewById<EditText>(R.id.Password)
+    private fun loginUser(){
+        val email = findViewById<EditText>(R.id.Email)
+        val password = findViewById<EditText>(R.id.Password)
 
         if(email.text.toString().isEmpty()){
             email.error = getString(R.string.errorEmail)

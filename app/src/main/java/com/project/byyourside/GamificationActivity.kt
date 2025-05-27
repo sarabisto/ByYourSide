@@ -46,11 +46,11 @@ class GamificationActivity : AppCompatActivity() {
         // Gestione badge
         val badgeLevel = completed / badgeThreshold
         val nextBadgeGoal = (badgeLevel + 1) * badgeThreshold
-        badgeProgressText.text = "$completed / $nextBadgeGoal attività"
+        badgeProgressText.text = getString(R.string.progressBarBadge,completed,nextBadgeGoal)
         badgeImage.setImageResource(getBadgeImage(badgeLevel))
 
         // Gestione sblocco icone profilo
-        profileDaysText.text = "$days / $profileThreshold giorni consecutivi"
+        profileDaysText.text = getString(R.string.progressBarDays,days,profileThreshold)
         val unlockedCount = (days / profileThreshold) - 1  // es. 15 giorni = 0 sbloccate, 30 = 1, ...
         val iconsToShow = iconImages.mapIndexed { index, resId ->
             if (index <= unlockedCount) resId else R.drawable.lock_svgrepo_com

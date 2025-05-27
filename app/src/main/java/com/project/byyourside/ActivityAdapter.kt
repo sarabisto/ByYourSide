@@ -9,9 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.google.firebase.Firebase
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.firestore
 
 class ActivityAdapter: RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
 
@@ -59,7 +57,7 @@ class ActivityAdapter: RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>(
         )
 
         // Mostra lo stato della macro-attività solo se tutte le sotto-attività sono completate
-        com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("subtasks")
+        db.collection("subtasks")
             .whereEqualTo("activityId", activity.id)
             .get()
             .addOnSuccessListener { documents ->

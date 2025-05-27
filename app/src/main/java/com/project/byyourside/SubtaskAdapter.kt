@@ -4,10 +4,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import androidx.core.content.ContextCompat
 import com.google.firebase.firestore.FirebaseFirestore
 
 class SubtaskAdapter(private val onSubtaskStatusChanged: () -> Unit):
@@ -22,8 +20,8 @@ class SubtaskAdapter(private val onSubtaskStatusChanged: () -> Unit):
     }
 
     class SubtaskViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val title = view.findViewById<TextView>(R.id.subtaskDescription)
-        val checkbox = view.findViewById<CheckBox>(R.id.subtaskCheckbox)
+        val title: TextView? = view.findViewById(R.id.subtaskDescription)
+        val checkbox: CheckBox? = view.findViewById(R.id.subtaskCheckbox)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubtaskViewHolder {
@@ -34,11 +32,11 @@ class SubtaskAdapter(private val onSubtaskStatusChanged: () -> Unit):
 
     override fun onBindViewHolder(holder: SubtaskViewHolder, position: Int) {
         val subtask = subtasks[position]
-        holder.title.text = subtask.title
-        holder.checkbox.setOnCheckedChangeListener(null)
-        holder.checkbox.isChecked = subtask.isCompleted
+        holder.title?.text = subtask.title
+        holder.checkbox?.setOnCheckedChangeListener(null)
+        holder.checkbox?.isChecked = subtask.isCompleted
 
-        holder.checkbox.setOnCheckedChangeListener { _, isChecked ->
+        holder.checkbox?.setOnCheckedChangeListener { _, isChecked ->
             db.collection("subtasks")
                 .document(subtask.id)
                 .update("isCompleted", isChecked)

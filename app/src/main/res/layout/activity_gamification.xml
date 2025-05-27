@@ -20,7 +20,7 @@
                 android:id="@+id/titleBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Badge Attività"
+                android:text="@string/activity_badge"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="#000"
@@ -51,12 +51,13 @@
                 android:id="@+id/badgeImage"
                 android:layout_width="80dp"
                 android:layout_height="80dp"
+                android:contentDescription="@string/iconLauncher"
                 android:src="@drawable/ic_launcher_foreground"/>
 
             <TextView
                 android:id="@+id/badgeProgressText"
                 android:layout_marginStart="16dp"
-                android:text="120 / 150 attività"
+                android:text="@string/activity_achievment"
                 android:textSize="16sp"
                 android:layout_gravity="center_vertical"
                 android:layout_width="match_parent"
@@ -69,7 +70,7 @@
 
         <!-- Sezione Icone Profilo -->
         <TextView
-            android:text="Icone del profilo sbloccabili"
+            android:text="@string/profile_icon"
             android:textSize="20sp"
             android:textStyle="bold"
             android:layout_marginBottom="8dp"
@@ -79,7 +80,7 @@
 
         <TextView
             android:id="@+id/profileDaysText"
-            android:text="9 / 15 giorni consecutivi"
+            android:text="@string/consecutive_days"
             android:textSize="16sp"
             android:layout_marginBottom="8dp"
             android:layout_width="match_parent"

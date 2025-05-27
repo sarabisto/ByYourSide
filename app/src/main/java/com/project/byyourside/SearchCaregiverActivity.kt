@@ -93,8 +93,8 @@ class SearchCaregiverActivity : AppCompatActivity() {
                 for (doc in result) {
                     val caregiver = Caregiver(
                         id = doc.id,
-                        name = doc.getString("name")?.replaceFirstChar { it.lowercase().replaceFirstChar { it.uppercaseChar() } } ?: "",
-                        surname = doc.getString("surname")?.replaceFirstChar { it.lowercase().replaceFirstChar { it.uppercaseChar() } } ?: "",
+                        name = doc.getString("name")?.replaceFirstChar { ch -> ch.lowercase().replaceFirstChar { it.uppercaseChar() } } ?: "",
+                        surname = doc.getString("surname")?.replaceFirstChar { ch -> ch.lowercase().replaceFirstChar { it.uppercaseChar() } } ?: "",
                         email = doc.getString("email") ?: ""
                     )
                     caregiverList.add(caregiver)

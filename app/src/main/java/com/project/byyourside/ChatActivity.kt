@@ -1,6 +1,5 @@
 package com.project.byyourside
 
-import ChatAdapter
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context

@@ -3,13 +3,13 @@
     <item
         android:id="@+id/nav_chat"
         android:icon="@drawable/ic_chat"
-        android:title="Chat" />
+        android:title="@string/chat" />
     <item
         android:id="@+id/nav_notifications"
         android:icon="@drawable/ic_notifications"
-        android:title="Notifiche" />
+        android:title="@string/notifications" />
     <item
         android:id="@+id/nav_rewards"
         android:icon="@drawable/ic_rewards"
-        android:title="Premi" />
+        android:title="@string/prize" />
 </menu>

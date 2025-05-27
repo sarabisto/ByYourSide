@@ -161,8 +161,8 @@ class AddActivity : AppCompatActivity() {
             val day = calendar.get(Calendar.DAY_OF_MONTH)
 
             val datePickerDialog = DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
-                selectedDate = String.format("%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
-                textSelectedDate.text = "Data: $selectedDate"
+                selectedDate = getString(R.string.date_format, selectedDay, selectedMonth + 1, selectedYear)
+                textSelectedDate.text = getString(R.string.date_string, selectedDate)
             }, year, month, day)
 
             // Imposta la data minima selezionabile: oggi

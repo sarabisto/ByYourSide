@@ -1,7 +1,6 @@
 package com.project.byyourside
 
 import android.app.DatePickerDialog
-import android.content.Intent
 import android.widget.ImageButton
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -159,7 +158,7 @@ class HomeUser : BaseHomeActivity() {
         val selectedYear = referenceDate.get(Calendar.YEAR)
 
         for (i in 0 until 7) {
-            val dayNumber = String.format("%02d", calendar.get(Calendar.DAY_OF_MONTH))
+            val dayNumber = getString(R.string.day_string, calendar.get(Calendar.DAY_OF_MONTH))
             val dayLetter = when (calendar.get(Calendar.DAY_OF_WEEK)) {
                 Calendar.MONDAY -> "L"
                 Calendar.TUESDAY -> "M"

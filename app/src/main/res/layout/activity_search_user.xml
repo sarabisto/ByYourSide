@@ -3,7 +3,7 @@
     android:layout_height="match_parent" android:padding="16dp">
 
     <TextView
-        android:text="Lista utenti"
+        android:text="@string/listUser"
         android:textSize="20sp"
         android:textStyle="bold"
         android:layout_width="wrap_content"
@@ -21,7 +21,7 @@
         android:id="@+id/buttonConfirmUser"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Conferma utente"
+        android:text="@string/confirmUser"
         android:layout_marginTop="16dp"
         android:visibility="gone"
         android:textColor="@android:color/white"

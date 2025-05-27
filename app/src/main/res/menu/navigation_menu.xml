@@ -4,14 +4,14 @@
 
     <item
         android:id="@+id/action_search"
-        android:title="Search User"
+        android:title="@string/searchUser"
         android:icon="@drawable/search_24px"
         app:showAsAction="never"
         />
 
     <item
         android:id="@+id/action_logout"
-        android:title="Logout"
+        android:title="@string/logout"
         android:icon="@drawable/logout_24px"
         app:showAsAction="never"
         />
