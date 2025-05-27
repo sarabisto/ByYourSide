@@ -9,12 +9,14 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.firestore
 
-class ActivityAdapter(
-    private val onActivityClick: (String) -> Unit
-) : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
+class ActivityAdapter: RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
 
     private var activities: List<Activity> = emptyList()
+    private var db = FirebaseFirestore.getInstance()
 
     inner class ActivityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tvTitle)
@@ -37,7 +39,15 @@ class ActivityAdapter(
         holder.separator.visibility = if (position == activities.size - 1) View.GONE else View.VISIBLE
 
         holder.itemView.setOnClickListener {
-            val dialog = SubtaskDialogFragment(activity.id)
+            val dialog = SubtaskDialogFragment(activity.id){
+                db.collection("subtasks")
+                .whereEqualTo("activityId", activity.id)
+                .get()
+                .addOnSuccessListener { documents ->
+                    val allCompleted = documents.all { it.getBoolean("isCompleted") == true }
+                    holder.completionCheckbox.isChecked = allCompleted
+                }
+            }
             dialog.show((holder.itemView.context as AppCompatActivity).supportFragmentManager, "SubtaskDialogFragment")
         }
 

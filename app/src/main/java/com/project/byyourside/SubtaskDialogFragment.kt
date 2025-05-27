@@ -3,13 +3,15 @@ package com.project.byyourside
 import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
+import android.view.View
+import android.widget.ProgressBar
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.firestore.FirebaseFirestore
 
 
-class SubtaskDialogFragment(private val activityId: String) : DialogFragment() {
+class SubtaskDialogFragment(private val activityId: String, private val onSubtasksUpdated: () -> Unit) : DialogFragment() {
 
     private val db = FirebaseFirestore.getInstance()
 
@@ -18,11 +20,15 @@ class SubtaskDialogFragment(private val activityId: String) : DialogFragment() {
         val inflater = requireActivity().layoutInflater
         val view = inflater.inflate(R.layout.fragment_dialog_subtasks, null)
 
+        val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
+        progressBar.visibility = View.VISIBLE
+
         val recyclerView = view.findViewById<RecyclerView>(R.id.subtaskRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        val adapter = SubtaskAdapter()
+        val adapter = SubtaskAdapter{onSubtasksUpdated()}
         recyclerView.adapter = adapter
+        recyclerView.itemAnimator = null
 
         db.collection("subtasks")
             .whereEqualTo("activityId", activityId)
@@ -36,6 +42,7 @@ class SubtaskDialogFragment(private val activityId: String) : DialogFragment() {
                     )
                 }
                 adapter.submitList(subtaskList)
+                progressBar.visibility = View.GONE
             }
 
         builder.setView(view)

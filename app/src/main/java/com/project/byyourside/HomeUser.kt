@@ -30,11 +30,7 @@ class HomeUser : BaseHomeActivity() {
 
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
-        activityAdapter = ActivityAdapter { activityId ->
-            val intent = Intent(this, SubtaskDialogFragment::class.java)
-            intent.putExtra("activityId", activityId)
-            startActivity(intent)
-        }
+        activityAdapter = ActivityAdapter()
 
         activitiesRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@HomeUser)
@@ -45,11 +41,7 @@ class HomeUser : BaseHomeActivity() {
 
     private fun setupUndatedActivitiesRecyclerView() {
         val recyclerViewUndated = findViewById<RecyclerView>(R.id.recyclerViewUndated)
-        val undatedAdapter = ActivityAdapter { activityId ->
-            val intent = Intent(this, SubtaskDialogFragment::class.java)
-            intent.putExtra("activityId", activityId)
-            startActivity(intent)
-        }
+        val undatedAdapter = ActivityAdapter()
 
         recyclerViewUndated.layoutManager = LinearLayoutManager(this)
         recyclerViewUndated.adapter = undatedAdapter
