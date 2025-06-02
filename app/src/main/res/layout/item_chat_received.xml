@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:textColor="#A52A2A"
         android:textStyle="bold"
-        android:text="Mittente" />
+        android:text="@string/sender" />
 
     <TextView
         android:id="@+id/textViewMessage"
@@ -22,5 +22,5 @@
         android:background="@drawable/bg_chat_received"
         android:textColor="@android:color/black"
         android:padding="10dp"
-        android:text="Messaggio ricevuto" />
+        android:text="@string/messageReceived" />
 </LinearLayout>

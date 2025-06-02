@@ -4,44 +4,47 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import androidx.core.content.ContextCompat
+import com.google.firebase.firestore.FirebaseFirestore
 
-class SubtaskAdapter(
-    private val subtasks: List<Map<String, Any>>,
-    private val onImageClick: (String) -> Unit
-) : RecyclerView.Adapter<SubtaskAdapter.ViewHolder>() {
+class SubtaskAdapter(private val onSubtaskStatusChanged: () -> Unit):
+    RecyclerView.Adapter<SubtaskAdapter.SubtaskViewHolder>(){
 
-    inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val description: TextView = view.findViewById(R.id.subtaskDescription)
-        val checkbox: CheckBox = view.findViewById(R.id.subtaskCheckbox)
-        val imageIcon: ImageView = view.findViewById(R.id.subtaskImageIcon)
+    private var subtasks = listOf<SubActivity>()
+    private var db = FirebaseFirestore.getInstance()
+
+    fun submitList(newList: List<SubActivity>) {
+        subtasks = newList
+        notifyDataSetChanged()
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+    class SubtaskViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val title: TextView? = view.findViewById(R.id.subtaskDescription)
+        val checkbox: CheckBox? = view.findViewById(R.id.subtaskCheckbox)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubtaskViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_subtasks, parent, false)
-        return ViewHolder(view)
+        return SubtaskViewHolder(view)
     }
 
-    override fun getItemCount() = subtasks.size
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: SubtaskViewHolder, position: Int) {
         val subtask = subtasks[position]
-        holder.description.text = subtask["description"] as? String ?: ""
-        val imageUrl = subtask["imageUrl"] as? String
-        holder.imageIcon.visibility = if (!imageUrl.isNullOrEmpty()) View.VISIBLE else View.GONE
+        holder.title?.text = subtask.title
+        holder.checkbox?.setOnCheckedChangeListener(null)
+        holder.checkbox?.isChecked = subtask.isCompleted
 
-        holder.imageIcon.setOnClickListener {
-            imageUrl?.let { onImageClick(it) }
+        holder.checkbox?.setOnCheckedChangeListener { _, isChecked ->
+            db.collection("subtasks")
+                .document(subtask.id)
+                .update("isCompleted", isChecked)
+                .addOnSuccessListener {
+                    onSubtaskStatusChanged()  // 🔔 Notifica il cambiamento
+                }
         }
-
-        holder.checkbox.isChecked = (subtask["isCompleted"] as? Boolean ?: false)
-
-        //  Applica lo stesso colore custom come in AddActivity
-        holder.checkbox.buttonTintList =
-            ContextCompat.getColorStateList(holder.itemView.context, R.color.checkbox_tint)
     }
+
+    override fun getItemCount(): Int = subtasks.size
 }

@@ -2,7 +2,6 @@
 <androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -47,7 +46,7 @@
             app:iconPadding="8dp"
             app:iconGravity="textStart"
             app:iconTint="@color/black"
-            android:text="Aggiungi Attività"
+            android:text="@string/addActivity"
             app:backgroundTint="@color/lightBrown"
             android:textColor="@color/black"
             app:layout_constraintBottom_toTopOf="@+id/bottom_navigation"

@@ -3,14 +3,12 @@ package com.project.byyourside
 import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageButton
-import android.widget.ListView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
 
 class SelezionaUtenteActivity : AppCompatActivity() {
 
@@ -18,7 +16,6 @@ class SelezionaUtenteActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
     private val currentCaregiverEmail = FirebaseAuth.getInstance().currentUser?.email ?: ""
     private val utentiAssociati = mutableListOf<User>()
-    private var utentiListener : ListenerRegistration? = null
     private lateinit var adapter: SelezionaUtenteAdapter
     private lateinit var homeButton: ImageButton
 

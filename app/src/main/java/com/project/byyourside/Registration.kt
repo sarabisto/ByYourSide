@@ -31,8 +31,8 @@ class Registration: AppCompatActivity() {
         val userRadio = findViewById<RadioButton>(R.id.User)
         val caregiverRadio = findViewById<RadioButton>(R.id.Caregiver)
 
-        userRadio.buttonTintList = ContextCompat.getColorStateList(this,R.drawable.radio_selector)
-        caregiverRadio.buttonTintList = ContextCompat.getColorStateList(this, R.drawable.radio_selector)
+        userRadio.buttonTintList = ContextCompat.getColorStateList(this,R.color.radio_selector)
+        caregiverRadio.buttonTintList = ContextCompat.getColorStateList(this, R.color.radio_selector)
 
         auth = FirebaseAuth.getInstance()
 
@@ -43,7 +43,7 @@ class Registration: AppCompatActivity() {
         }
     }
 
-    fun registerUser() {
+    private fun registerUser() {
         val email = findViewById<EditText>(R.id.Email)
         val password = findViewById<EditText>(R.id.Password)
         val passwordConfirm = findViewById<EditText>(R.id.ConfirmPassword)

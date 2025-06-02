@@ -52,7 +52,8 @@
                 android:layout_height="48dp"
                 android:layout_gravity="start"
                 android:gravity="center"
-                android:paddingLeft="20dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
                 android:src="@drawable/user_svgrepo_com"
                 android:contentDescription="@string/imageUserDescription"
                 />
@@ -78,7 +79,8 @@
                 android:layout_height="48dp"
                 android:layout_gravity="start"
                 android:gravity="center"
-                android:paddingLeft="20dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
                 android:src="@drawable/lock_svgrepo_com"
                 android:contentDescription="@string/imageUserPasswordDescription"
                 />

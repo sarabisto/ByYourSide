@@ -5,7 +5,7 @@
     android:padding="16dp">
 
     <TextView
-        android:text="Seleziona un caregiver"
+        android:text="@string/caregiverSelection"
         android:textSize="20sp"
         android:textStyle="bold"
         android:layout_marginBottom="12dp"
@@ -24,7 +24,7 @@
         android:id="@+id/buttonConfirmCaregiver"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Conferma scelta"
+        android:text="@string/confirm"
         android:layout_marginTop="12dp"
         android:visibility="gone"
         android:textColor="@android:color/white"

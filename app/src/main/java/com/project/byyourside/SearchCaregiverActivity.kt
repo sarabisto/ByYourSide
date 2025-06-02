@@ -2,11 +2,13 @@ package com.project.byyourside
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
 class SearchCaregiverActivity : AppCompatActivity() {
@@ -14,6 +16,8 @@ class SearchCaregiverActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: CaregiverAdapter
     private lateinit var confirmButton: Button
+    private val currentUser = FirebaseAuth.getInstance().currentUser
+    private val db = FirebaseFirestore.getInstance()
 
     private var selectedCaregiver: Caregiver? = null
 
@@ -36,12 +40,9 @@ class SearchCaregiverActivity : AppCompatActivity() {
         loadCaregivers()
 
         confirmButton.setOnClickListener {
-            val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+
             val caregiver = selectedCaregiver
-
             if (currentUser != null && caregiver != null) {
-                val db = FirebaseFirestore.getInstance()
-
                 // Salva la relazione
                 val relazione = hashMapOf(
                     "userId" to currentUser.email,
@@ -52,11 +53,34 @@ class SearchCaregiverActivity : AppCompatActivity() {
                     .document(currentUser.uid)
                     .set(relazione)
                     .addOnSuccessListener {
-                        startActivity(Intent(this, HomeUser::class.java))
+                        val fullname = getString(R.string.full_name_format, intent.getStringExtra("name"), intent.getStringExtra("surname"))
+                        addNotification(
+                            caregiver.email,
+                            "Ti è stato assegnato un nuovo User: $fullname"
+                        )
+                        startActivity(Intent(this@SearchCaregiverActivity, HomeUser::class.java))
                         finish()
                     }
             }
         }
+    }
+
+    private fun addNotification(userId:String?,body:String){
+        val notification = hashMapOf(
+            "userId" to userId,
+            "title" to "Nuova notifica",
+            "body" to body,
+            "read" to false,
+            "timestamp" to com.google.firebase.Timestamp.now()
+        )
+        db.collection("notifications")
+            .add(notification)
+            .addOnSuccessListener {
+                Log.d("Notifications", "Notifica aggiunta con successo")
+            }
+            .addOnFailureListener{
+                Log.e("Notifications", "Errore durante l'aggiunta della notifica: ${it.message}")
+            }
     }
 
     private fun loadCaregivers() {
@@ -69,8 +93,8 @@ class SearchCaregiverActivity : AppCompatActivity() {
                 for (doc in result) {
                     val caregiver = Caregiver(
                         id = doc.id,
-                        name = doc.getString("name")?.replaceFirstChar { it.lowercase().replaceFirstChar { it.uppercaseChar() } } ?: "",
-                        surname = doc.getString("surname")?.replaceFirstChar { it.lowercase().replaceFirstChar { it.uppercaseChar() } } ?: "",
+                        name = doc.getString("name")?.replaceFirstChar { ch -> ch.lowercase().replaceFirstChar { it.uppercaseChar() } } ?: "",
+                        surname = doc.getString("surname")?.replaceFirstChar { ch -> ch.lowercase().replaceFirstChar { it.uppercaseChar() } } ?: "",
                         email = doc.getString("email") ?: ""
                     )
                     caregiverList.add(caregiver)

@@ -6,10 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import java.util.Locale
 
 class SelezionaUtenteAdapter(
     private val utenti: MutableList<User>,
-    private val OnClick:(User)-> Unit
+    private val onClick:(User)-> Unit
 ) :  RecyclerView.Adapter<SelezionaUtenteAdapter.UserViewHolder>(){
 
     class UserViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -28,13 +29,13 @@ class SelezionaUtenteAdapter(
 
         if(utente.unreadMessages > 0){
             holder.badgeMessaggi.visibility = View.VISIBLE
-            holder.badgeMessaggi.text = utente.unreadMessages.toString()
+            holder.badgeMessaggi.text = String.format(Locale.getDefault(), "%d", utente.unreadMessages)
         }else {
             holder.badgeMessaggi.visibility = View.GONE
         }
 
         holder.itemView.setOnClickListener {
-            OnClick(utente)
+            onClick(utente)
         }
     }
 

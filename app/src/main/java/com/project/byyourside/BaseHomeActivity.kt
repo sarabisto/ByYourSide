@@ -95,9 +95,15 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                 R.id.action_search -> {
                     val menuItemTitle = menuItem.title.toString()
                     if (menuItemTitle == "Cerca Caregiver") {
-                        startActivity(Intent(this, SearchCaregiverActivity::class.java))
+                        startActivity(Intent(this, SearchCaregiverActivity::class.java).apply {
+                            putExtra("name", currentUserName)
+                            putExtra("surname", currentUserSurname)
+                        })
                     } else if (menuItemTitle == "Cerca Utente") {
-                        startActivity(Intent(this, SearchUserActivity::class.java))
+                        startActivity(Intent(this, SearchUserActivity::class.java).apply {
+                            putExtra("name", currentUserName)
+                            putExtra("surname", currentUserSurname)
+                        })
                     }
                     true
                 }

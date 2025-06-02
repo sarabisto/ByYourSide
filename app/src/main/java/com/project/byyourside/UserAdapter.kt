@@ -31,7 +31,7 @@ class UserAdapter(
         private val emailText: TextView = view.findViewById(R.id.emailText)
 
         fun bind(user: User, isSelected: Boolean) {
-            nameText.text = "${user.name} ${user.surname}"
+            nameText.text = itemView.context.getString(R.string.full_name_format,user.name,user.surname)
             emailText.text = user.email
 
             itemView.setBackgroundColor(

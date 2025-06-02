@@ -31,7 +31,7 @@ class CaregiverAdapter(
         private val emailText: TextView = view.findViewById(R.id.emailText)
 
         fun bind(caregiver: Caregiver, isSelected: Boolean) {
-            nameText.text = "${caregiver.name} ${caregiver.surname}"
+            nameText.text = itemView.context.getString(R.string.full_name_format,caregiver.name,caregiver.surname)
             emailText.text = caregiver.email
 
             // Sfondo selezionato o trasparente

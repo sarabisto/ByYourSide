@@ -1,6 +1,7 @@
 package com.project.byyourside
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.Toast
@@ -38,7 +39,7 @@ class SearchUserActivity : AppCompatActivity() {
 
         confirmButton.setOnClickListener {
             selectedUser?.let { user ->
-                saveRelation(user.email)
+                saveRelation(user)
             }
         }
 
@@ -74,11 +75,11 @@ class SearchUserActivity : AppCompatActivity() {
             }
     }
 
-    private fun saveRelation(userEmail: String) {
+    private fun saveRelation(user: User) {
         if (currentCaregiverId == null) return
 
         val data = mapOf(
-            "userId" to userEmail,
+            "userId" to user.email,
             "caregiverId" to currentCaregiverId
         )
 
@@ -86,10 +87,32 @@ class SearchUserActivity : AppCompatActivity() {
             .document()
             .set(data)
             .addOnSuccessListener {
-                finish() // torna alla home
+                val fullname = getString(R.string.full_name_format, intent.getStringExtra("name"), intent.getStringExtra("surname"))
+                addNotification(
+                    user.email,
+                    "Ti è stato assegnato il tuo Caregiver: $fullname"
+                )
+                finish()
             }
             .addOnFailureListener {
                 Toast.makeText(this, "Errore nel salvataggio", Toast.LENGTH_SHORT).show()
+            }
+    }
+    private fun addNotification(userId:String?,body:String){
+        val notification = hashMapOf(
+            "userId" to userId,
+            "title" to "Nuova notifica",
+            "body" to body,
+            "read" to false,
+            "timestamp" to com.google.firebase.Timestamp.now()
+        )
+        db.collection("notifications")
+            .add(notification)
+            .addOnSuccessListener {
+                Log.d("Notifications", "Notifica aggiunta con successo")
+            }
+            .addOnFailureListener{
+                Log.e("Notifications", "Errore durante l'aggiunta della notifica: ${it.message}")
             }
     }
 }

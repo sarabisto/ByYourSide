@@ -1,9 +1,6 @@
-// HomeUser.kt
 package com.project.byyourside
 
-import DayAdapter
 import android.app.DatePickerDialog
-import android.content.Intent
 import android.widget.ImageButton
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,15 +10,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import android.util.Log
 
 class HomeUser : BaseHomeActivity() {
-
-    data class Activity(
-        val title: String,
-        val description: String,
-        val id: String
-    )
 
     private lateinit var activityAdapter: ActivityAdapter
     private lateinit var days: List<Day>
@@ -39,11 +29,7 @@ class HomeUser : BaseHomeActivity() {
 
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
-        activityAdapter = ActivityAdapter { activityId ->
-            val intent = Intent(this, SubtaskDialogActivity::class.java)
-            intent.putExtra("activityId", activityId)
-            startActivity(intent)
-        }
+        activityAdapter = ActivityAdapter()
 
         activitiesRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@HomeUser)
@@ -54,29 +40,25 @@ class HomeUser : BaseHomeActivity() {
 
     private fun setupUndatedActivitiesRecyclerView() {
         val recyclerViewUndated = findViewById<RecyclerView>(R.id.recyclerViewUndated)
-        val undatedList = mutableListOf<Activity>()
-        val undatedAdapter = ActivityAdapter { activityId ->
-            val intent = Intent(this, SubtaskDialogActivity::class.java)
-            intent.putExtra("activityId", activityId)
-            startActivity(intent)
-        }
+        val undatedAdapter = ActivityAdapter()
 
         recyclerViewUndated.layoutManager = LinearLayoutManager(this)
         recyclerViewUndated.adapter = undatedAdapter
 
         db.collection("activities")
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
-            .whereEqualTo("ripetibile", true)
-            .whereEqualTo("completata", false)
+            .whereEqualTo("isCompleted", false)
+            .whereEqualTo("scheduledDate", null)
             .get()
             .addOnSuccessListener { result ->
-                for (document in result) {
-                    val title = document.getString("title") ?: ""
-                    val description = document.getString("description") ?: ""
-                    val id = document.id
-                    undatedList.add(Activity(title, description, id))
+                val activities = result.map { doc ->
+                    Activity(
+                        title = doc.getString("title") ?: "",
+                        description = doc.getString("description") ?: "",
+                        id = doc.id
+                    )
                 }
-                undatedAdapter.submitList(undatedList)
+                undatedAdapter.submitList(activities)
             }
             .addOnFailureListener {
                 Toast.makeText(this, "Errore nel caricamento delle attività senza data", Toast.LENGTH_SHORT).show()
@@ -111,12 +93,12 @@ class HomeUser : BaseHomeActivity() {
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
             .get()
             .addOnSuccessListener { result ->
-                val activities = mutableListOf<Activity>()
-                for (document in result) {
-                    val title = document.getString("title") ?: ""
-                    val description = document.getString("description") ?: ""
-                    val id = document.id
-                    activities.add(Activity(title, description, id))
+                val activities = result.map { doc ->
+                    Activity(
+                        title = doc.getString("title") ?: "",
+                        description = doc.getString("description") ?: "",
+                        id = doc.id
+                    )
                 }
                 activityAdapter.submitList(activities)
             }
@@ -176,7 +158,7 @@ class HomeUser : BaseHomeActivity() {
         val selectedYear = referenceDate.get(Calendar.YEAR)
 
         for (i in 0 until 7) {
-            val dayNumber = String.format("%02d", calendar.get(Calendar.DAY_OF_MONTH))
+            val dayNumber = getString(R.string.day_string, calendar.get(Calendar.DAY_OF_MONTH))
             val dayLetter = when (calendar.get(Calendar.DAY_OF_WEEK)) {
                 Calendar.MONDAY -> "L"
                 Calendar.TUESDAY -> "M"
