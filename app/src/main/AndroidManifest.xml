@@ -29,7 +29,6 @@
         <activity android:name=".SearchCaregiverActivity" />
         <activity android:name=".SearchUserActivity" />
         <activity android:name=".SelezionaUtenteActivity" />
-        <activity android:name=".SubtaskDialogFragment" />
         <activity android:name=".GamificationActivity" />
         <activity android:name=".NotificationsActivity" />
 
