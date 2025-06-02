@@ -88,4 +88,6 @@
     <string name="logout">LogOut</string>
     <string name="progressBarBadge">%d / %d attività</string>
     <string name="progressBarDays">%d / %d giorni consecutivi</string>
+    <string name="format_card">Assegnate: %d | Completate: %d </string>
+
 </resources>

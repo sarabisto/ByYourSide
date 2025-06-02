@@ -73,7 +73,7 @@ class SelezionaUtenteActivity : AppCompatActivity() {
                                         return@addSnapshotListener
                                     }
                                     val unreadCount = messages?.size() ?:0
-                                    val user = User(nome, cognome, email, unreadCount)
+                                    val user = User(nome, cognome, email, "",0,0, unreadCount)
                                     adapter.updateUser(user)
                                 }
                         }
