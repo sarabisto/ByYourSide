@@ -5,7 +5,7 @@
     android:orientation="horizontal"
     android:padding="8dp">
 
-    <CheckBox
+    <android.widget.CheckBox
         android:id="@+id/subtaskCheckbox"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

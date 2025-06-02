@@ -1,18 +1,23 @@
 package com.project.byyourside
 
+import android.content.Context
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.firestore.FirebaseFirestore
 
-class SubtaskAdapter(private val onSubtaskStatusChanged: () -> Unit):
-    RecyclerView.Adapter<SubtaskAdapter.SubtaskViewHolder>(){
+class SubtaskAdapter(
+    private val context: Context,
+    private val onSubtaskStatusChanged: () -> Unit
+) : RecyclerView.Adapter<SubtaskAdapter.SubtaskViewHolder>() {
 
     private var subtasks = listOf<SubActivity>()
-    private var db = FirebaseFirestore.getInstance()
+    private val db = FirebaseFirestore.getInstance()
 
     fun submitList(newList: List<SubActivity>) {
         subtasks = newList
@@ -22,6 +27,7 @@ class SubtaskAdapter(private val onSubtaskStatusChanged: () -> Unit):
     class SubtaskViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView? = view.findViewById(R.id.subtaskDescription)
         val checkbox: CheckBox? = view.findViewById(R.id.subtaskCheckbox)
+        val subtaskImageIcon: ImageView = view.findViewById(R.id.subtaskImageIcon)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubtaskViewHolder {
@@ -41,8 +47,20 @@ class SubtaskAdapter(private val onSubtaskStatusChanged: () -> Unit):
                 .document(subtask.id)
                 .update("isCompleted", isChecked)
                 .addOnSuccessListener {
-                    onSubtaskStatusChanged()  // 🔔 Notifica il cambiamento
+                    onSubtaskStatusChanged()
                 }
+        }
+
+        if (!subtask.imageUrl.isNullOrEmpty()) {
+            holder.subtaskImageIcon.visibility = View.VISIBLE
+
+            holder.subtaskImageIcon.setOnClickListener {
+                val intent = Intent(context, FullscreenImageActivity::class.java)
+                intent.putExtra("imageUrl", subtask.imageUrl)
+                context.startActivity(intent)
+            }
+        } else {
+            holder.subtaskImageIcon.visibility = View.GONE
         }
     }
 

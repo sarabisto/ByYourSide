@@ -26,7 +26,7 @@ class SubtaskDialogFragment(private val activityId: String, private val onSubtas
         val recyclerView = view.findViewById<RecyclerView>(R.id.subtaskRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        val adapter = SubtaskAdapter{onSubtasksUpdated()}
+        val adapter = SubtaskAdapter(requireContext()) { onSubtasksUpdated() }
         recyclerView.adapter = adapter
         recyclerView.itemAnimator = null
 
@@ -38,7 +38,8 @@ class SubtaskDialogFragment(private val activityId: String, private val onSubtas
                     SubActivity(
                         id = doc.id,
                         title = doc.getString("description") ?: "",
-                        isCompleted = doc.getBoolean("isCompleted") ?: false
+                        isCompleted = doc.getBoolean("isCompleted") ?: false,
+                        imageUrl = doc.getString("imageUrl")
                     )
                 }
                 adapter.submitList(subtaskList)

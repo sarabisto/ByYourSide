@@ -21,6 +21,7 @@ class ActivityAdapter: RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>(
         val description: TextView = view.findViewById(R.id.tvDescription)
         val separator: View = view.findViewById(R.id.separator)
         val completionCheckbox: CheckBox = view.findViewById(R.id.activityCompletionCheckbox)
+        val imageIcon: android.widget.ImageView = view.findViewById(R.id.activityImageIcon)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActivityViewHolder {
@@ -31,6 +32,16 @@ class ActivityAdapter: RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>(
 
     override fun onBindViewHolder(holder: ActivityViewHolder, position: Int) {
         val activity = activities[position]
+        if (!activity.imageUrl.isNullOrEmpty()) {
+            holder.imageIcon.visibility = View.VISIBLE
+            holder.imageIcon.setOnClickListener {
+                val intent = android.content.Intent(holder.itemView.context, FullscreenImageActivity::class.java)
+                intent.putExtra("imageUrl", activity.imageUrl)
+                holder.itemView.context.startActivity(intent)
+            }
+        } else {
+            holder.imageIcon.visibility = View.GONE
+        }
         holder.title.text = activity.title
         holder.description.text = activity.description
 

@@ -55,7 +55,8 @@ class HomeUser : BaseHomeActivity() {
                     Activity(
                         title = doc.getString("title") ?: "",
                         description = doc.getString("description") ?: "",
-                        id = doc.id
+                        id = doc.id,
+                        imageUrl = doc.getString("imageUrl")
                     )
                 }
                 undatedAdapter.submitList(activities)
@@ -97,7 +98,8 @@ class HomeUser : BaseHomeActivity() {
                     Activity(
                         title = doc.getString("title") ?: "",
                         description = doc.getString("description") ?: "",
-                        id = doc.id
+                        id = doc.id,
+                        imageUrl = doc.getString("imageUrl")
                     )
                 }
                 activityAdapter.submitList(activities)
