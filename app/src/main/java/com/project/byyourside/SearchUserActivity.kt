@@ -64,8 +64,7 @@ class SearchUserActivity : AppCompatActivity() {
                                         ?.replaceFirstChar { it.uppercaseChar() } ?: "",
                                     surname = doc.getString("surname")
                                         ?.replaceFirstChar { it.uppercaseChar() } ?: "",
-                                    email = doc.getString("email") ?: "",
-                                    unreadMessages = 0
+                                    email = doc.getString("email") ?: ""
                                 )
                                 userList.add(user)
                             }
