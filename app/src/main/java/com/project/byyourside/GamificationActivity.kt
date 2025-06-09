@@ -101,4 +101,5 @@ class GamificationActivity : AppCompatActivity() {
             return imageView
         }
     }
+
 }

@@ -99,8 +99,23 @@ class HomeUser : BaseHomeActivity() {
                         title = doc.getString("title") ?: "",
                         description = doc.getString("description") ?: "",
                         id = doc.id,
-                        imageUrl = doc.getString("imageUrl")
+                        imageUrl = doc.getString("imageUrl"),
+                        isCompleted = doc.getBoolean("isCompleted") ?: false
                     )
+                }
+                val allCompleted = activities.all { it.isCompleted }
+                val sharedPreferences = getSharedPreferences("UserProgress", MODE_PRIVATE)
+                val lastCheckDate = sharedPreferences.getString("lastCheckDate", "")
+                val today = schedulateDate
+
+                if (lastCheckDate != today) {
+                    sharedPreferences.edit().putString("lastCheckDate", today).apply()
+                    val currentDays = sharedPreferences.getInt("consecutiveDays", 0)
+                    if (allCompleted && activities.isNotEmpty()) {
+                        sharedPreferences.edit().putInt("consecutiveDays", currentDays + 1).apply()
+                    } else {
+                        sharedPreferences.edit().putInt("consecutiveDays", 0).apply()
+                    }
                 }
                 activityAdapter.submitList(activities)
             }
