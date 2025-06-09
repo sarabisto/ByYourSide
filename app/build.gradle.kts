@@ -51,11 +51,16 @@ dependencies {
     implementation(libs.firebase.storage.ktx)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.messaging.ktx)
-
+    implementation(platform("com.google.firebase:firebase-bom:33.14.0"))
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.squareup.picasso:picasso:2.71828")
+    implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-analytics")
+    implementation ("com.google.firebase:firebase-messaging-directboot:20.2.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
 
 }

@@ -16,6 +16,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import okhttp3.*
+import org.json.JSONObject
+import java.io.IOException
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+
 
 class ChatActivity : AppCompatActivity() {
 
@@ -54,7 +60,6 @@ class ChatActivity : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         setupChat()
-        requestNotificationPermission()
         createNotificationChannel()
 
         // Carica utente correlato e inizia la chat
@@ -79,7 +84,7 @@ class ChatActivity : AppCompatActivity() {
             caricaNomeUser(currentUserId) {
                 listenForMessages()
                 markMessagesAsRead(chatId)
-                sendButton.setOnClickListener { sendMessage() }
+                    sendButton.setOnClickListener { sendMessage() }
             }
         }
 
@@ -88,26 +93,6 @@ class ChatActivity : AppCompatActivity() {
         }
     }
 
-    private fun requestNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 100)
-            }
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 100) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Log.d("Chat", "Permesso notifiche CONCESSO")
-            } else {
-                Toast.makeText(this, "Le notifiche sono disabilitate", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
 
     private fun setupChat(){
         val chatTitle = findViewById<TextView>(R.id.chatTitle)
@@ -138,9 +123,46 @@ class ChatActivity : AppCompatActivity() {
             .add(message)
             .addOnSuccessListener {
                 inputMessage.text.clear()
+                inviaNotifica()
             }
             .addOnFailureListener {
                 Toast.makeText(this, "Errore nell'invio", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun inviaNotifica(){
+        db.collection("users")
+            .whereEqualTo("email", otherUserId)
+            .get()
+            .addOnSuccessListener { docs ->
+                if (!docs.isEmpty) {
+                    val userDoc = docs.documents[0]
+                    val destinatarioFcmToken = userDoc.getString("token") ?: return@addOnSuccessListener
+
+                    val json = JSONObject()
+                    json.put("token", destinatarioFcmToken)
+                    json.put("title", currentUserName ?: "Nuovo messaggio")
+                    json.put("body", "Hai ricevuto un messaggio")
+
+                    val mediaType = "application/json".toMediaType()
+                    val body = json.toString().toRequestBody(mediaType)
+
+                    val request = Request.Builder()
+                        .url("https://us-central1-TUO_PROJECT.cloudfunctions.net/sendNotification")
+                        .post(body)
+                        .build()
+
+                    val client = OkHttpClient()
+                    client.newCall(request).enqueue(object : Callback {
+                        override fun onFailure(call: Call, e: IOException) {
+                            Log.e("FCM", "Errore invio: ${e.message}")
+                        }
+
+                        override fun onResponse(call: Call, response: Response) {
+                            Log.d("FCM", "Notifica inviata: ${response.body?.string()}")
+                        }
+                    })
+                }
             }
     }
 
@@ -193,16 +215,15 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private fun createNotificationChannel(){
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Chat Notifiche"
-            val descriptionText = "Notifiche per nuovi messaggi in chat"
-            val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel("chat_channel", name, importance).apply {
-                description = descriptionText
-            }
-            val notificationManager: NotificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+        val name = "Chat Notifiche"
+        val descriptionText = "Notifiche per nuovi messaggi in chat"
+        val importance = NotificationManager.IMPORTANCE_HIGH
+        val channel = NotificationChannel("chat_channel", name, importance).apply {
+            description = descriptionText
         }
+        val notificationManager: NotificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
+
     }
 
     private fun trovaAltroUtente(currentUserId: String, onResult: (String?) -> Unit) {

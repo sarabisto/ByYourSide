@@ -2,6 +2,8 @@ package com.project.byyourside
 
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.ImageView
@@ -16,6 +18,8 @@ import com.google.android.material.navigation.NavigationView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import android.Manifest
+
 
 abstract class BaseHomeActivity:AppCompatActivity() {
 
@@ -38,6 +42,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         setContentView(getLayoutResource())
 
         setupCommonViews()
+        requestNotificationPermission()
         setupSpecificViews()
     }
 
@@ -50,13 +55,44 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         navigationListener()
         bottomNavigationListener()
         setupGreetingText()
-        startListenerChat()
         setupUnreadBadge()
         updateNotificationBadge()
     }
 
     private fun setupUserData(){
 
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                    // L'utente ha negato una volta, spiega perché è importante
+                    AlertDialog.Builder(this)
+                        .setTitle("Permesso notifiche")
+                        .setMessage("Per ricevere aggiornamenti importanti, ti consigliamo di abilitare le notifiche.")
+                        .setPositiveButton("Consenti") { _, _ ->
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+                        }
+                        .setNegativeButton("Annulla", null)
+                        .show()
+                } else {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+                }
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 1001) {
+            val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                Log.d("Permissions", "Permesso notifiche CONCESSO")
+            } else {
+                Log.d("Permissions", "Permesso notifiche NEGATO")
+            }
+        }
     }
 
     private fun navigationDrawer(){
@@ -117,7 +153,6 @@ abstract class BaseHomeActivity:AppCompatActivity() {
             .setTitle("Logout")
             .setMessage("Sei sicuro di voler uscire?")
             .setPositiveButton("Sì") { _, _ ->
-                stopService(Intent(this, ChatListenerService::class.java))
                 FirebaseAuth.getInstance().signOut()  // Esempio con Firebase
                 startActivity(Intent(this, Login::class.java))
                 finish()
@@ -240,10 +275,6 @@ abstract class BaseHomeActivity:AppCompatActivity() {
             }
         }
         bottomNav.menu.findItem(R.id.nav_chat).isChecked = false
-    }
-
-    private fun startListenerChat(){
-        startForegroundService(Intent(this, ChatListenerService::class.java))
     }
 
     private fun setupUnreadBadge() {
