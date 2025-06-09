@@ -26,7 +26,11 @@ class SubtaskDialogFragment(private val activityId: String, private val onSubtas
         val recyclerView = view.findViewById<RecyclerView>(R.id.subtaskRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        val adapter = SubtaskAdapter(requireContext()) { onSubtasksUpdated() }
+        val adapter = SubtaskAdapter(requireContext()) {
+            onSubtasksUpdated()
+            checkAndCompleteActivityIfNeeded()
+        }
+
         recyclerView.adapter = adapter
         recyclerView.itemAnimator = null
 
@@ -51,5 +55,23 @@ class SubtaskDialogFragment(private val activityId: String, private val onSubtas
             .setPositiveButton("Chiudi") { dialog, _ -> dialog.dismiss() }
 
         return builder.create()
+    }
+    private fun checkAndCompleteActivityIfNeeded() {
+        db.collection("subtasks")
+            .whereEqualTo("activityId", activityId)
+            .get()
+            .addOnSuccessListener { result ->
+                val allCompleted = result.all { it.getBoolean("isCompleted") == true }
+                if (allCompleted) {
+                    // Aggiorna Firestore
+                    db.collection("activities").document(activityId)
+                        .update("isCompleted", true)
+
+                    // Aggiorna SharedPreferences
+                    val sharedPreferences = requireContext().getSharedPreferences("UserProgress", android.content.Context.MODE_PRIVATE)
+                    val completed = sharedPreferences.getInt("completedActivities", 0)
+                    sharedPreferences.edit().putInt("completedActivities", completed + 1).apply()
+                }
+            }
     }
 }

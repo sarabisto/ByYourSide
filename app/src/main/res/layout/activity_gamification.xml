@@ -10,22 +10,21 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <!-- Sezione Badge -->
+        <!-- Header centrale "Premi" + pulsante indietro a destra -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp">
+            android:layout_marginBottom="16dp">
 
             <TextView
-                android:id="@+id/titleBadge"
+                android:id="@+id/titleGamification"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/activity_badge"
+                android:text="Premi"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="#000"
-                android:layout_centerVertical="true"
-                android:layout_alignParentStart="true"/>
+                android:layout_centerInParent="true" />
 
             <ImageButton
                 android:id="@+id/btnBackGamification"
@@ -35,12 +34,25 @@
                 android:layout_centerVertical="true"
                 android:background="@android:color/transparent"
                 android:src="@drawable/ic_back"
-                android:contentDescription="@string/go_back"/>
+                android:contentDescription="@string/go_back" />
         </RelativeLayout>
+
+        <!-- Titolo sezione Badge attività -->
+        <TextView
+            android:id="@+id/titleBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/activity_badge"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#000"
+            android:layout_marginBottom="8dp" />
+
         <View
             android:layout_width="match_parent"
-            android:layout_height="25dp" />
+            android:layout_height="10dp" />
 
+        <!-- Contenuto Badge -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -52,7 +64,7 @@
                 android:layout_width="80dp"
                 android:layout_height="80dp"
                 android:contentDescription="@string/iconLauncher"
-                android:src="@drawable/ic_launcher_foreground"/>
+                android:src="@drawable/ic_launcher_foreground" />
 
             <TextView
                 android:id="@+id/badgeProgressText"
@@ -61,22 +73,22 @@
                 android:textSize="16sp"
                 android:layout_gravity="center_vertical"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content" />
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="75dp" />
+            android:layout_height="25dp" />
 
         <!-- Sezione Icone Profilo -->
         <TextView
             android:text="@string/profile_icon"
-            android:textSize="20sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginBottom="8dp"
             android:textColor="#000"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content" />
 
         <TextView
             android:id="@+id/profileDaysText"
@@ -84,7 +96,7 @@
             android:textSize="16sp"
             android:layout_marginBottom="8dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content" />
 
         <View
             android:layout_width="match_parent"
@@ -98,7 +110,6 @@
             android:horizontalSpacing="8dp"
             android:verticalSpacing="32dp"
             android:stretchMode="columnWidth"
-            android:gravity="center"/>
-
+            android:gravity="center" />
     </LinearLayout>
 </ScrollView>
