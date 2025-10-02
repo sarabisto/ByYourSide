@@ -34,6 +34,7 @@
         <activity android:name=".GamificationActivity" />
         <activity android:name=".NotificationsActivity" />
         <activity android:name=".FullscreenImageActivity" />
+        <activity android:name=".UserOverviewActivity" />
         <service
             android:name=".MyFirebaseMessagingService"
             android:exported="false"

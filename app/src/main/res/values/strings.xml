@@ -89,5 +89,15 @@
     <string name="progressBarBadge">%d / %d attività</string>
     <string name="progressBarDays">%d / %d giorni consecutivi</string>
     <string name="format_card">Assegnate: %d | Completate: %d </string>
+    <string name="assigned">Assegnate</string>
+    <string name="completed">Completate</string>
+    <string name="streaks">Streak</string>
+    <string name="day_streak_placeholder">Streak giorni consecutivi: 0</string>
+    <string name="activity_streak_placeholder">Streak attività consecutive: 0</string>
+    <string name="backlog">Giornate arretrate</string>
+    <string name="no_backlog">Nessuna giornata arretrata!</string>
+    <string name="day_streak_label">Streak giorni consecutivi: %1$d</string>
+    <string name="activity_streak_label">Streak attività consecutive: %1$d</string>
+    <string name="profile_icons">Icona profilo</string>
 
 </resources>
