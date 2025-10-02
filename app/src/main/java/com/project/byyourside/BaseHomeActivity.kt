@@ -20,8 +20,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import android.Manifest
 
-
-abstract class BaseHomeActivity:AppCompatActivity() {
+abstract class BaseHomeActivity: AppCompatActivity() {
 
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var navigationView: NavigationView
@@ -35,7 +34,6 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     private var currentUserSurname: String? = null
     private val db = FirebaseFirestore.getInstance()
     private val currentUserEmail = FirebaseAuth.getInstance().currentUser?.email?:""
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,14 +58,13 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     }
 
     private fun setupUserData(){
-
+        // lasciato vuoto come nel tuo codice originale
     }
 
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-                    // L'utente ha negato una volta, spiega perché è importante
                     AlertDialog.Builder(this)
                         .setTitle("Permesso notifiche")
                         .setMessage("Per ricevere aggiornamenti importanti, ti consigliamo di abilitare le notifiche.")
@@ -96,14 +93,11 @@ abstract class BaseHomeActivity:AppCompatActivity() {
     }
 
     private fun navigationDrawer(){
-
         drawerLayout = findViewById(R.id.drawer_layout)
         navigationView = findViewById(R.id.navigationView)
 
         navigationView.setNavigationItemSelectedListener { menuItem ->
-            // Handle menu item selected
             menuItem.isChecked = true
-
             drawerLayout.closeDrawer(GravityCompat.START)
             true
         }
@@ -115,7 +109,7 @@ abstract class BaseHomeActivity:AppCompatActivity() {
             if (::drawerLayout.isInitialized && drawerLayout.isDrawerOpen(GravityCompat.START)) {
                 drawerLayout.closeDrawer(GravityCompat.START)
             } else {
-                isEnabled = false // Disabilita temporaneamente per evitare ricorsione
+                isEnabled = false
                 onBackPressedDispatcher.onBackPressed()
             }
         }
@@ -153,12 +147,32 @@ abstract class BaseHomeActivity:AppCompatActivity() {
             .setTitle("Logout")
             .setMessage("Sei sicuro di voler uscire?")
             .setPositiveButton("Sì") { _, _ ->
-                FirebaseAuth.getInstance().signOut()  // Esempio con Firebase
+                FirebaseAuth.getInstance().signOut()
                 startActivity(Intent(this, Login::class.java))
                 finish()
             }
             .setNegativeButton("No", null)
             .show()
+    }
+
+    private fun refreshHeaderProfileIcon() {
+        val headerView = navigationView.getHeaderView(0)
+        val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
+
+        // fallback locale immediato (opzionale)
+        val sp = getSharedPreferences("UserProgress", MODE_PRIVATE)
+        val localRes = sp.getInt("selectedProfileImage", R.drawable.person_circle)
+        profileImageView.setImageResource(localRes)
+
+        // ricarico da Firestore la chiave aggiornata
+        db.collection("users")
+            .whereEqualTo("email", currentUserEmail)
+            .get()
+            .addOnSuccessListener { res ->
+                val doc = res.documents.firstOrNull() ?: return@addOnSuccessListener
+                val key = doc.getString("profileImageKey")
+                profileImageView.setImageResource(ProfileIcons.fromKey(key))
+            }
     }
 
     private fun setupGreetingText(){
@@ -168,6 +182,8 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         val nameSurnameText = headerView.findViewById<TextView>(R.id.textViewName)
         val emailText = headerView.findViewById<TextView>(R.id.textViewEmail)
         val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
+
+        // Fallback immediato: usa l'eventuale scelta locale (se presente)
         val sharedPreferences = getSharedPreferences("UserProgress", MODE_PRIVATE)
         val selectedImageRes = sharedPreferences.getInt("selectedProfileImage", R.drawable.person_circle)
         profileImageView.setImageResource(selectedImageRes)
@@ -190,8 +206,14 @@ abstract class BaseHomeActivity:AppCompatActivity() {
 
                     nameSurnameText.text = getString(R.string.full_name_format, currentUserName, currentUserSurname)
                     emailText.text = currentUserEmail
-                    //setup badge chat
+
+                    // *** NOVITÀ: icona profilo dal DB (profileImageKey) ***
+                    val profileKey = document.getString("profileImageKey")
+                    profileImageView.setImageResource(ProfileIcons.fromKey(profileKey))
+
+                    // setup badge chat
                     setupUnreadMessagesListener()
+
                     // setup caregiver text sul drawer
                     val caregiverInfoText = headerView.findViewById<TextView>(R.id.textViewCaregiverInfo)
                     if (currentUserType == "User") {
@@ -210,14 +232,14 @@ abstract class BaseHomeActivity:AppCompatActivity() {
                                             db.collection("users")
                                                 .whereEqualTo("email", caregiverId)
                                                 .get()
-                                                .addOnSuccessListener { result ->
-                                                    val doc = result.documents[0]
+                                                .addOnSuccessListener { result2 ->
+                                                    val doc = result2.documents.firstOrNull()
                                                     val caregiverName =
-                                                        doc.getString("name")
+                                                        doc?.getString("name")
                                                             ?.replaceFirstChar { it.uppercaseChar() }
                                                             ?: ""
                                                     val caregiverSurname =
-                                                        doc.getString("surname")
+                                                        doc?.getString("surname")
                                                             ?.replaceFirstChar { it.uppercaseChar() }
                                                             ?: ""
                                                     caregiverInfoText.text = getString(R.string.full_name_format_caregiver, caregiverName, caregiverSurname)
@@ -241,11 +263,9 @@ abstract class BaseHomeActivity:AppCompatActivity() {
             .addOnFailureListener {
                 greetingText.text = getString(R.string.greeting_message, "Utente")
             }
-
     }
 
     private fun bottomNavigationListener(){
-
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
@@ -441,7 +461,6 @@ abstract class BaseHomeActivity:AppCompatActivity() {
         super.onResume()
         updateUnreadBadge()
         updateNotificationBadge()
+        refreshHeaderProfileIcon()
     }
-
-
 }
