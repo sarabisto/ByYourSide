@@ -1,9 +1,14 @@
 package com.project.byyourside
 
+import com.google.firebase.Timestamp
+
 data class Activity(
     val title: String,
     val description: String,
     val id: String,
     val imageUrl: String? = null,
-    val isCompleted: Boolean = false
+    val isCompleted: Boolean = false,
+    val startTime: Timestamp? = null,
+    val endTime: Timestamp? = null,
+    val durationMs: Long? = null
 )
