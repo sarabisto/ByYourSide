@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.content.Intent
 import android.view.View
 import android.widget.ImageButton
+import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -31,6 +32,11 @@ class HomeUser : BaseHomeActivity() {
         // Apertura schermata "Completate"
         findViewById<View>(R.id.btnOpenCompleted).setOnClickListener {
             startActivity(Intent(this, CompletedActivitiesActivity::class.java))
+        }
+
+        // Apertura schermata "Arretrate" con il punto esclamativo (TextView tvOverdue)
+        findViewById<TextView>(R.id.tvOverdue).setOnClickListener {
+            startActivity(Intent(this, OverdueActivitiesActivity::class.java))
         }
     }
 

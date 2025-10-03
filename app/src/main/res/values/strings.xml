@@ -115,4 +115,8 @@
     <string name="no_completed">Nessuna attività completata</string>
     <string name="no_assigned">Nessuna attività in corso</string>
     <string name="user_details">Dettagli utente</string>
+
+    <string name="overdue">Arretrate</string>
+    <string name="overdue_activities_title">Attività arretrate</string>
+    <string name="no_overdue">Nessuna attività arretrata</string>
 </resources>

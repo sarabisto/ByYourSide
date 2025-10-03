@@ -40,6 +40,7 @@
         <activity android:name=".CompletedActivitiesActivity" />
         <activity android:name=".ActivityDetailActivity" />
         <activity android:name=".AssignedActivitiesActivity" />
+        <activity android:name=".OverdueActivitiesActivity" />
 
         <service
             android:name=".MyFirebaseMessagingService"
