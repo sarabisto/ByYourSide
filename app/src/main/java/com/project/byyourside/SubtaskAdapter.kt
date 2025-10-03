@@ -9,15 +9,19 @@ import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import com.google.firebase.firestore.FirebaseFirestore
 
 class SubtaskAdapter(
     private val context: Context,
-    private val onSubtaskStatusChanged: () -> Unit
+    private val onSubtaskStatusChanged: () -> Unit,
+    private val requestLocationPermission:() -> Unit,
 ) : RecyclerView.Adapter<SubtaskAdapter.SubtaskViewHolder>() {
 
     private var subtasks = listOf<SubActivity>()
     private val db = FirebaseFirestore.getInstance()
+    private val fusedLocationClient: FusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context)
 
     fun submitList(newList: List<SubActivity>) {
         subtasks = newList

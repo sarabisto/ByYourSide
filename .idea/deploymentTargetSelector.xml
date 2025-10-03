@@ -3,7 +3,7 @@
   <component name="deploymentTargetSelector">
     <selectionStates>
       <SelectionState runConfigName="app">
-        <option name="selectionMode" value="DROPDOWN" />
+        <option name="selectionMode" value="DIALOG" />
         <DropdownSelection timestamp="2025-10-03T08:08:35.217217Z">
           <Target type="DEFAULT_BOOT">
             <handle>
@@ -15,12 +15,7 @@
           <targets>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="LocalEmulator" identifier="path=/Users/sarabistoncini/.android/avd/Medium_Phone.avd" />
-              </handle>
-            </Target>
-            <Target type="DEFAULT_BOOT">
-              <handle>
-                <DeviceId pluginId="LocalEmulator" identifier="path=/Users/sarabistoncini/.android/avd/Pixel_3a_API_35.avd" />
+                <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCT70SDF5W" />
               </handle>
             </Target>
           </targets>

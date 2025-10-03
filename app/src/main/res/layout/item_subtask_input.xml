@@ -25,11 +25,20 @@
         android:contentDescription="@string/imageSelection2"
         android:src="@drawable/image_icon" />
 
+    <ImageButton
+        android:id="@+id/buttonPickSubtaskLocation"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/locationSelection"
+        android:src="@drawable/ic_location" />
+
     <CheckBox
         android:id="@+id/checkboxParallelSubtask"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="0dp"
         />
 
 </LinearLayout>

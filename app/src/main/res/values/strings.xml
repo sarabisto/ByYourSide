@@ -99,5 +99,6 @@
     <string name="day_streak_label">Streak giorni consecutivi: %1$d</string>
     <string name="activity_streak_label">Streak attività consecutive: %1$d</string>
     <string name="profile_icons">Icona profilo</string>
+    <string name="locationSelection">Selezione della posizione</string>
 
 </resources>
