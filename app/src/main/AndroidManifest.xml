@@ -35,6 +35,8 @@
         <activity android:name=".NotificationsActivity" />
         <activity android:name=".FullscreenImageActivity" />
         <activity android:name=".UserOverviewActivity" />
+        <activity android:name=".CompletedActivitiesActivity" />
+        <activity android:name=".ActivityDetailActivity" />
         <service
             android:name=".MyFirebaseMessagingService"
             android:exported="false"

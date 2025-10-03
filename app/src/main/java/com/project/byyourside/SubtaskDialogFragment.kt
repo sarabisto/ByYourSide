@@ -5,20 +5,24 @@ import android.app.Dialog
 import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.Timestamp
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 
-
-class SubtaskDialogFragment(private val activityId: String, private val onSubtasksUpdated: () -> Unit) : DialogFragment() {
+class SubtaskDialogFragment(
+    private val activityId: String,
+    private val onSubtasksUpdated: () -> Unit
+) : DialogFragment() {
 
     private val db = FirebaseFirestore.getInstance()
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val builder = AlertDialog.Builder(requireContext())
-        val inflater = requireActivity().layoutInflater
-        val view = inflater.inflate(R.layout.fragment_dialog_subtasks, null)
+        val view = requireActivity().layoutInflater.inflate(R.layout.fragment_dialog_subtasks, null)
 
         val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
         progressBar.visibility = View.VISIBLE
@@ -49,6 +53,10 @@ class SubtaskDialogFragment(private val activityId: String, private val onSubtas
                 adapter.submitList(subtaskList)
                 progressBar.visibility = View.GONE
             }
+            .addOnFailureListener { e ->
+                progressBar.visibility = View.GONE
+                Toast.makeText(requireContext(), "Errore: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
 
         builder.setView(view)
             .setTitle("Sotto-attività")
@@ -56,22 +64,45 @@ class SubtaskDialogFragment(private val activityId: String, private val onSubtas
 
         return builder.create()
     }
+
+    /**
+     * Se tutte le subtask dell'attività sono complete:
+     *  - setta isCompleted=true
+     *  - se endTime NON è un Timestamp (o è assente), lo imposta a serverTimestamp()
+     */
     private fun checkAndCompleteActivityIfNeeded() {
         db.collection("subtasks")
             .whereEqualTo("activityId", activityId)
             .get()
             .addOnSuccessListener { result ->
                 val allCompleted = result.all { it.getBoolean("isCompleted") == true }
-                if (allCompleted) {
-                    // Aggiorna Firestore
-                    db.collection("activities").document(activityId)
-                        .update("isCompleted", true)
+                if (!allCompleted) return@addOnSuccessListener
 
-                    // Aggiorna SharedPreferences
-                    val sharedPreferences = requireContext().getSharedPreferences("UserProgress", android.content.Context.MODE_PRIVATE)
-                    val completed = sharedPreferences.getInt("completedActivities", 0)
-                    sharedPreferences.edit().putInt("completedActivities", completed + 1).apply()
-                }
+                val activitiesRef = db.collection("activities").document(activityId)
+                activitiesRef.get()
+                    .addOnSuccessListener { doc ->
+                        if (!doc.exists()) return@addOnSuccessListener
+
+                        val endAny = doc.get("endTime")
+                        val endIsTimestamp = endAny is Timestamp
+
+                        val updates = hashMapOf<String, Any>(
+                            "isCompleted" to true
+                        )
+                        if (!endIsTimestamp) {
+                            updates["endTime"] = FieldValue.serverTimestamp()
+                        }
+
+                        activitiesRef.update(updates)
+                            .addOnSuccessListener {
+                                // Puoi aggiornare anche SharedPreferences come facevi già altrove,
+                                // se serve incrementare i “completedActivities”.
+                                Toast.makeText(requireContext(), "Attività completata!", Toast.LENGTH_SHORT).show()
+                            }
+                            .addOnFailureListener { e ->
+                                Toast.makeText(requireContext(), "Errore update: ${e.message}", Toast.LENGTH_SHORT).show()
+                            }
+                    }
             }
     }
 }

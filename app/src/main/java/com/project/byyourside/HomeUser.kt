@@ -1,6 +1,8 @@
 package com.project.byyourside
 
 import android.app.DatePickerDialog
+import android.content.Intent
+import android.view.View
 import android.widget.ImageButton
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -25,6 +27,11 @@ class HomeUser : BaseHomeActivity() {
         setupUndatedActivitiesRecyclerView()
         setupDaysRecyclerView()
         setupCalendar()
+
+        // Apertura schermata "Completate"
+        findViewById<View>(R.id.btnOpenCompleted).setOnClickListener {
+            startActivity(Intent(this, CompletedActivitiesActivity::class.java))
+        }
     }
 
     private fun setupActivitiesRecyclerView() {
@@ -68,7 +75,8 @@ class HomeUser : BaseHomeActivity() {
 
     private fun setupDaysRecyclerView() {
         val daysRecyclerView = findViewById<RecyclerView>(R.id.daysRecyclerView)
-        daysRecyclerView.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        daysRecyclerView.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
 
         val today = Calendar.getInstance()
         days = generateCurrentWeekDays(today)
@@ -103,6 +111,8 @@ class HomeUser : BaseHomeActivity() {
                         isCompleted = doc.getBoolean("isCompleted") ?: false
                     )
                 }
+
+                // Aggiorna streak giorni consecutivi in SharedPreferences
                 val allCompleted = activities.all { it.isCompleted }
                 val sharedPreferences = getSharedPreferences("UserProgress", MODE_PRIVATE)
                 val lastCheckDate = sharedPreferences.getString("lastCheckDate", "")
@@ -112,11 +122,14 @@ class HomeUser : BaseHomeActivity() {
                     sharedPreferences.edit().putString("lastCheckDate", today).apply()
                     val currentDays = sharedPreferences.getInt("consecutiveDays", 0)
                     if (allCompleted && activities.isNotEmpty()) {
-                        sharedPreferences.edit().putInt("consecutiveDays", currentDays + 1).apply()
+                        sharedPreferences.edit()
+                            .putInt("consecutiveDays", currentDays + 1)
+                            .apply()
                     } else {
                         sharedPreferences.edit().putInt("consecutiveDays", 0).apply()
                     }
                 }
+
                 activityAdapter.submitList(activities)
             }
             .addOnFailureListener {
@@ -124,7 +137,7 @@ class HomeUser : BaseHomeActivity() {
             }
     }
 
-    private fun setupCalendar(){
+    private fun setupCalendar() {
         val calendarButton = findViewById<ImageButton>(R.id.buttonOpenCalendar)
         calendarButton.setOnClickListener {
             val calendar = Calendar.getInstance()
@@ -147,7 +160,8 @@ class HomeUser : BaseHomeActivity() {
 
         days = generateCurrentWeekDays(selectedCalendar)
 
-        val selectedDateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedCalendar.time)
+        val selectedDateStr =
+            SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedCalendar.time)
         val selectedIndex = days.indexOfFirst { it.fullDate == selectedDateStr }
 
         dayAdapter.updateDays(days)
@@ -187,7 +201,8 @@ class HomeUser : BaseHomeActivity() {
                 else -> ""
             }
 
-            val fullDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(calendar.time)
+            val fullDate =
+                SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(calendar.time)
             val isSelected = calendar.get(Calendar.DAY_OF_MONTH) == selectedDay &&
                     calendar.get(Calendar.MONTH) == selectedMonth &&
                     calendar.get(Calendar.YEAR) == selectedYear

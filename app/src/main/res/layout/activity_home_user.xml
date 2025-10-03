@@ -23,7 +23,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <!-- Greeting -->
+                <!-- Titolo di benvenuto -->
                 <TextView
                     android:id="@+id/greetingText"
                     android:layout_width="0dp"
@@ -36,8 +36,24 @@
                     android:ellipsize="end"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/btnOpenCompleted" />
+
+                <!-- Completate (icona a destra del testo) -->
+                <TextView
+                    android:id="@+id/btnOpenCompleted"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Completate"
+                    android:textStyle="bold"
+                    android:textColor="@color/darkBrown"
+                    android:padding="8dp"
+                    android:drawablePadding="8dp"
+                    android:layout_marginEnd="12dp"
+                    app:layout_constraintTop_toTopOf="@id/greetingText"
+                    app:layout_constraintBottom_toBottomOf="@id/greetingText"
                     app:layout_constraintEnd_toStartOf="@id/buttonOpenCalendar" />
 
+                <!-- Bottone calendario (DatePicker) -->
                 <ImageButton
                     android:id="@+id/buttonOpenCalendar"
                     android:layout_width="wrap_content"
@@ -45,15 +61,12 @@
                     android:src="@drawable/ic_calendar"
                     android:contentDescription="@string/openCalendar"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:backgroundTint="@color/black"
-                    android:layout_marginTop="24dp"
                     android:layout_marginEnd="16dp"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/greetingText"
                     app:layout_constraintBottom_toBottomOf="@id/greetingText"
-                    app:layout_constraintStart_toEndOf="@id/greetingText" />
+                    app:layout_constraintEnd_toEndOf="parent" />
 
-                <!-- RecyclerView per i giorni -->
+                <!-- Giorni -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/daysRecyclerView"
                     android:layout_width="match_parent"
@@ -66,7 +79,7 @@
                     app:layout_constraintTop_toBottomOf="@id/greetingText"
                     tools:listitem="@layout/item_day" />
 
-                <!-- Titolo attività -->
+                <!-- Titolo attività del giorno -->
                 <TextView
                     android:id="@+id/activitiesTitle"
                     android:layout_width="match_parent"
@@ -79,7 +92,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/daysRecyclerView" />
 
-                <!-- RecyclerView per le attività -->
+                <!-- Lista attività del giorno -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/activitiesRecyclerView"
                     android:layout_width="0dp"
@@ -94,7 +107,7 @@
                     app:layout_constraintTop_toBottomOf="@id/activitiesTitle"
                     tools:listitem="@layout/item_activity" />
 
-                <!-- Spazio extra tra attività con data e titolo attività senza data -->
+                <!-- Spazio separatore -->
                 <View
                     android:id="@+id/separatorSpace"
                     android:layout_width="0dp"
@@ -103,7 +116,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent" />
 
-                <!-- Titolo "Attività senza data" -->
+                <!-- Titolo attività senza data -->
                 <TextView
                     android:id="@+id/undatedTitle"
                     android:layout_width="match_parent"
@@ -116,7 +129,7 @@
                     app:layout_constraintTop_toBottomOf="@id/separatorSpace"
                     app:layout_constraintStart_toStartOf="parent" />
 
-                <!-- RecyclerView attività senza data -->
+                <!-- Lista attività senza data -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerViewUndated"
                     android:layout_width="0dp"
@@ -130,7 +143,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     tools:listitem="@layout/item_activity" />
 
-                <!-- View per spazio extra -->
+                <!-- Spazio in fondo -->
                 <View
                     android:id="@+id/emptySpacer"
                     android:layout_width="0dp"
@@ -157,6 +170,7 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Drawer -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigationView"
         android:layout_width="wrap_content"
