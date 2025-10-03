@@ -36,24 +36,47 @@
                     android:ellipsize="end"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/btnOpenCompleted" />
+                    app:layout_constraintEnd_toStartOf="@id/btnOpenCompleted"
+                    tools:text="Ciao, Asia!" />
 
-                <!-- Completate (icona a destra del testo) -->
+                <!-- Completate (cliccabile) -->
                 <TextView
                     android:id="@+id/btnOpenCompleted"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Completate"
+                    android:text="✔"
                     android:textStyle="bold"
                     android:textColor="@color/darkBrown"
                     android:padding="8dp"
                     android:drawablePadding="8dp"
                     android:layout_marginEnd="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    app:layout_constraintTop_toTopOf="@id/greetingText"
+                    app:layout_constraintBottom_toBottomOf="@id/greetingText"
+                    app:layout_constraintEnd_toStartOf="@id/tvOverdue" />
+
+                <!-- Punto esclamativo come TextView -->
+                <TextView
+                    android:id="@+id/tvOverdue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="!"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/darkBrown"
+                    android:paddingStart="5dp"
+                    android:paddingEnd="30dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/overdue"
                     app:layout_constraintTop_toTopOf="@id/greetingText"
                     app:layout_constraintBottom_toBottomOf="@id/greetingText"
                     app:layout_constraintEnd_toStartOf="@id/buttonOpenCalendar" />
 
-                <!-- Bottone calendario (DatePicker) -->
+                <!-- Bottone calendario -->
                 <ImageButton
                     android:id="@+id/buttonOpenCalendar"
                     android:layout_width="wrap_content"

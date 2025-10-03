@@ -25,7 +25,7 @@ data class CompletedActivityUI(
     val end: Date?
 ) {
     val durationMillis: Long?
-        get() = if (start != null && end != null) max(0L, end.time - start.time) else null
+        get() = if (start != null && end != null) kotlin.math.max(0L, end.time - start.time) else null
 }
 
 class CompletedActivitiesActivity : AppCompatActivity() {
@@ -36,10 +36,15 @@ class CompletedActivitiesActivity : AppCompatActivity() {
     private lateinit var recycler: RecyclerView
     private lateinit var emptyView: TextView
     private lateinit var adapter: CompletedActivitiesAdapter
+    private var targetEmail: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_completed_activities)
+
+        targetEmail = intent.getStringExtra("targetEmail")
+            ?: intent.getStringExtra("email")
+                    ?: auth.currentUser?.email
 
         findViewById<ImageButton>(R.id.btnBackCompleted).setOnClickListener { finish() }
 
@@ -54,7 +59,7 @@ class CompletedActivitiesActivity : AppCompatActivity() {
     }
 
     private fun loadCompletedActivities() {
-        val email = auth.currentUser?.email ?: return
+        val email = targetEmail ?: return
 
         db.collection("activities")
             .whereEqualTo("userId", email)
@@ -68,89 +73,40 @@ class CompletedActivitiesActivity : AppCompatActivity() {
                         start = doc.readDateSmartSafe("startTime"),
                         end = doc.readDateSmartSafe("endTime")
                     )
-                }
+                }.sortedByDescending { it.end ?: Date(0) }
 
-                val sorted = list.sortedWith(
-                    compareByDescending<CompletedActivityUI> { it.end ?: Date(0) }
-                )
-
-                adapter.submitList(sorted)
-                emptyView.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
+                adapter.submitList(list)
+                emptyView.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
             }
     }
 }
 
-/**
- * Parser ultra-tollerante per campi data:
- * - com.google.firebase.Timestamp
- * - java.util.Date
- * - Long (millis)
- * - Double (millis)
- * - String (ISO o "dd/MM/yyyy HH:mm" o "dd/MM/yyyy")
- * - Map { seconds: Number, nanoseconds: Number }
- * Qualsiasi altro tipo -> null. Nessuna eccezione.
- */
+/* parser date tollerante */
 private fun DocumentSnapshot.readDateSmartSafe(field: String): Date? {
     val raw = this.get(field) ?: return null
-
-    // Timestamp
-    if (raw is Timestamp) return raw.toDate()
-
-    // java.util.Date
-    if (raw is Date) return raw
-
-    // Numeri (millisecondi)
-    if (raw is Number) {
-        val ms = raw.toLong()
-        return Date(ms)
-    }
-
-    // Map con seconds/nanoseconds (alcune serializzazioni custom)
-    if (raw is Map<*, *>) {
-        val secondsAny = raw["seconds"]
-        val nanosAny = raw["nanoseconds"] ?: raw["nanos"]
-        if (secondsAny is Number) {
-            val seconds = secondsAny.toLong()
-            val nanos = if (nanosAny is Number) nanosAny.toLong() else 0L
-            val ms = seconds * 1000L + nanos / 1_000_000L
-            return Date(ms)
+    when (raw) {
+        is Timestamp -> return raw.toDate()
+        is Date -> return raw
+        is Number -> return Date(raw.toLong())
+        is Map<*, *> -> {
+            val s = raw["seconds"]; val n = raw["nanoseconds"] ?: raw["nanos"]
+            if (s is Number) return Date(s.toLong() * 1000L + (if (n is Number) n.toLong() else 0L) / 1_000_000L)
         }
-    }
-
-    // Stringhe
-    if (raw is String) {
-        val s = raw.trim()
-        if (s.isEmpty()) return null
-
-        // Prova ISO comuni
-        val isoPatterns = arrayOf(
-            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-            "yyyy-MM-dd'T'HH:mm:ss'Z'",
-            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-            "yyyy-MM-dd'T'HH:mm:ssXXX",
-            "yyyy-MM-dd HH:mm:ss",
-            "yyyy-MM-dd"
-        )
-        for (p in isoPatterns) {
-            try {
-                val f = SimpleDateFormat(p, Locale.getDefault())
-                f.timeZone = TimeZone.getTimeZone("UTC")
-                return f.parse(s)
+        is String -> {
+            val str = raw.trim(); if (str.isEmpty()) return null
+            val iso = arrayOf(
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'","yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX","yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd HH:mm:ss","yyyy-MM-dd"
+            )
+            for (p in iso) try {
+                return SimpleDateFormat(p, Locale.getDefault()).apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.parse(str)
             } catch (_: ParseException) {}
+            try { return SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).parse(str) } catch (_: ParseException) {}
+            try { return SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(str) } catch (_: ParseException) {}
         }
-
-        // Formati dell'app
-        try {
-            val f = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-            return f.parse(s)
-        } catch (_: ParseException) {}
-
-        try {
-            val f = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-            return f.parse(s)
-        } catch (_: ParseException) {}
     }
-
-    // Tipo non supportato
     return null
 }

@@ -25,9 +25,11 @@
     <string name="errorUserType">Select a User Type</string>
     <string name="errorName">Please Enter Name</string>
     <string name="errorSurname">Please Enter Surname</string>
+
     <string name="full_name_format">%1$s %2$s</string>
     <string name="full_name_format_caregiver">Caregiver: %1$s %2$s</string>
     <string name="greeting_message">Ciao, %s!</string>
+
     <string name="icon_profile">Icon Profile</string>
     <string name="nameSurnameTextDefault">Nome Cognome</string>
     <string name="emailTextDefault">user@example.com</string>
@@ -44,7 +46,7 @@
     <string name="dateSelection">Scegli data</string>
     <string name="dateSelection2">Data: Non selezionata</string>
     <string name="chatCaregiver">Chat con il caregiver</string>
-    <string name="chatUser">Chat con l\'utente</string>
+    <string name="chatUser">Chat con utente</string>
     <string name="textMessage">Scrivi un messaggio&#8230;</string>
     <string name="chatSend">Invia</string>
     <string name="chatBack">Torna Indietro</string>
@@ -56,9 +58,13 @@
     <string name="noNotifications">Nessuna notifica disponibile</string>
     <string name="go_back">Torna indietro</string>
     <string name="iconLauncher">Icona applicazione</string>
-    <string name="date_format">%02d/%02d/%04d</string>
+    <string name="assigned_activities_title">Attività in corso</string>
+
+    <!-- Corrette: posizionali -->
+    <string name="date_format">%1$02d/%2$02d/%3$04d</string>
     <string name="date_string">Data: %s</string>
     <string name="day_string">%02d</string>
+
     <string name="activity_badge">Badge Attività</string>
     <string name="activity_achievment">120/150 attività</string>
     <string name="profile_icon">Icone del profilo sbloccabili</string>
@@ -86,10 +92,13 @@
     <string name="imageVisualize">Visualizza immagine</string>
     <string name="searchUser">Cerca utente</string>
     <string name="logout">LogOut</string>
-    <string name="progressBarBadge">%d / %d attività</string>
-    <string name="progressBarDays">%d / %d giorni consecutivi</string>
-    <string name="format_card">Assegnate: %d | Completate: %d </string>
-    <string name="assigned">Assegnate</string>
+
+    <!-- Corrette: posizionali -->
+    <string name="progressBarBadge">%1$d / %2$d attività</string>
+    <string name="progressBarDays">%1$d / %2$d giorni consecutivi</string>
+    <string name="format_card">In corso: %1$d | Completate: %2$d </string>
+
+    <string name="assigned">In corso</string>
     <string name="completed">Completate</string>
     <string name="streaks">Streak</string>
     <string name="day_streak_placeholder">Streak giorni consecutivi: 0</string>
@@ -103,5 +112,11 @@
     <string name="completed_activities_title">Attività completate</string>
     <string name="back">Indietro</string>
     <string name="locationSelection">Selezione della posizione</string>
+    <string name="no_completed">Nessuna attività completata</string>
+    <string name="no_assigned">Nessuna attività in corso</string>
+    <string name="user_details">Dettagli utente</string>
 
+    <string name="overdue">Arretrate</string>
+    <string name="overdue_activities_title">Attività arretrate</string>
+    <string name="no_overdue">Nessuna attività arretrata</string>
 </resources>

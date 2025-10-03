@@ -1,5 +1,6 @@
 package com.project.byyourside
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -32,7 +33,7 @@ class UserOverviewActivity : AppCompatActivity() {
 
     private lateinit var loader: ProgressBar
 
-    private val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy") // es: "02/10/2025"
+    private val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
     private var email = ""
     private var name = ""
@@ -42,10 +43,12 @@ class UserOverviewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_user_overview)
 
+        // ------- extras dal caregiver list -------
         email = intent.getStringExtra("email") ?: ""
         name = intent.getStringExtra("name") ?: ""
         surname = intent.getStringExtra("surname") ?: ""
 
+        // ------- view refs -------
         ivProfile = findViewById(R.id.ivProfile)
         tvHeaderName = findViewById(R.id.tvHeaderName)
         tvHeaderEmail = findViewById(R.id.tvHeaderEmail)
@@ -61,7 +64,7 @@ class UserOverviewActivity : AppCompatActivity() {
 
         loader = findViewById(R.id.progress)
 
-        // header
+        // ------- header -------
         tvHeaderName.text = NameFormatter.fullName(name, surname)
         tvHeaderEmail.text = email
         ivProfile.setImageResource(R.drawable.person_circle)
@@ -71,11 +74,27 @@ class UserOverviewActivity : AppCompatActivity() {
                 ivProfile.setImageResource(ProfileIcons.fromKey(key))
             }
 
-        loadRecap()
+        // back
+        findViewById<ImageButton>(R.id.btnBackUserOverview).setOnClickListener { finish() }
 
-        findViewById<ImageButton>(R.id.btnBackUserOverview).setOnClickListener {
-            finish()
+        // ------- click: Completate -------
+        findViewById<View>(R.id.containerCompleted).setOnClickListener {
+            startActivity(
+                Intent(this, CompletedActivitiesActivity::class.java)
+                    .putExtra("targetEmail", email) // <<< PASSO SEMPRE L’EMAIL DEL PAZIENTE
+            )
         }
+
+        // ------- click: Assegnate -------
+        findViewById<View>(R.id.containerAssigned).setOnClickListener {
+            startActivity(
+                Intent(this, AssignedActivitiesActivity::class.java)
+                    .putExtra("targetEmail", email) // <<< idem
+            )
+        }
+
+        // recap counters/streak/backlog
+        loadRecap()
     }
 
     private data class Row(
@@ -86,7 +105,6 @@ class UserOverviewActivity : AppCompatActivity() {
     private fun loadRecap() {
         loader.visibility = View.VISIBLE
 
-        // Leggiamo tutte le attività per questo utente (userId = email)
         db.collection("activities")
             .whereEqualTo("userId", email)
             .get()
@@ -98,84 +116,64 @@ class UserOverviewActivity : AppCompatActivity() {
                     )
                 }
 
-                // Totali
-                val assigned = rows.size
-                val completed = rows.count { it.completed }
-                tvAssigned.text = assigned.toString()
-                tvCompleted.text = completed.toString()
+                // Totali (nuovo): "Assegnate" = da svolgere, "Completate" = completate
+                val toDo = rows.count { it.completed != true }       // false o campo mancante
+                val completed = rows.count { it.completed == true }   // true
 
-                // Preparo lista ordinata per data (recente → vecchio)
+                tvAssigned.text = toDo.toString()
+                tvCompleted.text = completed.toString()
                 val parsed = rows.mapNotNull { r ->
                     val d = safeParse(r.dateStr)
                     if (d != null) Pair(d, r.completed) else null
                 }.sortedByDescending { it.first }
 
-                // Streak giorni COMPLETATI (tutte le attività del giorno complete) consecutivi a partire da oggi
                 val dayStreak = computeDayStreak(parsed)
                 tvDayStreak.text = getString(R.string.day_streak_label, dayStreak)
 
-                // Streak attività consecutive completate (scorro attività dalla più recente finché trovo false)
                 val activityStreak = computeActivityStreak(parsed)
                 tvActivityStreak.text = getString(R.string.activity_streak_label, activityStreak)
 
-                // Backlog: date < oggi con almeno una incompleta
                 val backlog = computeBacklogDates(parsed)
                 tvBacklogCount.text = backlog.size.toString()
                 tvBacklogList.text = if (backlog.isEmpty())
-                    getString(R.string.no_backlog)
-                else
-                    backlog.take(5).joinToString("\n") { it.format(fmt) }
+                    getString(R.string.no_backlog) else backlog.take(5).joinToString("\n") { it.format(fmt) }
 
                 loader.visibility = View.GONE
             }
-            .addOnFailureListener { e ->
+            .addOnFailureListener {
                 loader.visibility = View.GONE
-                Toast.makeText(this, "Errore caricamento: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Errore caricamento.", Toast.LENGTH_SHORT).show()
             }
     }
 
-    private fun safeParse(s: String): LocalDate? {
-        return try { LocalDate.parse(s, fmt) } catch (_: DateTimeParseException) { null }
-    }
+    private fun safeParse(s: String) = try { LocalDate.parse(s, fmt) } catch (_: DateTimeParseException) { null }
 
-    // parsed: List<Pair<LocalDate, completed>>
-    private fun computeDayStreak(parsed: List<Pair<LocalDate, Boolean>>): Int {
+    private fun computeDayStreak(parsed: List<Pair<java.time.LocalDate, Boolean>>): Int {
         if (parsed.isEmpty()) return 0
-        val today = LocalDate.now()
-        // group per giorno -> sono tutte complete?
-        val byDay = parsed.groupBy { it.first }
-            .mapValues { (_, list) -> list.all { it.second } }
-
+        val today = java.time.LocalDate.now()
+        val byDay = parsed.groupBy { it.first }.mapValues { it.value.all { p -> p.second } }
         var streak = 0
         var cursor = today
         while (true) {
             val ok = byDay[cursor] ?: false
-            if (ok) {
-                streak++
-                cursor = cursor.minusDays(1)
-            } else break
+            if (ok) { streak++; cursor = cursor.minusDays(1) } else break
         }
         return streak
     }
 
-    private fun computeActivityStreak(parsed: List<Pair<LocalDate, Boolean>>): Int {
+    private fun computeActivityStreak(parsed: List<Pair<java.time.LocalDate, Boolean>>): Int {
         var c = 0
-        for ((_, completed) in parsed) {
-            if (completed) c++ else break
-        }
+        for ((_, completed) in parsed) { if (completed) c++ else break }
         return c
     }
 
-    private fun computeBacklogDates(parsed: List<Pair<LocalDate, Boolean>>): List<LocalDate> {
-        val today = LocalDate.now()
+    private fun computeBacklogDates(parsed: List<Pair<java.time.LocalDate, Boolean>>): List<java.time.LocalDate> {
+        val today = java.time.LocalDate.now()
         val byDay = parsed.groupBy { it.first }
-        val arrears = mutableListOf<LocalDate>()
-        for ((day, list) in byDay) {
-            if (day.isBefore(today)) {
-                val allDone = list.all { it.second }
-                if (!allDone) arrears.add(day)
-            }
+        val out = mutableListOf<java.time.LocalDate>()
+        for ((d, list) in byDay) {
+            if (d.isBefore(today) && !list.all { it.second }) out += d
         }
-        return arrears.sortedDescending()
+        return out.sortedDescending()
     }
 }

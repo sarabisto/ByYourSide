@@ -24,7 +24,7 @@
                 android:id="@+id/titleUserOverview"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Dettagli utente"
+                android:text="@string/user_details"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:layout_centerHorizontal="true"/>
@@ -92,11 +92,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="18dp"
-            app:cardUseCompatPadding="true"
             app:cardCornerRadius="18dp"
             app:cardElevation="6dp">
 
-            <!-- contenuto card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -107,12 +105,17 @@
                 android:paddingTop="18dp"
                 android:paddingBottom="18dp">
 
+                <!-- ASSEGNATE (cliccabile) -->
                 <LinearLayout
+                    android:id="@+id/containerAssigned"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
 
                     <TextView
                         android:text="@string/assigned"
@@ -121,6 +124,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingBottom="8dp"/>
+
                     <TextView
                         android:id="@+id/tvAssigned"
                         android:textSize="20sp"
@@ -130,12 +134,17 @@
                         android:layout_height="wrap_content"/>
                 </LinearLayout>
 
+                <!-- COMPLETATE (cliccabile) -->
                 <LinearLayout
+                    android:id="@+id/containerCompleted"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
 
                     <TextView
                         android:text="@string/completed"
@@ -144,6 +153,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingBottom="8dp"/>
+
                     <TextView
                         android:id="@+id/tvCompleted"
                         android:textSize="20sp"
@@ -152,6 +162,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"/>
                 </LinearLayout>
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -161,7 +172,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="18dp"
-            app:cardUseCompatPadding="true"
             app:cardCornerRadius="18dp"
             app:cardElevation="6dp">
 
@@ -209,7 +219,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="18dp"
-            app:cardUseCompatPadding="true"
             app:cardCornerRadius="18dp"
             app:cardElevation="6dp">
 
