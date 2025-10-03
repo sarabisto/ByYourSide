@@ -2,6 +2,7 @@ package com.project.byyourside
 
 import android.app.DatePickerDialog
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -9,11 +10,14 @@ import android.view.LayoutInflater
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import java.util.*
+import android.Manifest
+import android.app.AlertDialog
 
 class AddActivity : AppCompatActivity() {
 
@@ -35,6 +39,8 @@ class AddActivity : AppCompatActivity() {
     private val subtaskImageData = mutableMapOf<Int, Pair<Uri?, ImageButton>>()
     private var currentImageRequestIndex: Int = -1
     private val usersList = mutableListOf<Pair<String, String>>()
+
+    private val subtaskRequireLocation = mutableMapOf<Int, Boolean>()
 
     private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()){
         uri -> if(uri != null){
@@ -64,6 +70,7 @@ class AddActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_activity)
+
 
         //inizializza le view
         initViews()
@@ -213,6 +220,24 @@ class AddActivity : AppCompatActivity() {
             subtaskImagePickerLauncher.launch("image/*")
         }
 
+        val locationButton = subtaskView.findViewById<ImageButton>(R.id.buttonPickSubtaskLocation)
+        locationButton.setOnClickListener {
+            val builder = AlertDialog.Builder(this)
+            builder.setTitle("Richiesta posizione")
+            builder.setMessage("Vuoi richiedere la posizione per questa sotto-attività?")
+            builder.setPositiveButton("Sì") { _, _ ->
+                subtaskRequireLocation[index] = true
+                locationButton.setColorFilter(ContextCompat.getColor(this, R.color.green))
+                Toast.makeText(this, "La sotto-attività richiederà la posizione", Toast.LENGTH_SHORT).show()
+            }
+            builder.setNegativeButton("No") { _, _ ->
+                subtaskRequireLocation[index] = false
+                locationButton.clearColorFilter()
+                Toast.makeText(this, "La sotto-attività non richiederà la posizione", Toast.LENGTH_SHORT).show()
+            }
+            builder.show()
+        }
+
         subtaskContainer.addView(subtaskView)
     }
 
@@ -281,7 +306,7 @@ class AddActivity : AppCompatActivity() {
             val text = editSubtask.text.toString().trim()
 
             if (text.isNotEmpty()) {
-                val baseData = hashMapOf(
+                val baseData = hashMapOf<String,Any>(
                     "description" to text,
                     "parallel" to checkbox.isChecked,
                     "isCompleted" to false,
@@ -289,6 +314,10 @@ class AddActivity : AppCompatActivity() {
                     "startTime" to com.google.firebase.Timestamp.now(),
                     "endTime" to ""
                 )
+
+                val requireLocation = subtaskRequireLocation[i] ?: false
+                baseData["requireLocation"] = requireLocation
+
                 subtaskDataList.add(Pair(baseData, i))
 
                 val (uri, _) = subtaskImageData[i] ?: Pair(null, null)
@@ -353,4 +382,6 @@ class AddActivity : AppCompatActivity() {
                 Log.e("Notifications", "Errore durante l'aggiunta della notifica: ${it.message}")
             }
     }
+
+
 }

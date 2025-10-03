@@ -102,5 +102,6 @@
     <string name="completed_activities">Attività completate</string>
     <string name="completed_activities_title">Attività completate</string>
     <string name="back">Indietro</string>
+    <string name="locationSelection">Selezione della posizione</string>
 
 </resources>

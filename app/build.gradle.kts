@@ -52,6 +52,7 @@ dependencies {
     implementation(libs.firebase.storage)
     implementation(libs.firebase.messaging.ktx)
     implementation(platform("com.google.firebase:firebase-bom:33.14.0"))
+    implementation(libs.play.services.location)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

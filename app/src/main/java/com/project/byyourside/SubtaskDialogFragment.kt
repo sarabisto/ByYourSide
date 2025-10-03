@@ -47,7 +47,8 @@ class SubtaskDialogFragment(
                         id = doc.id,
                         title = doc.getString("description") ?: "",
                         isCompleted = doc.getBoolean("isCompleted") ?: false,
-                        imageUrl = doc.getString("imageUrl")
+                        imageUrl = doc.getString("imageUrl"),
+                        requireLocation = doc.getBoolean("requireLocation") ?:false
                     )
                 }
                 adapter.submitList(subtaskList)

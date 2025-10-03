@@ -7,6 +7,7 @@ data class SubActivity(
     val title: String,
     val isCompleted: Boolean,
     val imageUrl: String? = null,
+    val requireLocation: Boolean,
     val startTime: Timestamp? = null,
     val endTime: Timestamp? = null,
     val durationMs: Long? = null
