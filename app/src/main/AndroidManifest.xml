@@ -47,7 +47,13 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT"/>
             </intent-filter>
         </service>
+        <activity
+            android:name=".LocationConfirmActivity"
+            android:exported="false" />
 
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="44Y9TLR29kve5HVdHqlF54"/>
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_notifications" />
@@ -55,5 +61,6 @@
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/darkBrown" />
     </application>
+
 
 </manifest>

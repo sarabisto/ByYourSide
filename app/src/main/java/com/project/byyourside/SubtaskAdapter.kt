@@ -22,7 +22,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 class SubtaskAdapter(
     private val context: Context,
     private val onSubtaskStatusChanged: () -> Unit,
-    private val requestLocationPermission: () -> Unit
+    private val requestLocationPermission: () -> Unit,
+    private val locationConfirmLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 ) : RecyclerView.Adapter<SubtaskAdapter.SubtaskViewHolder>() {
 
     private var subtasks = listOf<SubActivity>()
@@ -134,20 +135,23 @@ class SubtaskAdapter(
     }
 
     private fun showLocationConfirmDialog(subtask: SubActivity, location: Location, holder: SubtaskViewHolder) {
-        AlertDialog.Builder(context)
-            .setTitle("Conferma posizione")
-            .setMessage("Posizione rilevata:\nLatitudine: ${location.latitude}\nLongitudine: ${location.longitude}\n\nVuoi completare l'attività?")
-            .setPositiveButton("Conferma") { dialog, _ ->
-                // Salva la posizione e completa il subtask
-                saveLocationAndComplete(subtask.id, location)
-                dialog.dismiss()
-            }
-            .setNegativeButton("Annulla") { dialog, _ ->
-                holder.checkbox?.isChecked = false
-                dialog.dismiss()
-            }
-            .setCancelable(false)
-            .show()
+        val intent = Intent(context, LocationConfirmActivity::class.java).apply {
+            putExtra("latitude", location.latitude)
+            putExtra("longitude", location.longitude)
+            putExtra("subtaskId", subtask.id)
+            putExtra("subtaskTitle", subtask.title)
+        }
+
+        if (context is android.app.Activity) {
+            context.startActivityForResult(intent, LOCATION_CONFIRM_REQUEST)
+        }
+
+        // Temporaneamente ripristina la checkbox, verrà aggiornata al ritorno
+        holder.checkbox?.isChecked = false
+    }
+
+    companion object {
+        const val LOCATION_CONFIRM_REQUEST = 1001
     }
 
     private fun saveLocationAndComplete(subtaskId: String, location: Location) {

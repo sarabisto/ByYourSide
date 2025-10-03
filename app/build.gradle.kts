@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.firebase.messaging.ktx)
     implementation(platform("com.google.firebase:firebase-bom:33.14.0"))
     implementation(libs.play.services.location)
+    implementation(libs.play.services.maps)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -60,8 +61,8 @@ dependencies {
     implementation("com.squareup.picasso:picasso:2.71828")
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-analytics")
-    implementation ("com.google.firebase:firebase-messaging-directboot:20.2.0")
+    implementation("com.google.firebase:firebase-messaging-directboot:20.2.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-
-
+    implementation("com.google.android.gms:play-services-maps:18.1.0")
+    implementation("com.google.android.gms:play-services-location:21.0.1")
 }

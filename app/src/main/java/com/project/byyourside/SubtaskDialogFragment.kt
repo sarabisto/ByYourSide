@@ -1,21 +1,20 @@
 package com.project.byyourside
 
+import android.Manifest
+import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
-import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import android.Manifest
-import androidx.activity.result.contract.ActivityResultContracts
 
 class SubtaskDialogFragment(
     private val activityId: String,
@@ -40,6 +39,17 @@ class SubtaskDialogFragment(
         }
     }
 
+    private val locationConfirmLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            // Ricarica le sottoattività per aggiornare lo stato
+            loadSubtasks()
+            onSubtasksUpdated()
+            checkAndCompleteActivityIfNeeded()
+        }
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val builder = AlertDialog.Builder(requireContext())
         val inflater = requireActivity().layoutInflater
@@ -59,12 +69,24 @@ class SubtaskDialogFragment(
             },
             requestLocationPermission = {
                 requestLocationPermissions()
-            }
+            },
+            locationConfirmLauncher = locationConfirmLauncher
         )
 
         recyclerView.adapter = adapter
         recyclerView.itemAnimator = null
 
+        loadSubtasks()
+        progressBar.visibility = View.GONE
+
+        builder.setView(view)
+            .setTitle("Sotto-attività")
+            .setPositiveButton("Chiudi") { dialog, _ -> dialog.dismiss() }
+
+        return builder.create()
+    }
+
+    private fun loadSubtasks() {
         db.collection("subtasks")
             .whereEqualTo("activityId", activityId)
             .get()
@@ -79,14 +101,7 @@ class SubtaskDialogFragment(
                     )
                 }
                 adapter.submitList(subtaskList)
-                progressBar.visibility = View.GONE
             }
-
-        builder.setView(view)
-            .setTitle("Sotto-attività")
-            .setPositiveButton("Chiudi") { dialog, _ -> dialog.dismiss() }
-
-        return builder.create()
     }
 
     private fun requestLocationPermissions() {
@@ -125,42 +140,22 @@ class SubtaskDialogFragment(
         }
     }
 
-    /**
-     * Se tutte le subtask dell'attività sono complete:
-     *  - setta isCompleted=true
-     *  - se endTime NON è un Timestamp (o è assente), lo imposta a serverTimestamp()
-     */
     private fun checkAndCompleteActivityIfNeeded() {
         db.collection("subtasks")
             .whereEqualTo("activityId", activityId)
             .get()
             .addOnSuccessListener { result ->
                 val allCompleted = result.all { it.getBoolean("isCompleted") == true }
-                if (!allCompleted) return@addOnSuccessListener
+                if (allCompleted) {
+                    // Aggiorna Firestore
+                    db.collection("activities").document(activityId)
+                        .update("isCompleted", true)
 
-                val activitiesRef = db.collection("activities").document(activityId)
-                activitiesRef.get()
-                    .addOnSuccessListener { doc ->
-                        if (!doc.exists()) return@addOnSuccessListener
-
-                        val endAny = doc.get("endTime")
-                        val endIsTimestamp = endAny is Timestamp
-
-                        val updates = hashMapOf<String, Any>(
-                            "isCompleted" to true
-                        )
-                        if (!endIsTimestamp) {
-                            updates["endTime"] = FieldValue.serverTimestamp()
-                        }
-
-                        activitiesRef.update(updates)
-                            .addOnSuccessListener {
-                                Toast.makeText(requireContext(), "Attività completata!", Toast.LENGTH_SHORT).show()
-                            }
-                            .addOnFailureListener { e ->
-                                Toast.makeText(requireContext(), "Errore update: ${e.message}", Toast.LENGTH_SHORT).show()
-                            }
-                    }
+                    // Aggiorna SharedPreferences
+                    val sharedPreferences = requireContext().getSharedPreferences("UserProgress", android.content.Context.MODE_PRIVATE)
+                    val completed = sharedPreferences.getInt("completedActivities", 0)
+                    sharedPreferences.edit().putInt("completedActivities", completed + 1).apply()
+                }
             }
     }
 }
