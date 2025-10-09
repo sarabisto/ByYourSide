@@ -119,4 +119,6 @@
     <string name="overdue">Arretrate</string>
     <string name="overdue_activities_title">Attività arretrate</string>
     <string name="no_overdue">Nessuna attività arretrata</string>
+    <string name="conferma"> Conferma</string>
+    <string name="annulla">Annulla</string>
 </resources>

@@ -141,38 +141,9 @@ class SubtaskAdapter(
             putExtra("subtaskId", subtask.id)
             putExtra("subtaskTitle", subtask.title)
         }
-
-        if (context is android.app.Activity) {
-            context.startActivityForResult(intent, LOCATION_CONFIRM_REQUEST)
-        }
-
+        locationConfirmLauncher.launch(intent)
         // Temporaneamente ripristina la checkbox, verrà aggiornata al ritorno
         holder.checkbox?.isChecked = false
-    }
-
-    companion object {
-        const val LOCATION_CONFIRM_REQUEST = 1001
-    }
-
-    private fun saveLocationAndComplete(subtaskId: String, location: Location) {
-        val updates = hashMapOf<String, Any>(
-            "isCompleted" to true,
-            "completedLatitude" to location.latitude,
-            "completedLongitude" to location.longitude,
-            "completedTimestamp" to System.currentTimeMillis(),
-            "subEndTime" to com.google.firebase.firestore.FieldValue.serverTimestamp()
-        )
-
-        db.collection("subtasks")
-            .document(subtaskId)
-            .update(updates)
-            .addOnSuccessListener {
-                Toast.makeText(context, "Sottoattività completata con posizione", Toast.LENGTH_SHORT).show()
-                onSubtaskStatusChanged()
-            }
-            .addOnFailureListener { e ->
-                Toast.makeText(context, "Errore nel completamento: ${e.message}", Toast.LENGTH_SHORT).show()
-            }
     }
 
     private fun completeSubtask(subtaskId: String, isCompleted: Boolean) {
@@ -183,9 +154,9 @@ class SubtaskAdapter(
 
         // Se vuoi loggare un tempo "di completamento" della subtask:
         if (isCompleted) {
-            updates["subEndTime"] = com.google.firebase.firestore.FieldValue.serverTimestamp()
+            updates["EndTime"] =com.google.firebase.Timestamp.now()
         } else {
-            updates["subEndTime"] = com.google.firebase.firestore.FieldValue.delete()
+            updates["EndTime"] = com.google.firebase.firestore.FieldValue.delete()
         }
 
         ref.update(updates)
