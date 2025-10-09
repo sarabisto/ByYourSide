@@ -1,0 +1,131 @@
+[debug] [2025-10-09T13:01:15.562Z] ----------------------------------------------------------------------
+[debug] [2025-10-09T13:01:15.568Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\Admin\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js functions:shell
+[debug] [2025-10-09T13:01:15.569Z] CLI Version:   14.19.1
+[debug] [2025-10-09T13:01:15.569Z] Platform:      win32
+[debug] [2025-10-09T13:01:15.570Z] Node Version:  v20.11.1
+[debug] [2025-10-09T13:01:15.570Z] Time:          Thu Oct 09 2025 15:01:15 GMT+0200 (Ora legale dell’Europa centrale)
+[debug] [2025-10-09T13:01:15.570Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2025-10-09T13:01:16.054Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2025-10-09T13:01:16.055Z] > authorizing via signed-in user (20049304@studenti.uniupo.it)
+[debug] [2025-10-09T13:01:16.055Z] [iam] checking project byyourside-e335e for permissions ["firebase.projects.get"]
+[debug] [2025-10-09T13:01:16.058Z] Checked if tokens are valid: true, expires at: 1760017060788
+[debug] [2025-10-09T13:01:16.058Z] Checked if tokens are valid: true, expires at: 1760017060788
+[debug] [2025-10-09T13:01:16.060Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/byyourside-e335e:testIamPermissions [none]
+[debug] [2025-10-09T13:01:16.061Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/byyourside-e335e:testIamPermissions x-goog-quota-user=projects/byyourside-e335e
+[debug] [2025-10-09T13:01:16.061Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/byyourside-e335e:testIamPermissions {"permissions":["firebase.projects.get"]}
+[debug] [2025-10-09T13:01:16.454Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/byyourside-e335e:testIamPermissions 200
+[debug] [2025-10-09T13:01:16.454Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/byyourside-e335e:testIamPermissions {"permissions":["firebase.projects.get"]}
+[debug] [2025-10-09T13:01:16.456Z] Emulator locator file path: C:\Users\Admin\AppData\Local\Temp\hub-byyourside-e335e.json
+[debug] [2025-10-09T13:01:16.466Z] [functions] Functions Emulator only supports listening on one address (127.0.0.1). Not listening on ::1
+[debug] [2025-10-09T13:01:16.500Z] defaultcredentials: writing to file C:\Users\Admin\AppData\Roaming\firebase\20049304_studenti_uniupo.it_application_default_credentials.json
+[debug] [2025-10-09T13:01:16.505Z] DEBUG: Setting GAC to C:\Users\Admin\AppData\Roaming\firebase\20049304_studenti_uniupo.it_application_default_credentials.json
+[debug] [2025-10-09T13:01:16.506Z] Checked if tokens are valid: true, expires at: 1760017060788
+[debug] [2025-10-09T13:01:16.506Z] Checked if tokens are valid: true, expires at: 1760017060788
+[debug] [2025-10-09T13:01:16.506Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/byyourside-e335e/adminSdkConfig [none]
+[debug] [2025-10-09T13:01:17.106Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/byyourside-e335e/adminSdkConfig 200
+[debug] [2025-10-09T13:01:17.107Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/byyourside-e335e/adminSdkConfig {"projectId":"byyourside-e335e","storageBucket":"byyourside-e335e.firebasestorage.app"}
+[debug] [2025-10-09T13:01:17.132Z] [functions] Watching "C:\Users\Admin\Desktop\byyourside\functions" for Cloud Functions...
+[debug] [2025-10-09T13:01:17.141Z] Validating nodejs source
+[debug] [2025-10-09T13:01:21.327Z] > [functions] package.json contents: {
+  "name": "functions",
+  "description": "Cloud Functions for Firebase",
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "shell": "firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.0.1"
+  },
+  "devDependencies": {
+    "firebase-functions-test": "^3.1.0"
+  },
+  "private": true
+}
+[debug] [2025-10-09T13:01:21.328Z] Building nodejs source
+[debug] [2025-10-09T13:01:21.329Z] Failed to find version of module node: reached end of search path C:\Users\Admin\Desktop\byyourside\functions\node_modules
+[info] +  functions: Using node@20 from host. 
+[debug] [2025-10-09T13:01:21.339Z] Could not find functions.yaml. Must use http discovery
+[debug] [2025-10-09T13:01:21.378Z] Found firebase-functions binary at 'C:\Users\Admin\Desktop\byyourside\functions\node_modules\.bin\firebase-functions'
+[info] Serving at port 8668
+
+[debug] [2025-10-09T13:01:23.174Z] Got response from /__/functions.yaml {"endpoints":{"checkActivityDeadlines":{"availableMemoryMb":null,"timeoutSeconds":null,"minInstances":null,"maxInstances":10,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["europe-west1"],"labels":{},"scheduleTrigger":{"schedule":"0 0 * * *","retryConfig":{},"timeZone":"Europe/Rome"},"entryPoint":"checkActivityDeadlines"}},"specVersion":"v1alpha1","requiredAPIs":[{"api":"cloudscheduler.googleapis.com","reason":"Needed for scheduled functions."}],"extensions":{}}
+[debug] [2025-10-09T13:01:28.255Z] [functions] Loaded functions definitions from source: checkActivityDeadlines.
+[debug] [2025-10-09T13:01:28.256Z] [functions[europe-west1-checkActivityDeadlines]] function ignored because the pubsub emulator does not exist or is not running.
+[info] i  functions: Loaded functions: checkActivityDeadlines 
+[warn] !  functions: The following emulators are not running, calls to these services will affect production: firestore, database, pubsub, storage, eventarc, tasks 
+[debug] [2025-10-09T13:01:31.395Z] DEBUG: File C:\Users\Admin\Desktop\byyourside\functions\index.js changed, reloading triggers
+[debug] [2025-10-09T13:01:32.408Z] Validating nodejs source
+[debug] [2025-10-09T13:01:37.043Z] > [functions] package.json contents: {
+  "name": "functions",
+  "description": "Cloud Functions for Firebase",
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "shell": "firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.0.1"
+  },
+  "devDependencies": {
+    "firebase-functions-test": "^3.1.0"
+  },
+  "private": true
+}
+[debug] [2025-10-09T13:01:37.043Z] Building nodejs source
+[debug] [2025-10-09T13:01:37.044Z] Failed to find version of module node: reached end of search path C:\Users\Admin\Desktop\byyourside\functions\node_modules
+[info] +  functions: Using node@20 from host. 
+[debug] [2025-10-09T13:01:37.046Z] Could not find functions.yaml. Must use http discovery
+[debug] [2025-10-09T13:01:37.076Z] Found firebase-functions binary at 'C:\Users\Admin\Desktop\byyourside\functions\node_modules\.bin\firebase-functions'
+[info] Serving at port 8052
+
+[debug] [2025-10-09T13:01:38.861Z] Got response from /__/functions.yaml {"endpoints":{"checkActivityDeadlines":{"availableMemoryMb":null,"timeoutSeconds":null,"minInstances":null,"maxInstances":10,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["europe-west1"],"labels":{},"scheduleTrigger":{"schedule":"0 0 * * *","retryConfig":{},"timeZone":"Europe/Rome"},"entryPoint":"checkActivityDeadlines"}},"specVersion":"v1alpha1","requiredAPIs":[{"api":"cloudscheduler.googleapis.com","reason":"Needed for scheduled functions."}],"extensions":{}}
+[debug] [2025-10-09T13:01:43.908Z] [functions] Loaded functions definitions from source: checkActivityDeadlines.
+[debug] [2025-10-09T13:01:44.334Z] shell:checkActivityDeadlines: trigger={"entryPoint":"checkActivityDeadlines","platform":"gcfv2","region":"europe-west1","name":"checkActivityDeadlines","id":"europe-west1-checkActivityDeadlines","codebase":"default","availableMemoryMb":256,"labels":{"EVENTARC_CLOUD_EVENT_SOURCE":"run-emulated.googleapis.com/projects/byyourside-e335e/locations/europe-west1/services/checkActivityDeadlines"},"timeoutSeconds":60,"secretEnvironmentVariables":[],"eventTrigger":{"eventType":"pubsub","resource":""},"schedule":{"schedule":"0 0 * * *","timeZone":"Europe/Rome","retryConfig":{}}}
+[debug] [2025-10-09T13:01:44.335Z] shell:checkActivityDeadlines: opts={}, data={}
+[debug] [2025-10-09T13:01:44.374Z] DEBUG: [worker-pool] addWorker(europe-west1-checkActivityDeadlines)
+[debug] [2025-10-09T13:01:44.375Z] DEBUG: [worker-pool] Adding worker with key europe-west1-checkActivityDeadlines, total=1
+[debug] [2025-10-09T13:01:47.012Z] DEBUG: [runtime-status] [5096] Resolved module firebase-admin {"declared":true,"installed":true,"version":"12.7.0","resolution":"C:\\Users\\Admin\\Desktop\\byyourside\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2025-10-09T13:01:47.014Z] DEBUG: [runtime-status] [5096] Resolved module firebase-functions {"declared":true,"installed":true,"version":"6.5.0","resolution":"C:\\Users\\Admin\\Desktop\\byyourside\\functions\\node_modules\\firebase-functions\\lib\\v2\\index.js"}
+[debug] [2025-10-09T13:01:47.016Z] DEBUG: [runtime-status] [5096] Outgoing network have been stubbed. [{"name":"http","status":"mocked"},{"name":"http","status":"mocked"},{"name":"https","status":"mocked"},{"name":"https","status":"mocked"},{"name":"net","status":"mocked"}]
+[debug] [2025-10-09T13:01:47.017Z] DEBUG: [runtime-status] [5096] Resolved module firebase-functions {"declared":true,"installed":true,"version":"6.5.0","resolution":"C:\\Users\\Admin\\Desktop\\byyourside\\functions\\node_modules\\firebase-functions\\lib\\v2\\index.js"}
+[debug] [2025-10-09T13:01:47.827Z] DEBUG: [runtime-status] [5096] Checked functions.config() {"config":{}}
+[debug] [2025-10-09T13:01:47.828Z] DEBUG: [runtime-status] [5096] firebase-functions has been stubbed. {"functionsResolution":{"declared":true,"installed":true,"version":"6.5.0","resolution":"C:\\Users\\Admin\\Desktop\\byyourside\\functions\\node_modules\\firebase-functions\\lib\\v2\\index.js"}}
+[debug] [2025-10-09T13:01:47.830Z] DEBUG: [runtime-status] [5096] Resolved module firebase-functions {"declared":true,"installed":true,"version":"6.5.0","resolution":"C:\\Users\\Admin\\Desktop\\byyourside\\functions\\node_modules\\firebase-functions\\lib\\v2\\index.js"}
+[debug] [2025-10-09T13:01:47.846Z] DEBUG: [runtime-status] [5096] Resolved module firebase-admin {"declared":true,"installed":true,"version":"12.7.0","resolution":"C:\\Users\\Admin\\Desktop\\byyourside\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2025-10-09T13:01:47.854Z] DEBUG: [runtime-status] [5096] Resolved module firebase-functions {"declared":true,"installed":true,"version":"6.5.0","resolution":"C:\\Users\\Admin\\Desktop\\byyourside\\functions\\node_modules\\firebase-functions\\lib\\v2\\index.js"}
+[debug] [2025-10-09T13:01:47.856Z] DEBUG: [runtime-status] [5096] firebase-admin has been stubbed. {"adminResolution":{"declared":true,"installed":true,"version":"12.7.0","resolution":"C:\\Users\\Admin\\Desktop\\byyourside\\functions\\node_modules\\firebase-admin\\lib\\index.js"}}
+[debug] [2025-10-09T13:01:47.865Z] DEBUG: [runtime-status] [5096] initializeApp(DEFAULT) {"storageBucket":"byyourside-e335e.firebasestorage.app","projectId":"byyourside-e335e"}
+[warn] !  functions: The Cloud Firestore emulator is not running, so calls to Firestore will affect production. {"metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"The Cloud Firestore emulator is not running, so calls to Firestore will affect production."}}
+[debug] [2025-10-09T13:01:47.899Z] DEBUG: [runtime-status] [5096] Functions runtime initialized. {"cwd":"C:\\Users\\Admin\\Desktop\\byyourside\\functions","node_version":"20.11.1"}
+[debug] [2025-10-09T13:01:47.901Z] DEBUG: [runtime-status] [5096] Listening to port: \\?\pipe\fire_emu_218a8f6f28581936
+[debug] [2025-10-09T13:01:48.011Z] DEBUG: [worker-europe-west1-checkActivityDeadlines-6b204ce0-f680-4e67-a35a-55a15fd9d864]: IDLE
+[info] >  === INIZIO CONTROLLO SCADENZE === {"user":"=== INIZIO CONTROLLO SCADENZE ===","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m === INIZIO CONTROLLO SCADENZE ==="}}
+[warn] !  Google API requested!
+   - URL: "https://oauth2.googleapis.com/token"
+   - Be careful, this may be a production service. {"metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"Google API requested!\n   - URL: \"https://oauth2.googleapis.com/token\"\n   - Be careful, this may be a production service."}}
+[info] >  Attività da controllare: 3 {"user":"Attività da controllare: 3","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m Attività da controllare: 3"}}
+[info] >  Controllo attività: prova (scheduledDate: 7/10/2025) {"user":"Controllo attività: prova (scheduledDate: 7/10/2025)","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m Controllo attività: prova (scheduledDate: 7/10/2025)"}}
+[info] >  Ora attuale: 09/10/2025 {"user":"Ora attuale: 09/10/2025","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m Ora attuale: 09/10/2025"}}
+[info] >  ATTIVITÀ SCADUTA: prova {"user":"ATTIVITÀ SCADUTA: prova","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m ATTIVITÀ SCADUTA: prova"}}
+[info] >  Controllo attività: prova2 (scheduledDate: 10/10/2025) {"user":"Controllo attività: prova2 (scheduledDate: 10/10/2025)","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m Controllo attività: prova2 (scheduledDate: 10/10/2025)"}}
+[info] >  Ora attuale: 09/10/2025 {"user":"Ora attuale: 09/10/2025","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m Ora attuale: 09/10/2025"}}
+[info] >  Controllo attività: prova3 (scheduledDate: 7/10/2025) {"user":"Controllo attività: prova3 (scheduledDate: 7/10/2025)","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m Controllo attività: prova3 (scheduledDate: 7/10/2025)"}}
+[info] >  Ora attuale: 09/10/2025 {"user":"Ora attuale: 09/10/2025","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m Ora attuale: 09/10/2025"}}
+[info] >  ATTIVITÀ SCADUTA: prova3 {"user":"ATTIVITÀ SCADUTA: prova3","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m ATTIVITÀ SCADUTA: prova3"}}
+[info] >  === FINE: 2 notifiche inviate === {"user":"=== FINE: 2 notifiche inviate ===","metadata":{"emulator":{"name":"functions"},"function":{"name":"europe-west1-checkActivityDeadlines"},"extension":{},"message":"\u001b[90m> \u001b[39m === FINE: 2 notifiche inviate ==="}}
