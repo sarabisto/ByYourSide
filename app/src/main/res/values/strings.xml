@@ -121,4 +121,11 @@
     <string name="no_overdue">Nessuna attività arretrata</string>
     <string name="conferma"> Conferma</string>
     <string name="annulla">Annulla</string>
+    <string name="caregiver_review_title">Valutazione attività</string>
+    <string name="caregiver_review_hint">Lascia un commento…</string>
+    <string name="caregiver_review_submit">Invia</string>
+    <string name="caregiver_review_saved">Valutazione salvata.</string>
+    <string name="caregiver_review_error">Inserisci sia la valutazione che il commento.</string>
+    <string name="caregiver_review_error_generic">Impossibile salvare la valutazione.</string>
+    <string name="caregiver_review_done_icon">Valutazione presente</string>
 </resources>

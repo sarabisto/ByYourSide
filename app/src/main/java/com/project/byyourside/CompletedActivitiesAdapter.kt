@@ -3,6 +3,7 @@ package com.project.byyourside
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -13,17 +14,16 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class CompletedActivitiesAdapter(
-    private val onRateClick: (CompletedActivityUI) -> Unit // <— AGGIUNTA
+    private val onRateClick: (CompletedActivityUI) -> Unit
 ) : ListAdapter<CompletedActivityUI, CompletedActivitiesAdapter.VH>(
     object : DiffUtil.ItemCallback<CompletedActivityUI>() {
-        override fun areItemsTheSame(oldItem: CompletedActivityUI, newItem: CompletedActivityUI) =
-            // se c’è l’id usiamo quello, altrimenti fallback al confronto precedente
-            when {
-                !oldItem.id.isNullOrBlank() && !newItem.id.isNullOrBlank() ->
-                    oldItem.id == newItem.id
-                else ->
-                    oldItem.title == newItem.title && oldItem.start == newItem.start && oldItem.end == newItem.end
+        override fun areItemsTheSame(oldItem: CompletedActivityUI, newItem: CompletedActivityUI): Boolean {
+            return if (!oldItem.id.isNullOrBlank() && !newItem.id.isNullOrBlank()) {
+                oldItem.id == newItem.id
+            } else {
+                oldItem.title == newItem.title && oldItem.start == newItem.start && oldItem.end == newItem.end
             }
+        }
 
         override fun areContentsTheSame(oldItem: CompletedActivityUI, newItem: CompletedActivityUI) =
             oldItem == newItem
@@ -36,6 +36,7 @@ class CompletedActivitiesAdapter(
         val tvStart: TextView = v.findViewById(R.id.tvStartTime)
         val tvEnd: TextView = v.findViewById(R.id.tvEndTime)
         val tvDuration: TextView = v.findViewById(R.id.tvDuration)
+        val iconApproved: ImageView = v.findViewById(R.id.iconApproved)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -59,7 +60,12 @@ class CompletedActivitiesAdapter(
         holder.tvEnd.text   = "Fine: ${formatDateTime(item.end)}"
         holder.tvDuration.text = "Durata: ${formatDuration(item.durationMillis)}"
 
-        // **NUOVO**: click sulla card → chiamo il callback per aprire il dialog di rating/commento
+        // Mostra l’icona solo se rating e commento sono presenti
+        val hasFeedback = !item.caregiverComment.isNullOrBlank() &&
+                (item.caregiverRating != null && item.caregiverRating > 0.0)
+        holder.iconApproved.visibility = if (hasFeedback) View.VISIBLE else View.GONE
+
+        // Tap sulla card → dialog valutazione/commento
         holder.itemView.setOnClickListener { onRateClick(item) }
     }
 

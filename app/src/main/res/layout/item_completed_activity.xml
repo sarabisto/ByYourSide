@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -12,63 +11,77 @@
     app:cardElevation="4dp"
     android:foreground="?attr/selectableItemBackground">
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:padding="12dp">
 
-        <!-- Titolo -->
-        <TextView
-            android:id="@+id/tvCompletedTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Titolo attività"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:textColor="@color/black"/>
-
-        <!-- Descrizione -->
-        <TextView
-            android:id="@+id/tvCompletedDescription"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Descrizione attività"
-            android:textSize="14sp"
-            android:textColor="#666666"
-            android:layout_marginTop="2dp"/>
-
-        <!-- Inizio -->
-        <TextView
-            android:id="@+id/tvStartTime"
+        <!-- Contenuto testo -->
+        <LinearLayout
+            android:id="@+id/layoutText"
+            android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Inizio: 10:00"
-            android:textSize="13sp"
-            android:textColor="@color/black"/>
+            android:layout_alignParentStart="true"
+            android:layout_toStartOf="@id/iconApproved"
+            android:layout_marginEnd="8dp">
 
-        <!-- Fine -->
-        <TextView
-            android:id="@+id/tvEndTime"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Fine: 11:30"
-            android:textSize="13sp"
-            android:textColor="@color/black"/>
+            <TextView
+                android:id="@+id/tvCompletedTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Titolo attività"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:textColor="@color/black"/>
 
-        <!-- Durata -->
-        <TextView
-            android:id="@+id/tvDuration"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Durata: 1h 30m"
-            android:textStyle="bold"
-            android:textSize="13sp"
-            android:textColor="@color/black"/>
+            <TextView
+                android:id="@+id/tvCompletedDescription"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Descrizione attività"
+                android:textSize="14sp"
+                android:textColor="#666666"
+                android:layout_marginTop="2dp"/>
 
-    </LinearLayout>
+            <TextView
+                android:id="@+id/tvStartTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Inizio: 10:00"
+                android:textSize="13sp"
+                android:textColor="@color/black"/>
 
+            <TextView
+                android:id="@+id/tvEndTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Fine: 11:30"
+                android:textSize="13sp"
+                android:textColor="@color/black"/>
+
+            <TextView
+                android:id="@+id/tvDuration"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Durata: 1h 30m"
+                android:textStyle="bold"
+                android:textSize="13sp"
+                android:textColor="@color/black"/>
+        </LinearLayout>
+
+        <!--  Icona approvazione -->
+        <ImageView
+            android:id="@+id/iconApproved"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginRight="30dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:src="@drawable/approved_svgrepo_com"
+            android:visibility="gone" />
+    </RelativeLayout>
 </androidx.cardview.widget.CardView>
