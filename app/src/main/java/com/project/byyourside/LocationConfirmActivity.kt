@@ -1,93 +1,95 @@
 package com.project.byyourside
 
 import android.app.Activity
-import android.content.pm.PackageManager
 import android.os.Bundle
-import android.util.Log
 import android.widget.Button
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MarkerOptions
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
 
-class LocationConfirmActivity : AppCompatActivity(), OnMapReadyCallback {
+class LocationConfirmActivity : AppCompatActivity() {
 
-    private lateinit var googleMap: GoogleMap
-    private lateinit var location: LatLng
+    private lateinit var mapView: MapView
+    private lateinit var currentLocation: GeoPoint
     private lateinit var subtaskId: String
     private lateinit var subtaskTitle: String
     private val db = FirebaseFirestore.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-
         setContentView(R.layout.activity_location_confirm)
+
+        // Configura OSMDroid
+        Configuration.getInstance().apply {
+            load(this@LocationConfirmActivity, getSharedPreferences("osmdroid", MODE_PRIVATE))
+            userAgentValue = packageName
+        }
 
         // Recupera i dati dall'intent
         val latitude = intent.getDoubleExtra("latitude", 0.0)
         val longitude = intent.getDoubleExtra("longitude", 0.0)
-        location = LatLng(latitude, longitude)
+        currentLocation = GeoPoint(latitude, longitude)
         subtaskId = intent.getStringExtra("subtaskId") ?: ""
         subtaskTitle = intent.getStringExtra("subtaskTitle") ?: ""
 
-        setupMapFragment()
+        setupMap()
+        setupConfirmButton()
     }
 
-    // Aggiungi questo metodo alla LocationConfirmActivity
+    private fun setupMap() {
+        mapView = findViewById<MapView>(R.id.mapView).apply {
+            setTileSource(TileSourceFactory.MAPNIK)
+            setMultiTouchControls(true)
 
-    private fun setupMapFragment() {
-        val mapFragment = supportFragmentManager
-            .findFragmentById(R.id.map) as? SupportMapFragment
+            controller.apply {
+                setZoom(15.0)
+                setCenter(currentLocation)
+            }
 
-        if (mapFragment == null) {
-            // Se il fragment non esiste, crealo
-            val newMapFragment = SupportMapFragment.newInstance()
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.map, newMapFragment)
-                .commit()
-            newMapFragment.getMapAsync(this)
-        } else {
-            mapFragment.getMapAsync(this)
+            // Aggiungi marker per la posizione corrente
+            overlays.add(Marker(this).apply {
+                position = currentLocation
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                title = "La tua posizione attuale"
+                snippet = "Lat: ${"%.6f".format(currentLocation.latitude)}\nLon: ${"%.6f".format(currentLocation.longitude)}"
+            })
         }
     }
 
-    override fun onMapReady(map: GoogleMap) {
-        googleMap = map
+    private fun setupConfirmButton() {
+        val confirmButton = findViewById<Button>(R.id.confirmButton)
+        confirmButton.setOnClickListener {
+            confirmAndComplete()
+        }
 
-        val sydney = LatLng(-34.0, 151.0)
-        googleMap.addMarker(
-            MarkerOptions()
-                .position(sydney)
-                .title("qua")
-        )
-        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(sydney, 12f))
-
+        val cancelButton = findViewById<Button>(R.id.cancelButton)
+        cancelButton.setOnClickListener {
+            setResult(Activity.RESULT_CANCELED)
+            finish()
+        }
     }
 
     private fun confirmAndComplete() {
-        val updates = hashMapOf<String, Any>(
+        val updates = mapOf(
             "isCompleted" to true,
-            "completedLatitude" to location.latitude,
-            "completedLongitude" to location.longitude,
-            "completedTimestamp" to System.currentTimeMillis(),
-            "subEndTime" to FieldValue.serverTimestamp()
+            "completedLatitude" to currentLocation.latitude,
+            "completedLongitude" to currentLocation.longitude,
+            "EndTime" to com.google.firebase.Timestamp.now()
         )
 
         db.collection("subtasks")
             .document(subtaskId)
             .update(updates)
             .addOnSuccessListener {
-                Toast.makeText(this, "Sottoattività completata con posizione", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Posizione confermata - Sottoattività completata", Toast.LENGTH_SHORT).show()
                 setResult(Activity.RESULT_OK)
                 finish()
             }
@@ -96,6 +98,16 @@ class LocationConfirmActivity : AppCompatActivity(), OnMapReadyCallback {
                 setResult(Activity.RESULT_CANCELED)
                 finish()
             }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mapView.onResume()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        mapView.onPause()
     }
 
     override fun onBackPressed() {
