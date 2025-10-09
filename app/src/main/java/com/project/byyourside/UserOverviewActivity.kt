@@ -9,6 +9,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.cardview.widget.CardView
 import com.google.firebase.firestore.FirebaseFirestore
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -81,26 +82,33 @@ class UserOverviewActivity : AppCompatActivity() {
         findViewById<View>(R.id.containerCompleted).setOnClickListener {
             startActivity(
                 Intent(this, CompletedActivitiesActivity::class.java)
-                    .putExtra("targetEmail", email) // <<< PASSO SEMPRE L’EMAIL DEL PAZIENTE
+                    .putExtra("targetEmail", email)
             )
         }
 
-        // ------- click: Assegnate -------
+        // ------- click: In corso -------
         findViewById<View>(R.id.containerAssigned).setOnClickListener {
             startActivity(
                 Intent(this, AssignedActivitiesActivity::class.java)
-                    .putExtra("targetEmail", email) // <<< idem
+                    .putExtra("targetEmail", email)
             )
+        }
+
+        // ------- click: Giornate arretrate -------
+        findViewById<androidx.cardview.widget.CardView>(R.id.cardBacklog).setOnClickListener {
+            val i = Intent(this, OverdueActivitiesActivity::class.java).apply {
+                putExtra("targetEmail", email)   // <— usa SEMPRE targetEmail
+                putExtra("name", name)
+                putExtra("surname", surname)
+            }
+            startActivity(i)
         }
 
         // recap counters/streak/backlog
         loadRecap()
     }
 
-    private data class Row(
-        val dateStr: String,
-        val completed: Boolean
-    )
+    private data class Row(val dateStr: String, val completed: Boolean)
 
     private fun loadRecap() {
         loader.visibility = View.VISIBLE
@@ -116,12 +124,12 @@ class UserOverviewActivity : AppCompatActivity() {
                     )
                 }
 
-                // Totali (nuovo): "Assegnate" = da svolgere, "Completate" = completate
-                val toDo = rows.count { it.completed != true }       // false o campo mancante
-                val completed = rows.count { it.completed == true }   // true
+                val toDo = rows.count { !it.completed }
+                val completed = rows.count { it.completed }
 
                 tvAssigned.text = toDo.toString()
                 tvCompleted.text = completed.toString()
+
                 val parsed = rows.mapNotNull { r ->
                     val d = safeParse(r.dateStr)
                     if (d != null) Pair(d, r.completed) else null
@@ -136,7 +144,8 @@ class UserOverviewActivity : AppCompatActivity() {
                 val backlog = computeBacklogDates(parsed)
                 tvBacklogCount.text = backlog.size.toString()
                 tvBacklogList.text = if (backlog.isEmpty())
-                    getString(R.string.no_backlog) else backlog.take(5).joinToString("\n") { it.format(fmt) }
+                    getString(R.string.no_backlog)
+                else backlog.take(5).joinToString("\n") { it.format(fmt) }
 
                 loader.visibility = View.GONE
             }
@@ -146,11 +155,12 @@ class UserOverviewActivity : AppCompatActivity() {
             }
     }
 
-    private fun safeParse(s: String) = try { LocalDate.parse(s, fmt) } catch (_: DateTimeParseException) { null }
+    private fun safeParse(s: String) =
+        try { LocalDate.parse(s, fmt) } catch (_: DateTimeParseException) { null }
 
-    private fun computeDayStreak(parsed: List<Pair<java.time.LocalDate, Boolean>>): Int {
+    private fun computeDayStreak(parsed: List<Pair<LocalDate, Boolean>>): Int {
         if (parsed.isEmpty()) return 0
-        val today = java.time.LocalDate.now()
+        val today = LocalDate.now()
         val byDay = parsed.groupBy { it.first }.mapValues { it.value.all { p -> p.second } }
         var streak = 0
         var cursor = today
@@ -161,16 +171,16 @@ class UserOverviewActivity : AppCompatActivity() {
         return streak
     }
 
-    private fun computeActivityStreak(parsed: List<Pair<java.time.LocalDate, Boolean>>): Int {
+    private fun computeActivityStreak(parsed: List<Pair<LocalDate, Boolean>>): Int {
         var c = 0
         for ((_, completed) in parsed) { if (completed) c++ else break }
         return c
     }
 
-    private fun computeBacklogDates(parsed: List<Pair<java.time.LocalDate, Boolean>>): List<java.time.LocalDate> {
-        val today = java.time.LocalDate.now()
+    private fun computeBacklogDates(parsed: List<Pair<LocalDate, Boolean>>): List<LocalDate> {
+        val today = LocalDate.now()
         val byDay = parsed.groupBy { it.first }
-        val out = mutableListOf<java.time.LocalDate>()
+        val out = mutableListOf<LocalDate>()
         for ((d, list) in byDay) {
             if (d.isBefore(today) && !list.all { it.second }) out += d
         }

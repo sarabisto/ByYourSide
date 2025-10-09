@@ -46,18 +46,25 @@ class OverdueActivitiesActivity : AppCompatActivity() {
     }
 
     private fun loadOverdue() {
-        val email = auth.currentUser?.email ?: return
-        val todayZero = dayFmt.parse(dayFmt.format(Date()))!!  // oggi 00:00
+        // 1) PRIORITÀ all'email passata dall'Intent (targetEmail oppure email)
+        val targetEmail = intent.getStringExtra("targetEmail")
+            ?: intent.getStringExtra("email")
+            ?: auth.currentUser?.email
+            ?: return  // se proprio non c'è, esco
+
+        // 2) Oggi alle 00:00
+        val todayZero = dayFmt.parse(dayFmt.format(Date()))!!
 
         db.collection("activities")
-            .whereEqualTo("userId", email)
+            .whereEqualTo("userId", targetEmail)
             .whereEqualTo("isCompleted", false)
             .get()
             .addOnSuccessListener { qs ->
                 val items = qs.documents.mapNotNull { d ->
                     val dateStr = d.getString("scheduledDate") ?: return@mapNotNull null
                     val scheduled = try { dayFmt.parse(dateStr) } catch (_: Exception) { null }
-                    // Consideriamo solo le attività GIORNALIERE con scheduled < oggi
+
+                    // Consideriamo solo le attività con data schedulata precedente a oggi
                     if (scheduled != null && scheduled.before(todayZero)) {
                         OverdueUI(
                             title = d.getString("title") ?: "(Senza titolo)",
