@@ -22,8 +22,7 @@ data class CompletedActivityUI(
     val description: String?,
     val start: Date?,
     val end: Date?,
-
-    // 🔹 AGGIUNTE MINIME
+    // per feedback
     val id: String? = null,
     val caregiverRating: Double? = null,
     val caregiverComment: String? = null
@@ -55,7 +54,6 @@ class CompletedActivitiesActivity : AppCompatActivity() {
         recycler = findViewById(R.id.recyclerViewCompleted)
         emptyView = findViewById(R.id.tvEmpty)
 
-        // 🔹 passo il callback che apre il dialog di rating/commento
         adapter = CompletedActivitiesAdapter(onRateClick = { item -> showRateDialog(item) })
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
@@ -77,8 +75,6 @@ class CompletedActivitiesActivity : AppCompatActivity() {
                         description = doc.getString("description"),
                         start = doc.readDateSmartSafe("startTime"),
                         end = doc.readDateSmartSafe("endTime"),
-
-                        // 🔹 popoliamo id e (se presenti) rating/commento
                         id = doc.id,
                         caregiverRating = doc.getDouble("caregiverRating"),
                         caregiverComment = doc.getString("caregiverComment")
@@ -90,10 +86,9 @@ class CompletedActivitiesActivity : AppCompatActivity() {
             }
     }
 
-    // 🔹 Dialog semplice per rating/commento -> update dei campi nel documento activity
     private fun showRateDialog(item: CompletedActivityUI) {
         if (item.id.isNullOrBlank()) {
-            Toast.makeText(this, "Attività senza id, impossibile valutare.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.caregiver_review_error_generic), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -103,7 +98,7 @@ class CompletedActivitiesActivity : AppCompatActivity() {
         val etComment = v.findViewById<EditText>(R.id.etComment)
         val btnSubmit = v.findViewById<Button>(R.id.btnSubmit)
 
-        tvTitle.text = "Valuta: ${item.title}"
+        tvTitle.text = getString(R.string.caregiver_review_title) + ": ${item.title}"
         ratingBar.rating = (item.caregiverRating ?: 0.0).toFloat()
         etComment.setText(item.caregiverComment ?: "")
 
@@ -113,6 +108,12 @@ class CompletedActivitiesActivity : AppCompatActivity() {
             val rating = ratingBar.rating.toDouble()
             val comment = etComment.text?.toString()?.trim().orEmpty()
 
+            // Obbligatori entrambi
+            if (rating == 0.0 || comment.isBlank()) {
+                Toast.makeText(this, getString(R.string.caregiver_review_error), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val update = mapOf(
                 "caregiverRating" to rating,
                 "caregiverComment" to comment,
@@ -120,15 +121,15 @@ class CompletedActivitiesActivity : AppCompatActivity() {
                 "caregiverLastFeedbackBy" to (auth.currentUser?.email ?: "")
             )
 
-            db.collection("activities").document(item.id)
+            db.collection("activities").document(item.id!!)
                 .update(update)
                 .addOnSuccessListener {
-                    Toast.makeText(this, "Valutazione salvata.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.caregiver_review_saved), Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
-                    loadCompletedActivities() // ricarico per riflettere le modifiche
+                    loadCompletedActivities()
                 }
                 .addOnFailureListener {
-                    Toast.makeText(this, "Errore salvataggio.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.caregiver_review_error_generic), Toast.LENGTH_SHORT).show()
                 }
         }
 
@@ -136,7 +137,7 @@ class CompletedActivitiesActivity : AppCompatActivity() {
     }
 }
 
-/* parser date tollerante — invariato */
+/* Parser date tollerante (immutato) */
 private fun DocumentSnapshot.readDateSmartSafe(field: String): Date? {
     val raw = this.get(field) ?: return null
     when (raw) {
@@ -150,9 +151,12 @@ private fun DocumentSnapshot.readDateSmartSafe(field: String): Date? {
         is String -> {
             val str = raw.trim(); if (str.isEmpty()) return null
             val iso = arrayOf(
-                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'","yyyy-MM-dd'T'HH:mm:ss'Z'",
-                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX","yyyy-MM-dd'T'HH:mm:ssXXX",
-                "yyyy-MM-dd HH:mm:ss","yyyy-MM-dd"
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd"
             )
             for (p in iso) try {
                 return SimpleDateFormat(p, Locale.getDefault()).apply {
