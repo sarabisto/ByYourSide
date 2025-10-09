@@ -41,6 +41,11 @@ class Registration: AppCompatActivity() {
         signUp.setOnClickListener {
             registerUser()
         }
+
+        val goToLogin = findViewById<Button>(R.id.GoToLogin)
+        goToLogin.setOnClickListener {
+            startActivity(Intent(this, Login::class.java))
+        }
     }
 
     private fun registerUser() {
