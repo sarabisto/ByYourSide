@@ -284,6 +284,9 @@ class AddActivity : AppCompatActivity() {
                 "startTime" to com.google.firebase.Timestamp.now(),
                 "endTime" to ""
             )
+            if(activityData["scheduledDate"] != null){
+                activityData["deadlineNotificationSent"] = false
+            }
             db.collection("activities")
                 .add(activityData)
                 .addOnSuccessListener { activityRef ->
