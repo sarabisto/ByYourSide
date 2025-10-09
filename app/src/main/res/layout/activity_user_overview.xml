@@ -105,7 +105,7 @@
                 android:paddingTop="18dp"
                 android:paddingBottom="18dp">
 
-                <!-- ASSEGNATE (cliccabile) -->
+                <!-- IN CORSO -->
                 <LinearLayout
                     android:id="@+id/containerAssigned"
                     android:layout_width="0dp"
@@ -134,7 +134,7 @@
                         android:layout_height="wrap_content"/>
                 </LinearLayout>
 
-                <!-- COMPLETATE (cliccabile) -->
+                <!-- COMPLETATE -->
                 <LinearLayout
                     android:id="@+id/containerCompleted"
                     android:layout_width="0dp"
@@ -213,14 +213,18 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Backlog -->
+        <!-- GIORNATE ARRETRATE -->
         <androidx.cardview.widget.CardView
+            android:id="@+id/cardBacklog"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="18dp"
             app:cardCornerRadius="18dp"
-            app:cardElevation="6dp">
+            app:cardElevation="6dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground">
 
             <LinearLayout
                 android:orientation="vertical"
