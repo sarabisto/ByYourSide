@@ -12,16 +12,23 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-class CompletedActivitiesAdapter :
-    ListAdapter<CompletedActivityUI, CompletedActivitiesAdapter.VH>(
-        object : DiffUtil.ItemCallback<CompletedActivityUI>() {
-            override fun areItemsTheSame(oldItem: CompletedActivityUI, newItem: CompletedActivityUI) =
-                oldItem.title == newItem.title && oldItem.start == newItem.start && oldItem.end == newItem.end
+class CompletedActivitiesAdapter(
+    private val onRateClick: (CompletedActivityUI) -> Unit // <— AGGIUNTA
+) : ListAdapter<CompletedActivityUI, CompletedActivitiesAdapter.VH>(
+    object : DiffUtil.ItemCallback<CompletedActivityUI>() {
+        override fun areItemsTheSame(oldItem: CompletedActivityUI, newItem: CompletedActivityUI) =
+            // se c’è l’id usiamo quello, altrimenti fallback al confronto precedente
+            when {
+                !oldItem.id.isNullOrBlank() && !newItem.id.isNullOrBlank() ->
+                    oldItem.id == newItem.id
+                else ->
+                    oldItem.title == newItem.title && oldItem.start == newItem.start && oldItem.end == newItem.end
+            }
 
-            override fun areContentsTheSame(oldItem: CompletedActivityUI, newItem: CompletedActivityUI) =
-                oldItem == newItem
-        }
-    ) {
+        override fun areContentsTheSame(oldItem: CompletedActivityUI, newItem: CompletedActivityUI) =
+            oldItem == newItem
+    }
+) {
 
     inner class VH(v: View) : RecyclerView.ViewHolder(v) {
         val tvTitle: TextView = v.findViewById(R.id.tvCompletedTitle)
@@ -51,6 +58,9 @@ class CompletedActivitiesAdapter :
         holder.tvStart.text = "Inizio: ${formatDateTime(item.start)}"
         holder.tvEnd.text   = "Fine: ${formatDateTime(item.end)}"
         holder.tvDuration.text = "Durata: ${formatDuration(item.durationMillis)}"
+
+        // **NUOVO**: click sulla card → chiamo il callback per aprire il dialog di rating/commento
+        holder.itemView.setOnClickListener { onRateClick(item) }
     }
 
     private fun formatDateTime(date: Date?): String {
