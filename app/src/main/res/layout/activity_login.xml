@@ -33,7 +33,7 @@
 
         <FrameLayout
             android:id="@+id/usernameLayout"
-            android:layout_width="362dp"
+            android:layout_width="match_parent"
             android:layout_height="match_parent">
 
             <EditText
@@ -61,7 +61,7 @@
 
         <FrameLayout
             android:id="@+id/passwordLayout"
-            android:layout_width="362dp"
+            android:layout_width="match_parent"
             android:layout_height="match_parent">
 
             <EditText
@@ -88,9 +88,11 @@
 
         <TextView
             android:id="@+id/textForgotPassword"
-            android:layout_width="306dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
+            android:layout_marginLeft="36dp"
+            android:layout_marginRight="36dp"
             android:gravity="start"
             android:padding="12dp"
             android:text="@string/forgotPassword"

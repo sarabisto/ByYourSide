@@ -2,7 +2,6 @@ package com.project.byyourside
 
 import android.app.DatePickerDialog
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -10,14 +9,14 @@ import android.view.LayoutInflater
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import java.util.*
-import android.Manifest
 import android.app.AlertDialog
+import android.text.Editable
+import android.text.TextWatcher
 
 class AddActivity : AppCompatActivity() {
 
@@ -70,8 +69,6 @@ class AddActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_activity)
-
-
         //inizializza le view
         initViews()
         //carica lista utenti associati
@@ -136,10 +133,14 @@ class AddActivity : AppCompatActivity() {
         autoCompleteUser.setAdapter(adapter)
         autoCompleteUser.setOnItemClickListener { _, _, position, _ ->
             selectedUserId = usersList[position].first
+            checkSaveButtonState()
         }
     }
 
     private fun setupListeners(){
+        buttonSaveActivity.isEnabled = false
+        buttonSaveActivity.alpha = 0.5f
+
         buttonAddSubtask.setOnClickListener {
             addSubtaskField()
         }
@@ -150,6 +151,10 @@ class AddActivity : AppCompatActivity() {
 
         buttonSaveActivity.setOnClickListener {
             if (isSaving) return@setOnClickListener
+
+            if (!validateForm()) {
+                return@setOnClickListener
+            }
 
             isSaving = true
             buttonSaveActivity.isEnabled = false
@@ -177,22 +182,73 @@ class AddActivity : AppCompatActivity() {
 
             datePickerDialog.show()
         }
+
+        setupTextWatchers()
+    }
+
+    private fun setupTextWatchers() {
+        editTitle.addTextChangedListener(createTextWatcher())
+        editDescription.addTextChangedListener(createTextWatcher())
+        // Aggiungi TextWatcher alle sottoattività esistenti
+        for (i in 0 until subtaskContainer.childCount) {
+            addTextWatcherToSubtask(i)
+        }
+    }
+
+    private fun createTextWatcher(): TextWatcher {
+        return object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                checkSaveButtonState()
+            }
+        }
+    }
+
+    private fun checkSaveButtonState() {
+        buttonSaveActivity.isEnabled = isFormValid()
+        buttonSaveActivity.alpha = if (isFormValid()) 1.0f else 0.5f
     }
 
     private fun validateForm(): Boolean {
-        if(editTitle.text.toString().trim().isEmpty()){
-            Toast.makeText(this, "Inserisci un titolo", Toast.LENGTH_SHORT).show()
-            return false
-        }
-        if(selectedUserId == null){
-            Toast.makeText(this, "Seleziona un utente", Toast.LENGTH_SHORT).show()
-            return false
-        }
-        if(editDescription.text.toString().trim().isEmpty()){
-            Toast.makeText(this, "Inserisci una descrizione", Toast.LENGTH_SHORT).show()
+        if(!isFormValid()) {
+            showValidationErrors()
             return false
         }
         return true
+    }
+
+    private fun isFormValid(): Boolean {
+        return editTitle.text.toString().trim().isNotEmpty() &&
+                selectedUserId != null &&
+                editDescription.text.toString().trim().isNotEmpty() &&
+                hasAtLeastOneSubtask()
+    }
+
+    private fun showValidationErrors() {
+        when {
+            editTitle.text.toString().trim().isEmpty() ->
+                Toast.makeText(this, "Inserisci un titolo", Toast.LENGTH_SHORT).show()
+            selectedUserId == null ->
+                Toast.makeText(this, "Seleziona un utente", Toast.LENGTH_SHORT).show()
+            editDescription.text.toString().trim().isEmpty() ->
+                Toast.makeText(this, "Inserisci una descrizione", Toast.LENGTH_SHORT).show()
+            !hasAtLeastOneSubtask() ->
+                Toast.makeText(this, "Inserisci almeno una sottoattività", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun hasAtLeastOneSubtask(): Boolean {
+        for (i in 0 until subtaskContainer.childCount) {
+            val view = subtaskContainer.getChildAt(i)
+            val editSubtask = view.findViewById<EditText>(R.id.editSubtask)
+            val text = editSubtask.text.toString().trim()
+
+            if (text.isNotEmpty()) {
+                return true
+            }
+        }
+        return false
     }
 
     private fun pickImageFromGallery() {
@@ -238,7 +294,15 @@ class AddActivity : AppCompatActivity() {
             builder.show()
         }
 
+        val editSubtask = subtaskView.findViewById<EditText>(R.id.editSubtask)
+        editSubtask.addTextChangedListener(createTextWatcher())
         subtaskContainer.addView(subtaskView)
+    }
+
+    private fun addTextWatcherToSubtask(index: Int) {
+        val view = subtaskContainer.getChildAt(index)
+        val editSubtask = view.findViewById<EditText>(R.id.editSubtask)
+        editSubtask.addTextChangedListener(createTextWatcher())
     }
 
     private fun uploadImageAndSaveData() {

@@ -15,13 +15,14 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center"
-            android:padding="24dp">
+            android:paddingLeft="24dp"
+            android:paddingRight="24dp">
 
             <ImageView
                 android:id="@+id/registerUserIcon"
                 android:layout_width="100dp"
                 android:layout_height="100dp"
-                android:layout_marginTop="60dp"
+                android:layout_marginTop="15dp"
                 android:layout_marginBottom="40dp"
                 android:src="@drawable/person_circle"
                 app:tint="@color/lightBrown"
