@@ -1,5 +1,6 @@
 package com.project.byyourside
 
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -21,7 +22,6 @@ class AssignedActivitiesAdapter(
                 !oldItem.id.isNullOrBlank() && !newItem.id.isNullOrBlank() -> oldItem.id == newItem.id
                 else -> oldItem.title == newItem.title && oldItem.start == newItem.start
             }
-
         override fun areContentsTheSame(oldItem: AssignedActivityUI, newItem: AssignedActivityUI) =
             oldItem == newItem
     }
@@ -32,6 +32,8 @@ class AssignedActivitiesAdapter(
         val tvDesc: TextView = v.findViewById(R.id.tvAssignedDescription)
         val tvStart: TextView = v.findViewById(R.id.tvAssignedStart)
         val ivCommentBadge: ImageView = v.findViewById(R.id.ivCommentBadge)
+        // link “Vai a sotto-attività” nel layout item_assigned_activity.xml
+        val tvOpenSubtasks: TextView? = v.findViewById(R.id.tvOpenSubtasks)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -59,8 +61,21 @@ class AssignedActivitiesAdapter(
                 !item.caregiverCommentImageUrl.isNullOrBlank()
         holder.ivCommentBadge.visibility = if (hasComment) View.VISIBLE else View.GONE
 
-        holder.itemView.setOnClickListener { onItemClick(item) }
+        // apre il dialog/commento quando tocchi il badge
         holder.ivCommentBadge.setOnClickListener { onItemClick(item) }
+
+        // >>> MODIFICA QUI: apri la pagina con le sotto-attività (con commento/foto)
+        holder.tvOpenSubtasks?.setOnClickListener { v ->
+            v.context.startActivity(
+                Intent(v.context, CaregiverSubtasksCommentsActivity::class.java).apply {
+                    putExtra("activityId", item.id)
+                    putExtra("activityTitle", item.title)
+                }
+            )
+        }
+
+        // resto invariato
+        holder.itemView.setOnClickListener { onItemClick(item) }
     }
 
     private fun formatDateTime(date: Date?): String {

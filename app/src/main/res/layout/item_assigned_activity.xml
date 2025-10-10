@@ -46,6 +46,18 @@
                 android:textSize="13sp"
                 android:textColor="@color/black"
                 android:layout_marginTop="8dp"/>
+
+            <TextView
+                android:id="@+id/tvOpenSubtasks"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/open_subtasks"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/darkBrown"
+                android:paddingTop="8dp"
+                android:clickable="true"
+                android:focusable="true"/>
         </LinearLayout>
 
         <ImageView

@@ -132,5 +132,11 @@
     <string name="caregiver_comment_title">Commento del caregiver</string>
     <string name="no_comment_available">Nessun commento disponibile.</string>
     <string name="view_image">Apri immagine</string>
+    <string name="open_subtasks">Vai a sotto-attività</string>
+    <string name="no_subtasks">Nessuna sotto-attività</string>
+    <string name="add_optional_image">Immagine</string>
+    <string name="subtask_image">Immagine della sotto-attività</string>
+    <string name="view_comment">Visualizza commento</string>
+    <string name="add_comment">Commenta</string>
 
 </resources>

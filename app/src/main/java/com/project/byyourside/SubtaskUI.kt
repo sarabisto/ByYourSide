@@ -1,0 +1,10 @@
+package com.project.byyourside
+
+data class SubtaskUI(
+    val id: String,
+    val title: String,
+    val isCompleted: Boolean,
+    val imageUrl: String? = null,
+    val caregiverComment: String? = null,
+    val caregiverCommentImageUrl: String? = null
+)
