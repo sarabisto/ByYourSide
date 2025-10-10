@@ -22,11 +22,10 @@ data class CompletedActivityUI(
     val description: String?,
     val start: Date?,
     val end: Date?,
-    // per feedback
     val id: String? = null,
     val caregiverRating: Double? = null,
     val caregiverComment: String? = null,
-    val caregiverId: String? = null           // <-- AGGIUNTO
+    val caregiverId: String? = null
 ) {
     val durationMillis: Long?
         get() = if (start != null && end != null) max(0L, end.time - start.time) else null
@@ -58,10 +57,22 @@ class CompletedActivitiesActivity : AppCompatActivity() {
         // Se sono io il caregiver assegnato -> posso modificare, altrimenti sola lettura
         adapter = CompletedActivitiesAdapter(onRateClick = { item ->
             val me = auth.currentUser?.email
-            if (!item.id.isNullOrBlank() && me != null && me == item.caregiverId) {
-                showRateDialog(item)        // caregiver giusto: può salvare
-            } else {
-                showReadOnlyDialog(item)    // utente o caregiver diverso: sola lettura
+            val isAssignedCaregiver = (me != null && me == item.caregiverId)
+            val hasFeedback = (item.caregiverComment?.isNotBlank() == true) || (item.caregiverRating != null)
+
+            when {
+                isAssignedCaregiver -> {
+                    // Caregiver assegnato: può inserire o modificare feedback
+                    showRateDialog(item)
+                }
+                hasFeedback -> {
+                    // Utente (o caregiver diverso) ma c'è già un feedback: sola lettura
+                    showReadOnlyDialog(item)
+                }
+                else -> {
+                    // Utente (o caregiver diverso) e non c'è feedback: non fare nulla
+                    // (volutamente nessun dialog / toast)
+                }
             }
         })
         recycler.layoutManager = LinearLayoutManager(this)
