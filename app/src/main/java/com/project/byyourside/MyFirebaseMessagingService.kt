@@ -67,10 +67,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .setAutoCancel(true)
             .setDefaults(NotificationCompat.DEFAULT_ALL) // Suono e vibrazione
 
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
-
-        Log.d("FCM_DEBUG", "✅ NOTIFICA VISUALE CREATA")
     }
 
     private fun createNotificationChannel() {
@@ -84,7 +82,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             enableVibration(true)
         }
 
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(channel)
     }
 
