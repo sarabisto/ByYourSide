@@ -259,45 +259,164 @@ class AddActivity : AppCompatActivity() {
         val inflater = LayoutInflater.from(this)
         val subtaskView = inflater.inflate(R.layout.item_subtask_input, subtaskContainer, false)
 
-        val index = subtaskContainer.childCount
-
         val checkbox = subtaskView.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
+        val imageButton = subtaskView.findViewById<ImageButton>(R.id.buttonPickSubtaskImage)
+        val locationButton = subtaskView.findViewById<ImageButton>(R.id.buttonPickSubtaskLocation)
+        val editSubtask = subtaskView.findViewById<EditText>(R.id.editSubtask)
+
         checkbox.buttonTintList = ContextCompat.getColorStateList(this, R.color.checkbox_tint)
-        checkbox.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                Toast.makeText(this, "Questa attività verrà svolta in parallelo", Toast.LENGTH_SHORT).show()
+        checkbox.isChecked = false
+
+        // Listener dichiarato come object: possiamo usare "this" dentro per riattaccarlo
+        val parallelListener = object : CompoundButton.OnCheckedChangeListener {
+            override fun onCheckedChanged(buttonView: CompoundButton?, isChecked: Boolean) {
+                // calcola l'indice corrente della view (evita capture di index obsoleto)
+                val idx = subtaskContainer.indexOfChild(subtaskView)
+                if (idx == -1) return
+
+                if (isChecked) {
+                    val isFirst = isFirstInNewParallelGroup(idx)
+                    if (isFirst) {
+                        val hasNext = hasNextSubtaskForParallelGroup(idx)
+                        if (!hasNext) {
+                            Toast.makeText(
+                                this@AddActivity,
+                                "Aggiungi un'altra sotto-attività dopo questa per formare un gruppo parallelo",
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            // disabilita temporaneamente il listener per evitare loop
+                            checkbox.setOnCheckedChangeListener(null)
+                            checkbox.isChecked = false
+                            checkbox.setOnCheckedChangeListener(this)
+                            return
+                        }
+                    }
+                    Toast.makeText(this@AddActivity, "Questa attività verrà svolta in parallelo", Toast.LENGTH_SHORT).show()
+                }
+
+                // aggiorna i gruppi (solo UI)
+                updateSubtaskGroups()
             }
         }
 
-        val imageButton = subtaskView.findViewById<ImageButton>(R.id.buttonPickSubtaskImage)
+        // assegna il listener al checkbox (listener già definito)
+        checkbox.setOnCheckedChangeListener(parallelListener)
+
+        // Gestione immagine sotto-attività (calcola indice dinamicamente)
         imageButton.setOnClickListener {
-            currentImageRequestIndex = index
-            subtaskImageData.putIfAbsent(index, Pair(null, imageButton)) // salva riferimento al bottone
+            val idx = subtaskContainer.indexOfChild(subtaskView)
+            if (idx == -1) return@setOnClickListener
+            currentImageRequestIndex = idx
+            subtaskImageData.putIfAbsent(idx, Pair(null, imageButton))
             subtaskImagePickerLauncher.launch("image/*")
         }
 
-        val locationButton = subtaskView.findViewById<ImageButton>(R.id.buttonPickSubtaskLocation)
+        // Gestione richiesta posizione (calcola indice dinamicamente)
         locationButton.setOnClickListener {
-            val builder = AlertDialog.Builder(this)
+            val idx = subtaskContainer.indexOfChild(subtaskView)
+            if (idx == -1) return@setOnClickListener
+
+            val builder = AlertDialog.Builder(this@AddActivity)
             builder.setTitle("Richiesta posizione")
             builder.setMessage("Vuoi richiedere la posizione per questa sotto-attività?")
             builder.setPositiveButton("Sì") { _, _ ->
-                subtaskRequireLocation[index] = true
-                locationButton.setColorFilter(ContextCompat.getColor(this, R.color.green))
-                Toast.makeText(this, "La sotto-attività richiederà la posizione", Toast.LENGTH_SHORT).show()
+                subtaskRequireLocation[idx] = true
+                locationButton.setColorFilter(ContextCompat.getColor(this@AddActivity, R.color.green))
+                Toast.makeText(this@AddActivity, "La sotto-attività richiederà la posizione", Toast.LENGTH_SHORT).show()
             }
             builder.setNegativeButton("No") { _, _ ->
-                subtaskRequireLocation[index] = false
+                subtaskRequireLocation[idx] = false
                 locationButton.clearColorFilter()
-                Toast.makeText(this, "La sotto-attività non richiederà la posizione", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AddActivity, "La sotto-attività non richiederà la posizione", Toast.LENGTH_SHORT).show()
             }
             builder.show()
         }
 
-        val editSubtask = subtaskView.findViewById<EditText>(R.id.editSubtask)
+        // TextWatcher per abilitare/disabilitare il salvataggio
         editSubtask.addTextChangedListener(createTextWatcher())
+
+        // aggiungi la view al container alla fine
         subtaskContainer.addView(subtaskView)
+
+        // aggiorna indicatori di gruppo
+        updateSubtaskGroups()
     }
+
+    private fun isFirstInNewParallelGroup(index: Int): Boolean {
+        if (index == 0) return true // Prima sottoattività
+
+        // Controlla la sottoattività precedente
+        val previousView = subtaskContainer.getChildAt(index - 1)
+        val previousCheckbox = previousView.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
+        val previousEditText = previousView.findViewById<EditText>(R.id.editSubtask)
+        val previousText = previousEditText.text.toString().trim()
+
+        // Se la precedente non è in parallelo o non ha testo, allora questa è la prima di un nuovo gruppo
+        return !previousCheckbox.isChecked || previousText.isEmpty()
+    }
+
+    // NUOVO: Verifica se c'è una sottoattività successiva che può essere aggiunta al gruppo
+    private fun hasNextSubtaskForParallelGroup(index: Int): Boolean {
+        // Controlla se esiste già una sottoattività dopo questa
+        if (index < subtaskContainer.childCount - 1) {
+            val nextView = subtaskContainer.getChildAt(index + 1)
+            val nextEditText = nextView.findViewById<EditText>(R.id.editSubtask)
+            val nextText = nextEditText.text.toString().trim()
+            return nextText.isNotEmpty() // Restituisce true se la successiva ha del testo
+        }
+        return false // Non ci sono sottoattività dopo
+    }
+    private fun updateSubtaskGroups() {
+        val groups = mutableListOf<MutableList<Int>>()
+        var currentGroup = mutableListOf<Int>()
+
+        // 🔹 Scansione di tutte le sotto-attività
+        for (i in 0 until subtaskContainer.childCount) {
+            val view = subtaskContainer.getChildAt(i)
+            val checkbox = view.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
+            val editSubtask = view.findViewById<EditText>(R.id.editSubtask)
+            val text = editSubtask.text.toString().trim()
+
+            // Ignora le sotto-attività vuote
+            if (text.isEmpty()) continue
+
+            if (checkbox.isChecked) {
+                // Se è in parallelo, aggiungila al gruppo corrente
+                currentGroup.add(i)
+            } else {
+                // Se il gruppo corrente contiene elementi, chiudilo prima
+                if (currentGroup.isNotEmpty()) {
+                    groups.add(currentGroup)
+                    currentGroup = mutableListOf()
+                }
+                // Aggiungi come sotto-attività sequenziale singola
+                groups.add(mutableListOf(i))
+            }
+        }
+
+        // 🔹 Chiudi l’ultimo gruppo se necessario
+        if (currentGroup.isNotEmpty()) {
+            groups.add(currentGroup)
+        }
+
+        // 🔹 Aggiorna la UI: solo etichette visive
+        for ((groupIndex, group) in groups.withIndex()) {
+            for (subtaskIndex in group) {
+                val view = subtaskContainer.getChildAt(subtaskIndex)
+                val groupIndicator = view.findViewById<TextView>(R.id.groupIndicator)
+
+                if (group.size > 1) {
+                    groupIndicator.text = "Gruppo ${groupIndex + 1}"
+                    groupIndicator.setTextColor(ContextCompat.getColor(this, R.color.darkBrown))
+                } else {
+                    groupIndicator.text = "Sequenziale"
+                    groupIndicator.setTextColor(ContextCompat.getColor(this, R.color.gray))
+                }
+            }
+        }
+    }
+
 
     private fun addTextWatcherToSubtask(index: Int) {
         val view = subtaskContainer.getChildAt(index)
@@ -366,40 +485,48 @@ class AddActivity : AppCompatActivity() {
         val imageUploadTasks = mutableListOf<com.google.android.gms.tasks.Task<Uri>>()
         val subtaskDataList = mutableListOf<Pair<Map<String, Any>, Int>>() // Per tenere traccia dell'index
 
-        for (i in 0 until subtaskContainer.childCount) {
-            val view = subtaskContainer.getChildAt(i)
-            val editSubtask = view.findViewById<EditText>(R.id.editSubtask)
-            val checkbox = view.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
-            val text = editSubtask.text.toString().trim()
+        val groups = calculateSubtaskGroups()
 
-            if (text.isNotEmpty()) {
-                val baseData = hashMapOf<String,Any>(
-                    "description" to text,
-                    "parallel" to checkbox.isChecked,
-                    "isCompleted" to false,
-                    "activityId" to activityId,
-                    "startTime" to com.google.firebase.Timestamp.now(),
-                    "endTime" to ""
-                )
+        for ((groupIndex, group) in groups.withIndex()) {
+            for (subtaskIndex in group) {
+                val view = subtaskContainer.getChildAt(subtaskIndex)
+                val editSubtask = view.findViewById<EditText>(R.id.editSubtask)
+                val checkbox = view.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
+                val text = editSubtask.text.toString().trim()
 
-                val requireLocation = subtaskRequireLocation[i] ?: false
-                baseData["requireLocation"] = requireLocation
+                if (text.isNotEmpty()) {
+                    val baseData = hashMapOf<String, Any>(
+                        "description" to text,
+                        "parallel" to checkbox.isChecked,
+                        "isCompleted" to false,
+                        "activityId" to activityId,
+                        "startTime" to com.google.firebase.Timestamp.now(),
+                        "endTime" to "",
+                        "groupOrder" to groupIndex, // Ordine dei gruppi tra loro
+                        "groupId" to "group_${groupIndex}", // Stesso ID per tutte le subtasks del gruppo
+                        "groupSize" to group.size // Quante subtasks ha il gruppo
+                    )
 
-                subtaskDataList.add(Pair(baseData, i))
+                    val requireLocation = subtaskRequireLocation[subtaskIndex] ?: false
+                    baseData["requireLocation"] = requireLocation
 
-                val (uri, _) = subtaskImageData[i] ?: Pair(null, null)
-                if (uri != null) {
-                    val fileRef = storage.reference.child("subtasks_images/${UUID.randomUUID()}.jpg")
-                    val uploadTask = fileRef.putFile(uri).continueWithTask { task ->
-                        if (!task.isSuccessful) throw task.exception ?: Exception("Upload fallito")
-                        fileRef.downloadUrl
+                    subtaskDataList.add(Pair(baseData, subtaskIndex))
+
+                    val (uri, _) = subtaskImageData[subtaskIndex] ?: Pair(null, null)
+                    if (uri != null) {
+                        val fileRef = storage.reference.child("subtasks_images/${UUID.randomUUID()}.jpg")
+                        val uploadTask = fileRef.putFile(uri).continueWithTask { task ->
+                            if (!task.isSuccessful) throw task.exception ?: Exception("Upload fallito")
+                            fileRef.downloadUrl
+                        }
+                        imageUploadTasks.add(uploadTask)
+                    } else {
+                        imageUploadTasks.add(com.google.android.gms.tasks.Tasks.forResult(null))
                     }
-                    imageUploadTasks.add(uploadTask)
-                } else {
-                    imageUploadTasks.add(com.google.android.gms.tasks.Tasks.forResult(null))
                 }
             }
         }
+
 
         com.google.android.gms.tasks.Tasks.whenAllComplete(imageUploadTasks)
             .addOnSuccessListener { results ->
@@ -430,6 +557,34 @@ class AddActivity : AppCompatActivity() {
                         Toast.makeText(this, "Errore nel salvataggio delle sotto-attività", Toast.LENGTH_SHORT).show()
                     }
             }
+    }
+
+    private fun calculateSubtaskGroups(): List<List<Int>> {
+        val groups = mutableListOf<MutableList<Int>>()
+        var currentGroup = mutableListOf<Int>()
+
+        for (i in 0 until subtaskContainer.childCount) {
+            val view = subtaskContainer.getChildAt(i)
+            val checkbox = view.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
+            val editSubtask = view.findViewById<EditText>(R.id.editSubtask)
+            val text = editSubtask.text.toString().trim()
+
+            if (text.isNotEmpty()) {
+                if (checkbox.isChecked) {
+                    currentGroup.add(i)
+                } else {
+                    if (currentGroup.isNotEmpty()) {
+                        groups.add(currentGroup)
+                        currentGroup = mutableListOf()
+                    }
+                    groups.add(mutableListOf(i))
+                }
+            }
+        }
+        if (currentGroup.isNotEmpty()) {
+            groups.add(currentGroup)
+        }
+        return groups
     }
 
     private fun addNotification(userId:String?,body:String){

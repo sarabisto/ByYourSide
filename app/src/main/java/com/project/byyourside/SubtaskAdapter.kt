@@ -12,6 +12,7 @@ import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -49,53 +50,33 @@ class SubtaskAdapter(
 
     override fun onBindViewHolder(holder: SubtaskViewHolder, position: Int) {
         val subtask = subtasks[position]
-
         holder.title?.text = subtask.title
-
-        // Scollega listener per evitare callback durante setChecked
         holder.checkbox?.setOnCheckedChangeListener(null)
+        holder.checkbox?.isChecked = subtask.isCompleted
 
-        // Stato attuale
-        val isDone = subtask.isCompleted
-        holder.checkbox?.isChecked = isDone
-
-        // Se già completata, non si può più togliere la spunta
-        holder.checkbox?.isEnabled = !isDone
-
-        // Listener: consenti solo false -> true; blocca true -> false
-        holder.checkbox?.setOnCheckedChangeListener { buttonView, nowChecked ->
-            if (nowChecked) {
-                // → richiesta di completamento
-                if (subtask.requireLocation) {
-                    if (checkLocationPermission()) {
-                        getCurrentLocationAndComplete(subtask, holder)
-                    } else {
-                        // Permesso mancante: ripristina a non completata
-                        buttonView.setOnCheckedChangeListener(null)
-                        buttonView.isChecked = false
-                        buttonView.setOnCheckedChangeListener { _, _ -> } // no-op
-                        requestLocationPermission()
-                        Toast.makeText(context, "Permesso di localizzazione richiesto", Toast.LENGTH_SHORT).show()
-                    }
+        holder.checkbox?.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (isChecked && subtask.requireLocation) {
+                // Se richiede la posizione, controlla i permessi
+                if (checkLocationPermission()) {
+                    getCurrentLocationAndComplete(subtask, holder)
                 } else {
-                    // Completa direttamente
-                    completeSubtask(subtask.id, true) {
-                        // lock UI dopo il completamento
-                        holder.checkbox?.isEnabled = false
-                    }
+                    // Ripristina lo stato della checkbox
+                    holder.checkbox?.isChecked = false
+                    requestLocationPermission()
+                    Toast.makeText(context, "Permesso di localizzazione richiesto", Toast.LENGTH_SHORT).show()
                 }
+            } else if (isChecked && !subtask.requireLocation) {
+                // Completa direttamente se non richiede la posizione
+                completeSubtask(subtask.id, true)
             } else {
-                // Tentativo di togliere la spunta → non consentito
-                buttonView.setOnCheckedChangeListener(null)
-                buttonView.isChecked = true
-                buttonView.setOnCheckedChangeListener { _, _ -> } // no-op
-                Toast.makeText(context, "Attività già completata: non puoi togliere la spunta.", Toast.LENGTH_SHORT).show()
+                // Deseleziona la checkbox
+                completeSubtask(subtask.id, false)
             }
         }
 
-        // Icona immagine (come prima)
         if (!subtask.imageUrl.isNullOrEmpty()) {
             holder.subtaskImageIcon.visibility = View.VISIBLE
+
             holder.subtaskImageIcon.setOnClickListener {
                 val intent = Intent(context, FullscreenImageActivity::class.java)
                 intent.putExtra("imageUrl", subtask.imageUrl)
@@ -119,9 +100,7 @@ class SubtaskAdapter(
 
     private fun getCurrentLocationAndComplete(subtask: SubActivity, holder: SubtaskViewHolder) {
         if (!checkLocationPermission()) {
-            holder.checkbox?.setOnCheckedChangeListener(null)
             holder.checkbox?.isChecked = false
-            holder.checkbox?.setOnCheckedChangeListener { _, _ -> }
             return
         }
 
@@ -129,12 +108,11 @@ class SubtaskAdapter(
             fusedLocationClient.lastLocation
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
-                        // Conferma posizione → la Activity farà l'update e poi ricaricherà
+                        // Posizione ottenuta con successo
                         showLocationConfirmDialog(subtask, location, holder)
                     } else {
-                        holder.checkbox?.setOnCheckedChangeListener(null)
+                        // Impossibile ottenere la posizione
                         holder.checkbox?.isChecked = false
-                        holder.checkbox?.setOnCheckedChangeListener { _, _ -> }
                         Toast.makeText(
                             context,
                             "Impossibile ottenere la posizione. Riprova.",
@@ -143,9 +121,7 @@ class SubtaskAdapter(
                     }
                 }
                 .addOnFailureListener { e ->
-                    holder.checkbox?.setOnCheckedChangeListener(null)
                     holder.checkbox?.isChecked = false
-                    holder.checkbox?.setOnCheckedChangeListener { _, _ -> }
                     Toast.makeText(
                         context,
                         "Errore nell'ottenere la posizione: ${e.message}",
@@ -153,9 +129,7 @@ class SubtaskAdapter(
                     ).show()
                 }
         } catch (e: SecurityException) {
-            holder.checkbox?.setOnCheckedChangeListener(null)
             holder.checkbox?.isChecked = false
-            holder.checkbox?.setOnCheckedChangeListener { _, _ -> }
             Toast.makeText(context, "Permesso di localizzazione negato", Toast.LENGTH_SHORT).show()
         }
     }
@@ -168,30 +142,26 @@ class SubtaskAdapter(
             putExtra("subtaskTitle", subtask.title)
         }
         locationConfirmLauncher.launch(intent)
-
-        // Manteniamo la checkbox non spuntata finché l'utente non conferma
-        holder.checkbox?.setOnCheckedChangeListener(null)
+        // Temporaneamente ripristina la checkbox, verrà aggiornata al ritorno
         holder.checkbox?.isChecked = false
-        holder.checkbox?.setOnCheckedChangeListener { _, _ -> }
     }
 
-    private fun completeSubtask(subtaskId: String, isCompleted: Boolean, afterOk: (() -> Unit)? = null) {
-        // Permettiamo update solo verso true; se qualcuno chiama false, ignoriamo (protezione extra)
-        if (!isCompleted) {
-            afterOk?.invoke()
-            return
-        }
-
+    private fun completeSubtask(subtaskId: String, isCompleted: Boolean) {
         val ref = db.collection("subtasks").document(subtaskId)
         val updates = hashMapOf<String, Any>(
-            "isCompleted" to true,
-            "EndTime" to com.google.firebase.Timestamp.now()
+            "isCompleted" to isCompleted
         )
+
+        // Se vuoi loggare un tempo "di completamento" della subtask:
+        if (isCompleted) {
+            updates["endTime"] =com.google.firebase.Timestamp.now()
+        } else {
+            updates["endTime"] = com.google.firebase.firestore.FieldValue.delete()
+        }
 
         ref.update(updates)
             .addOnSuccessListener {
                 onSubtaskStatusChanged()
-                afterOk?.invoke()
             }
             .addOnFailureListener { e ->
                 Toast.makeText(context, "Errore: ${e.message}", Toast.LENGTH_SHORT).show()

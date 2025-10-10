@@ -82,7 +82,7 @@ class LocationConfirmActivity : AppCompatActivity() {
             "isCompleted" to true,
             "completedLatitude" to currentLocation.latitude,
             "completedLongitude" to currentLocation.longitude,
-            "EndTime" to com.google.firebase.Timestamp.now()
+            "endTime" to com.google.firebase.Timestamp.now()
         )
 
         db.collection("subtasks")

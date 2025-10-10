@@ -40,28 +40,35 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
-    implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.firebase.auth)
-    implementation(libs.firebase.firestore.ktx)
+    implementation(libs.androidx.drawerlayout)
+
+    implementation(libs.material)
     //implementation(libs.firebase.database)
     implementation("com.google.android.material:material:1.13.0-alpha13")
-    implementation(libs.androidx.drawerlayout)
+    //firebase
+    implementation(platform("com.google.firebase:firebase-bom:33.14.0"))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore.ktx)
     implementation(libs.firebase.storage.ktx)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.messaging.ktx)
-    implementation(platform("com.google.firebase:firebase-bom:33.14.0"))
-    implementation(libs.play.services.location)
-    implementation(libs.play.services.maps)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
     implementation("com.google.firebase:firebase-messaging")
-    implementation("com.squareup.picasso:picasso:2.71828")
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-messaging-directboot:20.2.0")
+    //
+    implementation(libs.play.services.location)
+    implementation(libs.play.services.maps)
+    //Testing
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    //immagini
+    implementation("com.squareup.picasso:picasso:2.71828")
+    //network
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    //mappe
     implementation("org.osmdroid:osmdroid-android:6.1.17")
 }
