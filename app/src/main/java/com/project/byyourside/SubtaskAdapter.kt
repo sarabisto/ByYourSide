@@ -66,11 +66,28 @@ class SubtaskAdapter(
 
         // Controlla se la sottoattività è abilitata per la selezione
         val isEnabled = isSubtaskEnabled(subtask)
-        holder.checkbox?.isEnabled = isEnabled
-        holder.itemView.alpha = if (isEnabled) 1.0f else 0.5f
+
+        if (subtask.isCompleted) {
+            holder.checkbox?.isEnabled = false
+            holder.itemView.alpha = 0.7f
+        } else {
+            holder.checkbox?.isEnabled = isEnabled
+            holder.itemView.alpha = if (isEnabled) 1.0f else 0.5f
+        }
 
         holder.checkbox?.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (!isEnabled && isChecked) {
+
+            if (subtask.isCompleted) {
+                holder.checkbox.isChecked = true
+                return@setOnCheckedChangeListener
+            }
+
+            if (!isChecked && !subtask.requireLocation ) {
+                holder.checkbox.isChecked = true
+                return@setOnCheckedChangeListener
+            }
+
+            if (!isEnabled) {
                 // Impedisce la selezione se non abilitata
                 holder.checkbox.isChecked = false
                 Toast.makeText(context, "Completa prima tutte le attività del gruppo precedente", Toast.LENGTH_SHORT).show()
@@ -89,10 +106,9 @@ class SubtaskAdapter(
                 }
             } else if (isChecked) {
                 // Completa direttamente se non richiede la posizione
-                completeSubtask(subtask.id, true)
-            } else {
-                // Deseleziona la checkbox
-                completeSubtask(subtask.id, false)
+                completeSubtask(subtask.id)
+            }else{
+                holder.checkbox.isChecked = true
             }
         }
 
@@ -114,20 +130,14 @@ class SubtaskAdapter(
             holder.locationIcon.visibility = View.GONE
         }
     }
-
-    /**
-     * Determina se una sottoattività può essere selezionata
-     * - Gruppo 1: sempre abilitato
-     * - Gruppi successivi: solo se TUTTI i gruppi precedenti sono COMPLETAMENTE completati
-     */
     private fun isSubtaskEnabled(subtask: SubActivity): Boolean {
-        val currentGroupOrder = subtask.groupOrder ?: 1
+        val currentGroupOrder = subtask.groupOrder ?: 0
 
         // Se è il primo gruppo, sempre abilitato
         if (currentGroupOrder == 0) return true
 
         // Trova tutti i gruppi ordinati
-        val allGroupOrders = subtasks.map { it.groupOrder ?: 1 }.distinct().sorted()
+        val allGroupOrders = subtasks.map { it.groupOrder ?: 0 }.distinct().sorted()
 
         // Controlla tutti i gruppi precedenti al corrente
         for (groupOrder in allGroupOrders) {
@@ -202,28 +212,21 @@ class SubtaskAdapter(
             putExtra("subtaskTitle", subtask.title)
         }
         locationConfirmLauncher.launch(intent)
-        // Temporaneamente ripristina la checkbox, verrà aggiornata al ritorno
-        holder.checkbox?.isChecked = false
     }
 
-    private fun completeSubtask(subtaskId: String, isCompleted: Boolean) {
+    private fun completeSubtask(subtaskId: String) {
         val ref = db.collection("subtasks").document(subtaskId)
         val updates = hashMapOf<String, Any>(
-            "isCompleted" to isCompleted
+            "isCompleted" to true,
+            "endTime" to com.google.firebase.Timestamp.now()
         )
-
-        if (isCompleted) {
-            updates["endTime"] = com.google.firebase.Timestamp.now()
-        } else {
-            updates["endTime"] = com.google.firebase.firestore.FieldValue.delete()
-        }
 
         ref.update(updates)
             .addOnSuccessListener {
                 // Aggiorna la lista locale per riflettere il cambiamento
                 val updatedSubtasks = subtasks.map { subtask ->
                     if (subtask.id == subtaskId) {
-                        subtask.copy(isCompleted = isCompleted)
+                        subtask.copy(isCompleted = true)
                     } else {
                         subtask
                     }

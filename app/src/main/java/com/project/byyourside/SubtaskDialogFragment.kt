@@ -49,6 +49,9 @@ class SubtaskDialogFragment(
             onSubtasksUpdated()
             checkAndCompleteActivityIfNeeded()
         }
+        else{
+            adapter.notifyDataSetChanged()
+        }
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
