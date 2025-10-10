@@ -4,46 +4,60 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="8dp"
-    android:layout_marginEnd="8dp"
-    android:layout_marginTop="8dp"
-    android:layout_marginBottom="8dp"
+    android:layout_margin="8dp"
     app:cardCornerRadius="12dp"
     app:cardElevation="4dp"
     android:foreground="?attr/selectableItemBackground">
 
-    <LinearLayout
+    <RelativeLayout
         android:padding="12dp"
-        android:orientation="vertical"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <TextView
-            android:id="@+id/tvAssignedTitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/textContainer"
+            android:orientation="vertical"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Titolo attività"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:textColor="@color/black"/>
+            android:layout_toStartOf="@+id/ivCommentBadge"
+            android:layout_toLeftOf="@id/ivCommentBadge"
+            android:layout_marginEnd="8dp">
 
-        <TextView
-            android:id="@+id/tvAssignedDescription"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Descrizione attività"
-            android:textSize="14sp"
-            android:textColor="#666666"
-            android:layout_marginTop="2dp"/>
+            <TextView
+                android:id="@+id/tvAssignedTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:textColor="@color/black"/>
 
-        <TextView
-            android:id="@+id/tvAssignedStart"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Inizio: —"
-            android:textSize="13sp"
-            android:textColor="@color/black"
-            android:layout_marginTop="8dp"/>
-    </LinearLayout>
+            <TextView
+                android:id="@+id/tvAssignedDescription"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textColor="#666"
+                android:layout_marginTop="2dp"/>
+
+            <TextView
+                android:id="@+id/tvAssignedStart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="@color/black"
+                android:layout_marginTop="8dp"/>
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivCommentBadge"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginRight="30dp"
+            android:src="@drawable/speech_bubble"
+            android:contentDescription="@string/comment"
+            android:visibility="gone"/>
+    </RelativeLayout>
 
 </androidx.cardview.widget.CardView>
