@@ -40,6 +40,8 @@ class SubtaskAdapter(
         val title: TextView? = view.findViewById(R.id.subtaskDescription)
         val checkbox: CheckBox? = view.findViewById(R.id.subtaskCheckbox)
         val subtaskImageIcon: ImageView = view.findViewById(R.id.subtaskImageIcon)
+        val groupInfo: TextView = view.findViewById(R.id.subtaskGroupInfo)
+        val locationIcon: ImageView = view.findViewById(R.id.subtaskLocationIcon)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubtaskViewHolder {
@@ -54,7 +56,27 @@ class SubtaskAdapter(
         holder.checkbox?.setOnCheckedChangeListener(null)
         holder.checkbox?.isChecked = subtask.isCompleted
 
+        // Mostra informazioni sul gruppo
+        if (subtask.groupSize != null && subtask.groupSize > 1) {
+            holder.groupInfo.visibility = View.VISIBLE
+            holder.groupInfo.text = "Gruppo ${(subtask.groupOrder ?: 0) + 1} – ${subtask.groupSize} attività in parallelo"
+        } else {
+            holder.groupInfo.visibility = View.GONE
+        }
+
+        // Controlla se la sottoattività è abilitata per la selezione
+        val isEnabled = isSubtaskEnabled(subtask)
+        holder.checkbox?.isEnabled = isEnabled
+        holder.itemView.alpha = if (isEnabled) 1.0f else 0.5f
+
         holder.checkbox?.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (!isEnabled && isChecked) {
+                // Impedisce la selezione se non abilitata
+                holder.checkbox?.isChecked = false
+                Toast.makeText(context, "Completa prima tutte le attività del gruppo precedente", Toast.LENGTH_SHORT).show()
+                return@setOnCheckedChangeListener
+            }
+
             if (isChecked && subtask.requireLocation) {
                 // Se richiede la posizione, controlla i permessi
                 if (checkLocationPermission()) {
@@ -74,9 +96,9 @@ class SubtaskAdapter(
             }
         }
 
+        // Gestione icona immagine
         if (!subtask.imageUrl.isNullOrEmpty()) {
             holder.subtaskImageIcon.visibility = View.VISIBLE
-
             holder.subtaskImageIcon.setOnClickListener {
                 val intent = Intent(context, FullscreenImageActivity::class.java)
                 intent.putExtra("imageUrl", subtask.imageUrl)
@@ -85,6 +107,45 @@ class SubtaskAdapter(
         } else {
             holder.subtaskImageIcon.visibility = View.GONE
         }
+
+        // Gestione icona posizione
+        if (subtask.requireLocation) {
+            holder.locationIcon.visibility = View.VISIBLE
+        } else {
+            holder.locationIcon.visibility = View.GONE
+        }
+    }
+
+    /**
+     * Determina se una sottoattività può essere selezionata
+     * - Gruppo 1: sempre abilitato
+     * - Gruppi successivi: solo se TUTTI i gruppi precedenti sono COMPLETAMENTE completati
+     */
+    private fun isSubtaskEnabled(subtask: SubActivity): Boolean {
+        val currentGroupOrder = subtask.groupOrder ?: 1
+
+        // Se è il primo gruppo, sempre abilitato
+        if (currentGroupOrder == 0) return true
+
+        // Trova tutti i gruppi ordinati
+        val allGroupOrders = subtasks.map { it.groupOrder ?: 1 }.distinct().sorted()
+
+        // Controlla tutti i gruppi precedenti al corrente
+        for (groupOrder in allGroupOrders) {
+            if (groupOrder >= currentGroupOrder) break // Fermati quando raggiungi il gruppo corrente
+
+            // Trova tutte le sottoattività di questo gruppo precedente
+            val previousGroupSubtasks = subtasks.filter { it.groupOrder == groupOrder }
+
+            // Se anche una sola sottoattività del gruppo precedente non è completata, ritorna false
+            val isPreviousGroupCompleted = previousGroupSubtasks.all { it.isCompleted }
+
+            if (!isPreviousGroupCompleted) {
+                return false
+            }
+        }
+
+        return true
     }
 
     private fun checkLocationPermission(): Boolean {
@@ -152,15 +213,27 @@ class SubtaskAdapter(
             "isCompleted" to isCompleted
         )
 
-        // Se vuoi loggare un tempo "di completamento" della subtask:
         if (isCompleted) {
-            updates["endTime"] =com.google.firebase.Timestamp.now()
+            updates["endTime"] = com.google.firebase.Timestamp.now()
         } else {
             updates["endTime"] = com.google.firebase.firestore.FieldValue.delete()
         }
 
         ref.update(updates)
             .addOnSuccessListener {
+                // Aggiorna la lista locale per riflettere il cambiamento
+                val updatedSubtasks = subtasks.map { subtask ->
+                    if (subtask.id == subtaskId) {
+                        subtask.copy(isCompleted = isCompleted)
+                    } else {
+                        subtask
+                    }
+                }
+
+                // Aggiorna l'adapter con la nuova lista
+                submitList(updatedSubtasks)
+
+                // Notifica il fragment padre
                 onSubtaskStatusChanged()
             }
             .addOnFailureListener { e ->

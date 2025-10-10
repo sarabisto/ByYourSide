@@ -7,6 +7,7 @@ import android.app.Dialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.ProgressBar
 import androidx.activity.result.contract.ActivityResultContracts
@@ -97,10 +98,19 @@ class SubtaskDialogFragment(
                         title = doc.getString("description") ?: "",
                         isCompleted = doc.getBoolean("isCompleted") ?: false,
                         imageUrl = doc.getString("imageUrl"),
-                        requireLocation = doc.getBoolean("requireLocation") ?: false
+                        requireLocation = doc.getBoolean("requireLocation") ?: false,
+                        groupId = doc.getString("groupId"),
+                        groupOrder = (doc.getLong("groupOrder") ?: 0L).toInt(),
+                        groupSize = (doc.getLong("groupSize") ?: 1L).toInt()
                     )
                 }
-                adapter.submitList(subtaskList)
+
+                val sortedSubtasks = subtaskList.sortedWith(compareBy(
+                    { it.groupOrder ?: 0 },
+                    { it.groupId ?: "" }
+                ))
+
+                adapter.submitList(sortedSubtasks)
             }
     }
 
@@ -145,17 +155,35 @@ class SubtaskDialogFragment(
             .whereEqualTo("activityId", activityId)
             .get()
             .addOnSuccessListener { result ->
-                val allCompleted = result.all { it.getBoolean("isCompleted") == true }
-                if (allCompleted) {
-                    // Aggiorna Firestore
+                val subtasks = result.map { doc ->
+                    mapOf(
+                        "isCompleted" to (doc.getBoolean("isCompleted") ?: false),
+                        "groupId" to (doc.getString("groupId") ?: ""),
+                        "groupOrder" to (doc.getLong("groupOrder") ?: 0L).toInt()
+                    )
+                }
+
+                // Raggruppa per groupId
+                val groups = subtasks.groupBy { it["groupId"] as String }
+
+                // Controlla se ogni gruppo è completato (cioè tutte le subtasks del gruppo sono completate)
+                val completedGroups = groups.filterValues { group ->
+                    group.all { it["isCompleted"] == true }
+                }
+
+                val allGroupsCompleted = completedGroups.size == groups.size
+
+                if (allGroupsCompleted) {
                     db.collection("activities").document(activityId)
                         .update("isCompleted", true)
-
-                    // Aggiorna SharedPreferences
-                    val sharedPreferences = requireContext().getSharedPreferences("UserProgress", android.content.Context.MODE_PRIVATE)
-                    val completed = sharedPreferences.getInt("completedActivities", 0)
-                    sharedPreferences.edit().putInt("completedActivities", completed + 1).apply()
+                        .addOnSuccessListener {
+                            // Aggiorna SharedPreferences
+                            val sharedPreferences = requireContext().getSharedPreferences("UserProgress", android.content.Context.MODE_PRIVATE)
+                            val completed = sharedPreferences.getInt("completedActivities", 0)
+                            sharedPreferences.edit().putInt("completedActivities", completed + 1).apply()
+                        }
                 }
             }
     }
+
 }
