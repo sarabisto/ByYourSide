@@ -129,5 +129,8 @@
     <string name="caregiver_review_error_generic">Impossibile salvare la valutazione.</string>
     <string name="caregiver_review_done_icon">Valutazione presente</string>
     <string name="comment">Commento</string>
+    <string name="caregiver_comment_title">Commento del caregiver</string>
+    <string name="no_comment_available">Nessun commento disponibile.</string>
+    <string name="view_image">Apri immagine</string>
 
 </resources>

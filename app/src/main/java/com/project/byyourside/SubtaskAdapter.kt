@@ -72,7 +72,7 @@ class SubtaskAdapter(
         holder.checkbox?.setOnCheckedChangeListener { buttonView, isChecked ->
             if (!isEnabled && isChecked) {
                 // Impedisce la selezione se non abilitata
-                holder.checkbox?.isChecked = false
+                holder.checkbox.isChecked = false
                 Toast.makeText(context, "Completa prima tutte le attività del gruppo precedente", Toast.LENGTH_SHORT).show()
                 return@setOnCheckedChangeListener
             }
@@ -83,11 +83,11 @@ class SubtaskAdapter(
                     getCurrentLocationAndComplete(subtask, holder)
                 } else {
                     // Ripristina lo stato della checkbox
-                    holder.checkbox?.isChecked = false
+                    holder.checkbox.isChecked = false
                     requestLocationPermission()
                     Toast.makeText(context, "Permesso di localizzazione richiesto", Toast.LENGTH_SHORT).show()
                 }
-            } else if (isChecked && !subtask.requireLocation) {
+            } else if (isChecked) {
                 // Completa direttamente se non richiede la posizione
                 completeSubtask(subtask.id, true)
             } else {
@@ -96,7 +96,6 @@ class SubtaskAdapter(
             }
         }
 
-        // Gestione icona immagine
         if (!subtask.imageUrl.isNullOrEmpty()) {
             holder.subtaskImageIcon.visibility = View.VISIBLE
             holder.subtaskImageIcon.setOnClickListener {

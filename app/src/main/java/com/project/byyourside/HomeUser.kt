@@ -69,7 +69,9 @@ class HomeUser : BaseHomeActivity() {
                         title = doc.getString("title") ?: "",
                         description = doc.getString("description") ?: "",
                         id = doc.id,
-                        imageUrl = doc.getString("imageUrl")
+                        imageUrl = doc.getString("imageUrl"),
+                        caregiverComment = doc.getString("caregiverComment"),
+                        caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                     )
                 }
                 undatedAdapter.submitList(activities)
@@ -114,7 +116,9 @@ class HomeUser : BaseHomeActivity() {
                         description = doc.getString("description") ?: "",
                         id = doc.id,
                         imageUrl = doc.getString("imageUrl"),
-                        isCompleted = doc.getBoolean("isCompleted") ?: false
+                        isCompleted = doc.getBoolean("isCompleted") ?: false,
+                        caregiverComment = doc.getString("caregiverComment"),
+                        caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                     )
                 }
 

@@ -22,10 +22,10 @@ data class CompletedActivityUI(
     val description: String?,
     val start: Date?,
     val end: Date?,
-    // per feedback
     val id: String? = null,
     val caregiverRating: Double? = null,
-    val caregiverComment: String? = null
+    val caregiverComment: String? = null,
+    val caregiverId: String? = null
 ) {
     val durationMillis: Long?
         get() = if (start != null && end != null) max(0L, end.time - start.time) else null
@@ -54,7 +54,27 @@ class CompletedActivitiesActivity : AppCompatActivity() {
         recycler = findViewById(R.id.recyclerViewCompleted)
         emptyView = findViewById(R.id.tvEmpty)
 
-        adapter = CompletedActivitiesAdapter(onRateClick = { item -> showRateDialog(item) })
+        // Se sono io il caregiver assegnato -> posso modificare, altrimenti sola lettura
+        adapter = CompletedActivitiesAdapter(onRateClick = { item ->
+            val me = auth.currentUser?.email
+            val isAssignedCaregiver = (me != null && me == item.caregiverId)
+            val hasFeedback = (item.caregiverComment?.isNotBlank() == true) || (item.caregiverRating != null)
+
+            when {
+                isAssignedCaregiver -> {
+                    // Caregiver assegnato: può inserire o modificare feedback
+                    showRateDialog(item)
+                }
+                hasFeedback -> {
+                    // Utente (o caregiver diverso) ma c'è già un feedback: sola lettura
+                    showReadOnlyDialog(item)
+                }
+                else -> {
+                    // Utente (o caregiver diverso) e non c'è feedback: non fare nulla
+                    // (volutamente nessun dialog / toast)
+                }
+            }
+        })
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
@@ -77,7 +97,8 @@ class CompletedActivitiesActivity : AppCompatActivity() {
                         end = doc.readDateSmartSafe("endTime"),
                         id = doc.id,
                         caregiverRating = doc.getDouble("caregiverRating"),
-                        caregiverComment = doc.getString("caregiverComment")
+                        caregiverComment = doc.getString("caregiverComment"),
+                        caregiverId = doc.getString("caregiverId") // <-- AGGIUNTO
                     )
                 }.sortedByDescending { it.end ?: Date(0) }
 
@@ -134,6 +155,29 @@ class CompletedActivitiesActivity : AppCompatActivity() {
         }
 
         dialog.show()
+    }
+
+    // Dialog in sola lettura per utenti / caregiver non assegnati
+    private fun showReadOnlyDialog(item: CompletedActivityUI) {
+        val v = LayoutInflater.from(this).inflate(R.layout.dialog_rate_activity, null)
+        val tvTitle = v.findViewById<TextView>(R.id.tvActivityTitle)
+        val ratingBar = v.findViewById<RatingBar>(R.id.ratingBar)
+        val etComment = v.findViewById<EditText>(R.id.etComment)
+        val btnSubmit = v.findViewById<Button>(R.id.btnSubmit)
+
+        tvTitle.text = getString(R.string.caregiver_review_title) + ": ${item.title}"
+        ratingBar.rating = (item.caregiverRating ?: 0.0).toFloat()
+        etComment.setText(item.caregiverComment ?: "")
+
+        // disabilito input e nascondo azione
+        ratingBar.isEnabled = false
+        etComment.isEnabled = false
+        btnSubmit.visibility = View.GONE
+
+        AlertDialog.Builder(this)
+            .setView(v)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 }
 
