@@ -10,5 +10,7 @@ data class Activity(
     val isCompleted: Boolean = false,
     val startTime: Timestamp? = null,
     val endTime: Timestamp? = null,
-    val durationMs: Long? = null
+    val durationMs: Long? = null,
+    val caregiverComment: String? = null,
+    val caregiverCommentImageUrl: String? = null
 )

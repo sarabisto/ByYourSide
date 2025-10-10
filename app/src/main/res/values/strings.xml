@@ -128,4 +128,6 @@
     <string name="caregiver_review_error">Inserisci sia la valutazione che il commento.</string>
     <string name="caregiver_review_error_generic">Impossibile salvare la valutazione.</string>
     <string name="caregiver_review_done_icon">Valutazione presente</string>
+    <string name="comment">Commento</string>
+
 </resources>
