@@ -10,5 +10,8 @@ data class SubActivity(
     val requireLocation: Boolean,
     val startTime: Timestamp? = null,
     val endTime: Timestamp? = null,
-    val durationMs: Long? = null
+    val durationMs: Long? = null,
+    val groupId: String? = null,
+    val groupOrder: Int? = null,
+    val groupSize: Int? = null
 )
