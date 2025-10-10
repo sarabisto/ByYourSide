@@ -154,9 +154,9 @@ class SubtaskAdapter(
 
         // Se vuoi loggare un tempo "di completamento" della subtask:
         if (isCompleted) {
-            updates["EndTime"] =com.google.firebase.Timestamp.now()
+            updates["endTime"] =com.google.firebase.Timestamp.now()
         } else {
-            updates["EndTime"] = com.google.firebase.firestore.FieldValue.delete()
+            updates["endTime"] = com.google.firebase.firestore.FieldValue.delete()
         }
 
         ref.update(updates)

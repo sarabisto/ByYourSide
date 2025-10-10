@@ -1,44 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    android:gravity="center_vertical">
+    android:layout_marginBottom="8dp">
 
-    <EditText
-        android:id="@+id/editSubtask"
-        android:layout_width="0dp"
+    <!-- Riga superiore: Indicatore gruppo e checkbox -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:hint="@string/subActivityDescription"
-        android:textColor="@color/black"
-        android:textColorHint="#AAAAAA"
-        android:backgroundTint="@color/lightBrown" />
+        android:gravity="center_vertical"
+        android:layout_marginBottom="4dp">
 
-    <ImageButton
-        android:id="@+id/buttonPickSubtaskImage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/imageSelection2"
-        android:src="@drawable/image_icon" />
+        <TextView
+            android:id="@+id/groupIndicator"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Sequenziale"
+            android:textSize="12sp"
+            android:textColor="@color/gray"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp" />
 
-    <ImageButton
-        android:id="@+id/buttonPickSubtaskLocation"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/locationSelection"
-        android:src="@drawable/ic_location" />
+        <CheckBox
+            android:id="@+id/checkboxParallelSubtask"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textSize="12sp" />
 
-    <CheckBox
-        android:id="@+id/checkboxParallelSubtask"
-        android:layout_width="wrap_content"
+    </LinearLayout>
+
+    <!-- Riga inferiore: Input e bottoni -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="0dp"
-        />
+        android:gravity="center_vertical">
+
+        <EditText
+            android:id="@+id/editSubtask"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/subActivityDescription"
+            android:textColor="@color/black"
+            android:textColorHint="#AAAAAA"
+            android:backgroundTint="@color/lightBrown"
+            android:padding="12dp" />
+
+        <ImageButton
+            android:id="@+id/buttonPickSubtaskImage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/imageSelection2"
+            android:src="@drawable/image_icon" />
+
+        <ImageButton
+            android:id="@+id/buttonPickSubtaskLocation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/locationSelection"
+            android:src="@drawable/ic_location" />
+
+    </LinearLayout>
 
 </LinearLayout>

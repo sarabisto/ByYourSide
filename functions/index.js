@@ -8,6 +8,7 @@
  */
 
 const {onSchedule} = require("firebase-functions/v2/scheduler");
+const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const {onRequest} = require("firebase-functions/v2/https");
 const {setGlobalOptions} = require("firebase-functions/v2");
 const logger = require("firebase-functions/logger");
@@ -109,6 +110,126 @@ exports.checkActivityDeadlines = onSchedule(
         console.error("ERRORE:", error.message);
       } 
     }
+);
+
+exports.sendChatNotification = onDocumentCreated(
+  {
+    document: "chats/{chatId}/messages/{messageId}",
+    region: "europe-west1", // o la tua regione
+  },
+  async (event) => {
+    console.log("NUOVO MESSAGGIO RILEVATO - INIZIO NOTIFICA");
+
+    const snapshot = event.data;
+    if (!snapshot) {
+      console.error("Nessun dato nel documento");
+      return;
+    }
+
+    const message = snapshot.data();
+    const chatId = event.params.chatId;
+
+    // Evita di inviare notifiche per i messaggi già notificati
+    if (message.notificationSent === true) {
+      console.log("Notifica già inviata per questo messaggio");
+      return;
+    }
+
+    try {
+      const userIds = chatId.split('_');
+      const recipientId = userIds[0] === message.senderId ? userIds[1] : userIds[0];
+
+      console.log(`Nuovo messaggio da ${message.senderId} a ${recipientId}`);
+
+      // Recupera i dati del destinatario
+      const userSnapshot = await admin.firestore()
+        .collection("users")
+        .where("email", "==", recipientId)
+        .get();
+
+      if (userSnapshot.empty) {
+        console.error("Utente destinatario non trovato:", recipientId);
+        return;
+      }
+
+      const userDoc = userSnapshot.docs[0];
+      const userData = userDoc.data();
+      const recipientToken = userData.token;
+
+      console.log("Token FCM del destinatario:", recipientToken);
+
+      if (!recipientToken) {
+        console.error("Token FCM non trovato per:", recipientId);
+        return;
+      }
+
+      // Recupera il nome del mittente
+      let senderName = message.nome || "User";
+      if (!message.nome) {
+        const senderSnapshot = await admin.firestore()
+          .collection("users")
+          .where("email", "==", message.senderId)
+          .get();
+
+        if (!senderSnapshot.empty) {
+          const senderData = senderSnapshot.docs[0].data();
+          senderName = `${senderData.name || ""} ${senderData.surname || ""}`.trim() || "User";
+        }
+      }
+
+      console.log("Nome del mittente:", senderName);
+
+      // Prepara il payload della notifica
+      const payload = {
+        notification: {
+            title: senderName,
+            body: message.text.length > 50 ?
+              message.text.substring(0, 50) + "..." : message.text,
+        },
+        data: {
+            chatId: chatId,
+            senderId: message.senderId,
+            senderName: senderName,
+            messageText: message.text,
+            type: "CHAT_MESSAGE",
+            timestamp: message.timestamp?.toDate().toString() || new Date().toString(),
+            click_action: "OPEN_CHAT",
+        },
+        android: {
+          notification: {
+            icon: "ic_message",
+            clickAction: "OPEN_CHAT",
+          }
+        },
+        apns: {
+          payload: {
+            aps: {
+              sound: "default",
+              badge: 1,
+            }
+          }
+        },
+        token: recipientToken,
+      };
+
+      // Invia la notifica
+      const response = await admin.messaging().send(payload);
+      console.log("Notifica inviata con successo:", response);
+
+      // Aggiorna il messaggio come "notifica inviata"
+      await snapshot.ref.update({
+          notificationSent: true,
+      });
+
+      console.log("Messaggio marcato come notificato");
+
+      return response;
+
+    } catch (error) {
+      console.error("Errore nell'invio della notifica:", error);
+      return;
+    }
+  }
 );
 
 function formatDate(date) {
