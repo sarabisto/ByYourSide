@@ -12,6 +12,8 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.firestore
+import com.google.firebase.messaging.FirebaseMessaging
+
 
 class Login : AppCompatActivity() {
 
@@ -88,9 +90,16 @@ class Login : AppCompatActivity() {
                             val userType = documents.documents[0].getString("userType")
                             val userId = documents.documents[0].id
 
-                            com.google.firebase.messaging.FirebaseMessaging.getInstance().token
+                            FirebaseMessaging.getInstance().token
                                 .addOnSuccessListener { token ->
+                                    Log.d("FCM_TOKEN", "Token ottenuto al login: $token")
                                     db.collection("users").document(userId).update("token", token)
+                                        .addOnSuccessListener {
+                                            Log.d("FCM_TOKEN", "Token salvato nel database per: ${user.email}")
+                                        }
+                                        .addOnFailureListener { e ->
+                                            Log.e("FCM_TOKEN", "Errore salvataggio token", e)
+                                        }
                                 }
 
                             if(userType!=null) {

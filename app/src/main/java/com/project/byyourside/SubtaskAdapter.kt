@@ -12,7 +12,6 @@ import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -40,7 +39,6 @@ class SubtaskAdapter(
         val title: TextView? = view.findViewById(R.id.subtaskDescription)
         val checkbox: CheckBox? = view.findViewById(R.id.subtaskCheckbox)
         val subtaskImageIcon: ImageView = view.findViewById(R.id.subtaskImageIcon)
-        val groupInfo: TextView = view.findViewById(R.id.subtaskGroupInfo)
         val locationIcon: ImageView = view.findViewById(R.id.subtaskLocationIcon)
     }
 
@@ -55,14 +53,6 @@ class SubtaskAdapter(
         holder.title?.text = subtask.title
         holder.checkbox?.setOnCheckedChangeListener(null)
         holder.checkbox?.isChecked = subtask.isCompleted
-
-        // Mostra informazioni sul gruppo
-        if (subtask.groupSize != null && subtask.groupSize > 1) {
-            holder.groupInfo.visibility = View.VISIBLE
-            holder.groupInfo.text = "Gruppo ${(subtask.groupOrder ?: 0) + 1} – ${subtask.groupSize} attività in parallelo"
-        } else {
-            holder.groupInfo.visibility = View.GONE
-        }
 
         // Controlla se la sottoattività è abilitata per la selezione
         val isEnabled = isSubtaskEnabled(subtask)
@@ -179,7 +169,7 @@ class SubtaskAdapter(
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
                         // Posizione ottenuta con successo
-                        showLocationConfirmDialog(subtask, location, holder)
+                        showLocationConfirmDialog(subtask, location)
                     } else {
                         // Impossibile ottenere la posizione
                         holder.checkbox?.isChecked = false
@@ -200,11 +190,11 @@ class SubtaskAdapter(
                 }
         } catch (e: SecurityException) {
             holder.checkbox?.isChecked = false
-            Toast.makeText(context, "Permesso di localizzazione negato", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Permesso di localizzazione negato: $e", Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun showLocationConfirmDialog(subtask: SubActivity, location: Location, holder: SubtaskViewHolder) {
+    private fun showLocationConfirmDialog(subtask: SubActivity, location: Location) {
         val intent = Intent(context, LocationConfirmActivity::class.java).apply {
             putExtra("latitude", location.latitude)
             putExtra("longitude", location.longitude)

@@ -1,26 +1,16 @@
 package com.project.byyourside
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
+
 import android.os.Bundle
 import android.util.Log
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
+
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import okhttp3.*
-import org.json.JSONObject
-import java.io.IOException
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
+import android.widget.Toast
 
 
 class ChatActivity : AppCompatActivity() {
@@ -90,7 +80,6 @@ class ChatActivity : AppCompatActivity() {
             finish()
         }
     }
-
 
     private fun setupChat(){
         val chatTitle = findViewById<TextView>(R.id.chatTitle)
