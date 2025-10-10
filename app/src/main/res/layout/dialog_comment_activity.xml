@@ -32,21 +32,34 @@
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
-    <Button
-        android:id="@+id/btnPickImage"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Aggiungi immagine (opz.)"
-        android:textColor="@android:color/white"
-        android:layout_marginTop="12dp" />
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="16dp">
 
-    <Button
-        android:id="@+id/btnSubmit"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Invia"
-        android:textStyle="bold"
-        android:textColor="@android:color/white"
-        android:layout_marginTop="16dp"
-        android:backgroundTint="@color/darkBrown" />
+        <Button
+            android:id="@+id/btnPickImage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Immagine"
+            android:textColor="@android:color/black"
+            android:backgroundTint="@color/lightBrown" />
+
+        <Space
+            android:layout_width="10dp"
+            android:layout_height="match_parent" />
+
+        <Button
+            android:id="@+id/btnSubmit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Invia"
+            android:textColor="@android:color/white"
+            android:backgroundTint="@color/darkBrown" />
+    </LinearLayout>
+
 </LinearLayout>
