@@ -30,6 +30,15 @@
             android:textSize="16sp"
             android:textStyle="bold" />
 
+        <ImageView
+            android:id="@+id/subtaskCommentIcon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="4dp"
+            android:src="@drawable/speech_bubble"
+            android:contentDescription="@string/comment"
+            android:visibility="gone"/>
+
         <!-- Icona immagine -->
         <ImageView
             android:id="@+id/subtaskImageIcon"

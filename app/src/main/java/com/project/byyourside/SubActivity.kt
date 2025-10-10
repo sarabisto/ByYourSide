@@ -13,5 +13,7 @@ data class SubActivity(
     val durationMs: Long? = null,
     val groupId: String? = null,
     val groupOrder: Int? = null,
-    val groupSize: Int? = null
+    val groupSize: Int? = null,
+    val caregiverComment: String? = null,
+    val caregiverCommentImageUrl: String? = null
 )

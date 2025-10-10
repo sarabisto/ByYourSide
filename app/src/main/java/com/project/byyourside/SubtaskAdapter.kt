@@ -1,6 +1,7 @@
 package com.project.byyourside
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -8,6 +9,7 @@ import android.location.Location
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.TextView
@@ -40,6 +42,7 @@ class SubtaskAdapter(
         val checkbox: CheckBox? = view.findViewById(R.id.subtaskCheckbox)
         val subtaskImageIcon: ImageView = view.findViewById(R.id.subtaskImageIcon)
         val locationIcon: ImageView = view.findViewById(R.id.subtaskLocationIcon)
+        val subtaskCommentIcon: ImageView = view.findViewById(R.id.subtaskCommentIcon)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubtaskViewHolder {
@@ -50,13 +53,13 @@ class SubtaskAdapter(
 
     override fun onBindViewHolder(holder: SubtaskViewHolder, position: Int) {
         val subtask = subtasks[position]
+
+        // --- testo & stato checkbox (come avevi) ---
         holder.title?.text = subtask.title
         holder.checkbox?.setOnCheckedChangeListener(null)
         holder.checkbox?.isChecked = subtask.isCompleted
 
-        // Controlla se la sottoattività è abilitata per la selezione
         val isEnabled = isSubtaskEnabled(subtask)
-
         if (subtask.isCompleted) {
             holder.checkbox?.isEnabled = false
             holder.itemView.alpha = 0.7f
@@ -65,43 +68,57 @@ class SubtaskAdapter(
             holder.itemView.alpha = if (isEnabled) 1.0f else 0.5f
         }
 
-        holder.checkbox?.setOnCheckedChangeListener { buttonView, isChecked ->
+        // --- 👇 BUBBLE COMMENTO: calcolo e visibilità in bind (NON nel listener) ---
+        val hasCaregiverComment =
+            !subtask.caregiverComment.isNullOrBlank() ||
+                    !subtask.caregiverCommentImageUrl.isNullOrBlank()
 
+        holder.subtaskCommentIcon.visibility = if (hasCaregiverComment) View.VISIBLE else View.GONE
+        holder.subtaskCommentIcon.setOnClickListener {
+            showCaregiverCommentDialog(
+                anchor = holder.itemView,
+                title = subtask.title,
+                comment = subtask.caregiverComment,
+                imageUrl = subtask.caregiverCommentImageUrl
+            )
+        }
+        // --- ↑↑↑ ---
+
+        // Listener checkbox (invariato, ma SENZA bubble dentro)
+        holder.checkbox?.setOnCheckedChangeListener { buttonView, isChecked ->
             if (subtask.isCompleted) {
                 holder.checkbox.isChecked = true
                 return@setOnCheckedChangeListener
             }
-
-            if (!isChecked && !subtask.requireLocation ) {
+            if (!isChecked && !subtask.requireLocation) {
                 holder.checkbox.isChecked = true
                 return@setOnCheckedChangeListener
             }
-
             if (!isEnabled) {
-                // Impedisce la selezione se non abilitata
                 holder.checkbox.isChecked = false
-                Toast.makeText(context, "Completa prima tutte le attività del gruppo precedente", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    "Completa prima tutte le attività del gruppo precedente",
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnCheckedChangeListener
             }
-
             if (isChecked && subtask.requireLocation) {
-                // Se richiede la posizione, controlla i permessi
                 if (checkLocationPermission()) {
                     getCurrentLocationAndComplete(subtask, holder)
                 } else {
-                    // Ripristina lo stato della checkbox
                     holder.checkbox.isChecked = false
                     requestLocationPermission()
                     Toast.makeText(context, "Permesso di localizzazione richiesto", Toast.LENGTH_SHORT).show()
                 }
             } else if (isChecked) {
-                // Completa direttamente se non richiede la posizione
                 completeSubtask(subtask.id)
-            }else{
+            } else {
                 holder.checkbox.isChecked = true
             }
         }
 
+        // icona immagine subtask (come avevi)
         if (!subtask.imageUrl.isNullOrEmpty()) {
             holder.subtaskImageIcon.visibility = View.VISIBLE
             holder.subtaskImageIcon.setOnClickListener {
@@ -113,48 +130,67 @@ class SubtaskAdapter(
             holder.subtaskImageIcon.visibility = View.GONE
         }
 
-        // Gestione icona posizione
-        if (subtask.requireLocation) {
-            holder.locationIcon.visibility = View.VISIBLE
-        } else {
-            holder.locationIcon.visibility = View.GONE
-        }
+        // icona posizione (come avevi)
+        holder.locationIcon.visibility = if (subtask.requireLocation) View.VISIBLE else View.GONE
     }
+
+    // ---------- Dialog SOLO LETTURA per commento caregiver ----------
+    private fun showCaregiverCommentDialog(
+        anchor: View,
+        title: String,
+        comment: String?,
+        imageUrl: String?
+    ) {
+        val ctx = anchor.context
+        val v = LayoutInflater.from(ctx).inflate(R.layout.dialog_view_comment, null)
+
+        val tvTitle = v.findViewById<TextView>(R.id.tvDialogTitle)
+        val tvComment = v.findViewById<TextView>(R.id.tvDialogComment)
+        val btnOpenImage = v.findViewById<Button>(R.id.btnOpenImage)
+
+        tvTitle.text = ctx.getString(R.string.caregiver_comment_title)
+        tvComment.text = if (!comment.isNullOrBlank())
+            comment
+        else
+            ctx.getString(R.string.no_comment_available)
+
+        if (!imageUrl.isNullOrBlank()) {
+            btnOpenImage.visibility = View.VISIBLE
+            btnOpenImage.setOnClickListener {
+                val i = Intent(ctx, FullscreenImageActivity::class.java)
+                i.putExtra("imageUrl", imageUrl)
+                ctx.startActivity(i)
+            }
+        } else {
+            btnOpenImage.visibility = View.GONE
+        }
+
+        AlertDialog.Builder(ctx)
+            .setView(v)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    // ---------- Utility esistenti ----------
     private fun isSubtaskEnabled(subtask: SubActivity): Boolean {
         val currentGroupOrder = subtask.groupOrder ?: 0
-
-        // Se è il primo gruppo, sempre abilitato
         if (currentGroupOrder == 0) return true
 
-        // Trova tutti i gruppi ordinati
         val allGroupOrders = subtasks.map { it.groupOrder ?: 0 }.distinct().sorted()
-
-        // Controlla tutti i gruppi precedenti al corrente
         for (groupOrder in allGroupOrders) {
-            if (groupOrder >= currentGroupOrder) break // Fermati quando raggiungi il gruppo corrente
-
-            // Trova tutte le sottoattività di questo gruppo precedente
-            val previousGroupSubtasks = subtasks.filter { it.groupOrder == groupOrder }
-
-            // Se anche una sola sottoattività del gruppo precedente non è completata, ritorna false
-            val isPreviousGroupCompleted = previousGroupSubtasks.all { it.isCompleted }
-
-            if (!isPreviousGroupCompleted) {
-                return false
-            }
+            if (groupOrder >= currentGroupOrder) break
+            val prev = subtasks.filter { it.groupOrder == groupOrder }
+            if (!prev.all { it.isCompleted }) return false
         }
-
         return true
     }
 
     private fun checkLocationPermission(): Boolean {
         return ActivityCompat.checkSelfPermission(
-            context,
-            Manifest.permission.ACCESS_FINE_LOCATION
+            context, Manifest.permission.ACCESS_FINE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED ||
                 ActivityCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
+                    context, Manifest.permission.ACCESS_COARSE_LOCATION
                 ) == PackageManager.PERMISSION_GRANTED
     }
 
@@ -163,30 +199,19 @@ class SubtaskAdapter(
             holder.checkbox?.isChecked = false
             return
         }
-
         try {
             fusedLocationClient.lastLocation
                 .addOnSuccessListener { location: Location? ->
                     if (location != null) {
-                        // Posizione ottenuta con successo
                         showLocationConfirmDialog(subtask, location)
                     } else {
-                        // Impossibile ottenere la posizione
                         holder.checkbox?.isChecked = false
-                        Toast.makeText(
-                            context,
-                            "Impossibile ottenere la posizione. Riprova.",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        Toast.makeText(context, "Impossibile ottenere la posizione. Riprova.", Toast.LENGTH_LONG).show()
                     }
                 }
                 .addOnFailureListener { e ->
                     holder.checkbox?.isChecked = false
-                    Toast.makeText(
-                        context,
-                        "Errore nell'ottenere la posizione: ${e.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    Toast.makeText(context, "Errore nell'ottenere la posizione: ${e.message}", Toast.LENGTH_LONG).show()
                 }
         } catch (e: SecurityException) {
             holder.checkbox?.isChecked = false
@@ -210,22 +235,10 @@ class SubtaskAdapter(
             "isCompleted" to true,
             "endTime" to com.google.firebase.Timestamp.now()
         )
-
         ref.update(updates)
             .addOnSuccessListener {
-                // Aggiorna la lista locale per riflettere il cambiamento
-                val updatedSubtasks = subtasks.map { subtask ->
-                    if (subtask.id == subtaskId) {
-                        subtask.copy(isCompleted = true)
-                    } else {
-                        subtask
-                    }
-                }
-
-                // Aggiorna l'adapter con la nuova lista
-                submitList(updatedSubtasks)
-
-                // Notifica il fragment padre
+                val updated = subtasks.map { if (it.id == subtaskId) it.copy(isCompleted = true) else it }
+                submitList(updated)
                 onSubtaskStatusChanged()
             }
             .addOnFailureListener { e ->

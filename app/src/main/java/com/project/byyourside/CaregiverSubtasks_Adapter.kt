@@ -55,4 +55,5 @@ class CaregiverSubtasksAdapter(
         // Evita che il click sulla card apra altro
         h.itemView.setOnClickListener(null)
     }
+
 }
