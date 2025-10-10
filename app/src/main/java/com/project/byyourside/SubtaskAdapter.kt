@@ -40,7 +40,6 @@ class SubtaskAdapter(
         val title: TextView? = view.findViewById(R.id.subtaskDescription)
         val checkbox: CheckBox? = view.findViewById(R.id.subtaskCheckbox)
         val subtaskImageIcon: ImageView = view.findViewById(R.id.subtaskImageIcon)
-        val groupInfo: TextView = view.findViewById(R.id.subtaskGroupInfo)
         val locationIcon: ImageView = view.findViewById(R.id.subtaskLocationIcon)
     }
 
@@ -55,14 +54,6 @@ class SubtaskAdapter(
         holder.title?.text = subtask.title
         holder.checkbox?.setOnCheckedChangeListener(null)
         holder.checkbox?.isChecked = subtask.isCompleted
-
-        // Mostra informazioni sul gruppo
-        if (subtask.groupSize != null && subtask.groupSize > 1) {
-            holder.groupInfo.visibility = View.VISIBLE
-            holder.groupInfo.text = "Gruppo ${(subtask.groupOrder ?: 0) + 1} – ${subtask.groupSize} attività in parallelo"
-        } else {
-            holder.groupInfo.visibility = View.GONE
-        }
 
         // Controlla se la sottoattività è abilitata per la selezione
         val isEnabled = isSubtaskEnabled(subtask)

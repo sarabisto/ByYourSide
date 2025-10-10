@@ -182,35 +182,22 @@ exports.sendChatNotification = onDocumentCreated(
       // Prepara il payload della notifica
       const payload = {
         notification: {
-            title: senderName,
-            body: message.text.length > 50 ?
-              message.text.substring(0, 50) + "..." : message.text,
+          title: senderName,
+          body: message.text.length > 50 ? 
+                message.text.substring(0, 50) + "..." : message.text,
         },
         data: {
-            chatId: chatId,
-            senderId: message.senderId,
-            senderName: senderName,
-            messageText: message.text,
-            type: "CHAT_MESSAGE",
-            timestamp: message.timestamp?.toDate().toString() || new Date().toString(),
-            click_action: "OPEN_CHAT",
+          chatId: chatId,
+          senderId: message.senderId,
+          type: "CHAT_MESSAGE",
+          title: senderName, // Backup per il titolo
+          body: message.text // Backup per il body
         },
         android: {
-          notification: {
-            icon: "ic_message",
-            clickAction: "OPEN_CHAT",
-          }
-        },
-        apns: {
-          payload: {
-            aps: {
-              sound: "default",
-              badge: 1,
-            }
-          }
+          priority: "high" // Priorità alta per Android
         },
         token: recipientToken,
-      };
+      }
 
       // Invia la notifica
       const response = await admin.messaging().send(payload);
