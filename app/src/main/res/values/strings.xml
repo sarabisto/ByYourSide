@@ -137,11 +137,13 @@
     <string name="add_optional_image">Immagine</string>
     <string name="subtask_image">Immagine della sotto-attività</string>
     <string name="view_comment">Visualizza commento</string>
-    <string name="add_comment">Commenta</string>
+    <string name="add_comment">Commenti</string>
     <string name="commenta">Commenta</string>
     <string name="scegli_sottoattivita">Scegli una sotto-attività</string>
     <string name="scrivi_un_commento">Scrivi un commento…</string>
     <string name="immagine">Immagine</string>
     <string name="invia">Invia</string>
+    <string name="user_comment_title">Commento utente:</string>
+    <string name="user_comment_image">Immagine del commento utente</string>
 
 </resources>
