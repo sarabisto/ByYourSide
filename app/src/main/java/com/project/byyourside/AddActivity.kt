@@ -17,6 +17,7 @@ import java.util.*
 import android.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
+import com.google.firebase.Timestamp
 
 class AddActivity : AppCompatActivity() {
 
@@ -456,7 +457,10 @@ class AddActivity : AppCompatActivity() {
 
     private fun saveActivityData(imageUrl: String?) {
         if(validateForm()){
+            val activityId = UUID.randomUUID().toString()
+
             val activityData = hashMapOf(
+                "id" to activityId,
                 "title" to editTitle.text.toString().trim(),
                 "description" to editDescription.text.toString().trim(),
                 "caregiverId" to currentUser?.email,
@@ -464,16 +468,20 @@ class AddActivity : AppCompatActivity() {
                 "scheduledDate" to selectedDate,
                 "isCompleted" to false,
                 "imageUrl" to imageUrl,
-                "startTime" to com.google.firebase.Timestamp.now(),
-                "endTime" to ""
+                "startTime" to Timestamp.now(),
+                "endTime" to "",
+                "alarmScheduled" to false,
+                "alarmPending" to true,
+                "alarmTime" to "09:00"
             )
             if(activityData["scheduledDate"] != null){
                 activityData["deadlineNotificationSent"] = false
             }
             db.collection("activities")
-                .add(activityData)
-                .addOnSuccessListener { activityRef ->
-                    saveSubtasks(activityRef.id)
+                .document(activityId)
+                .set(activityData)
+                .addOnSuccessListener {
+                    saveSubtasks(activityId)
                 }
                 .addOnFailureListener {
                     Toast.makeText(this, "Errore nel salvataggio dell'attività", Toast.LENGTH_SHORT).show()
@@ -500,7 +508,7 @@ class AddActivity : AppCompatActivity() {
                         "parallel" to checkbox.isChecked,
                         "isCompleted" to false,
                         "activityId" to activityId,
-                        "startTime" to com.google.firebase.Timestamp.now(),
+                        "startTime" to Timestamp.now(),
                         "endTime" to "",
                         "groupOrder" to groupIndex, // Ordine dei gruppi tra loro
                         "groupId" to "group_${groupIndex}", // Stesso ID per tutte le subtasks del gruppo
@@ -526,8 +534,6 @@ class AddActivity : AppCompatActivity() {
                 }
             }
         }
-
-
         com.google.android.gms.tasks.Tasks.whenAllComplete(imageUploadTasks)
             .addOnSuccessListener { results ->
                 val batch = db.batch()
@@ -543,12 +549,11 @@ class AddActivity : AppCompatActivity() {
                     val ref = db.collection("subtasks").document()
                     batch.set(ref, data)
                 }
-
                 batch.commit()
                     .addOnSuccessListener {
                         isSaving = false
                         Toast.makeText(this, "Attività e sotto-attività salvate", Toast.LENGTH_SHORT).show()
-                        addNotification(selectedUserId,"Ti è stata assegnata una nuova attività: ${editTitle.text.toString().trim()}")
+                        addNotification(activityId,"Ti è stata assegnata una nuova attività: ${editTitle.text.toString().trim()}")
                         startActivity(Intent(this, HomeCaregiver::class.java))
                     }
                     .addOnFailureListener {
@@ -587,13 +592,15 @@ class AddActivity : AppCompatActivity() {
         return groups
     }
 
-    private fun addNotification(userId:String?,body:String){
+    private fun addNotification(activityId: String, body:String){
         val notification = hashMapOf(
-            "userId" to userId,
+            "userId" to selectedUserId,
             "title" to "Nuova attività assegnata",
             "body" to body,
+            "type" to "new_activity",
+            "activityId" to activityId,
             "read" to false,
-            "timestamp" to com.google.firebase.Timestamp.now()
+            "timestamp" to Timestamp.now()
         )
         db.collection("notifications")
             .add(notification)
@@ -604,6 +611,4 @@ class AddActivity : AppCompatActivity() {
                 Log.e("Notifications", "Errore durante l'aggiunta della notifica: ${it.message}")
             }
     }
-
-
 }

@@ -12,5 +12,7 @@ data class Activity(
     val endTime: Timestamp? = null,
     val durationMs: Long? = null,
     val caregiverComment: String? = null,
-    val caregiverCommentImageUrl: String? = null
+    val caregiverCommentImageUrl: String? = null,
+    val scheduledDate: String? = null,
+    val alarmTime: String = "09:00"
 )
