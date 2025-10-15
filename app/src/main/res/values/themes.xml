@@ -1,25 +1,26 @@
 <resources>
-    <!-- Base application theme. -->
+    <!-- Base application theme -->
     <style name="Base.Theme.ByYourSide" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Colori di testo e accenti -->
         <item name="android:textColorPrimary">#000000</item>
         <item name="android:colorAccent">@color/green</item>
 
-
+        <!-- Colori principali -->
+        <item name="colorPrimary">@color/darkBrown</item>
+        <item name="colorSecondary">@color/darkBrown</item>
+        <item name="colorOnPrimary">@color/black</item>
         <item name="colorControlActivated">@color/lightBrown</item>
         <item name="colorOnSurface">@color/black</item>
 
-        <!-- Colore intestazione del DatePicker -->
-        <item name="colorPrimary">@color/darkBrown</item>
+        <!-- 🎨 Colore di sfondo globale -->
+        <item name="android:windowBackground">@color/app_background</item>
+        <item name="colorSurface">@color/app_background</item>
+        <item name="colorSurfaceContainer">@color/app_background</item>
 
-        <!-- Colore di sfondo del calendario -->
-        <item name="colorSurface">@color/white</item>
-
-        <!-- Colore del testo sull’intestazione (es. mese/anno) -->
-        <item name="colorOnPrimary">@color/black</item>
-
-        <!-- Colore per elementi selezionati (es. giorno selezionato) -->
-        <item name="colorSecondary">@color/darkBrown</item>
-
+        <!-- Per eliminare qualunque tinta viola/lilla di default -->
+        <item name="colorSurfaceVariant">@color/app_background</item>
+        <item name="colorSurfaceBright">@color/app_background</item>
+        <item name="colorSurfaceDim">@color/app_background</item>
     </style>
 
     <style name="Theme.ByYourSide" parent="Base.Theme.ByYourSide" />
