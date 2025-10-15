@@ -10,8 +10,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
-        >
+        android:fillViewport="true">
 
         <LinearLayout
             android:padding="24dp"
@@ -72,7 +71,7 @@
                     android:layout_height="wrap_content"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Nuovo: Selezione utente -->
+            <!-- Selezione utente -->
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -88,43 +87,73 @@
                     tools:ignore="LabelFor,SpeakableTextPresentCheck" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- NUOVO BLOCCO DATA -->
+            <!-- Blocco Data Attività -->
             <LinearLayout
-                android:id="@+id/datePickerContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="8dp">
 
                 <TextView
-                    android:id="@+id/textSelectedDate"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/dateSelection2"
-                    android:textSize="16sp"
-                    android:padding="8dp" />
+                    android:text="@string/date_text"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/black"
+                    android:layout_marginBottom="16dp" />
 
-                <Button
-                    android:id="@+id/buttonSelectDate"
-                    android:layout_width="wrap_content"
+                <!-- Data -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/white"
-                    android:text="@string/dateSelection"/>
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <TextView
+                        android:id="@+id/textSelectedDate"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/dateSelection2"
+                        android:textSize="16sp"
+                        android:padding="12dp"
+                        android:background="@drawable/edit_text_border"
+                        android:textColor="@color/black" />
+
+                    <Button
+                        android:id="@+id/buttonSelectDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/white"
+                        android:backgroundTint="@color/darkBrown"
+                        android:text="@string/dateSelection"
+                        android:layout_marginStart="8dp"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/date_text2"
+                    android:textSize="12sp"
+                    android:textColor="@color/gray"
+                    android:layout_marginBottom="0dp" />
             </LinearLayout>
-
-            <!-- Titolo + FAB -->
+            <!-- Titolo + FAB Sotto-attività -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="16dp">
 
                 <TextView
                     android:text="@string/subActivity"
                     android:textColor="@color/black"
                     android:textSize="18sp"
+                    android:textStyle="bold"
                     android:layout_width="0dp"
                     android:layout_weight="1"
                     android:layout_height="wrap_content" />
