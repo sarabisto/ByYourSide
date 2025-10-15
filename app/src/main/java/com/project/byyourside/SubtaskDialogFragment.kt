@@ -7,6 +7,7 @@ import android.app.Dialog
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,10 +15,12 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
+import androidx.core.content.edit
 
 class SubtaskDialogFragment(
     private val activityId: String,
@@ -140,7 +143,6 @@ class SubtaskDialogFragment(
         pickedUri = null
         previewRef = null
 
-        // NOTA: usiamo il tuo layout esistente
         val v = layoutInflater.inflate(R.layout.dialog_user_subtask_comment, null)
 
         val sp = v.findViewById<Spinner>(R.id.spSubtasks)
@@ -170,7 +172,7 @@ class SubtaskDialogFragment(
                 Toast.makeText(requireContext(), "Seleziona una sotto-attività.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val subId = currentSubtasks[pos].id
+            val (subtaskId, subtaskTitle) = currentSubtasks[pos]
             val comment = et.text?.toString()?.trim().orEmpty()
             if (comment.isEmpty()) {
                 Toast.makeText(requireContext(), "Scrivi un commento.", Toast.LENGTH_SHORT).show()
@@ -179,7 +181,7 @@ class SubtaskDialogFragment(
 
             val uri = pickedUri
             if (uri == null) {
-                saveUserComment(subId, comment, null) { dialog.dismiss() }
+                saveUserComment(activityId, subtaskId, subtaskTitle,comment,null) { dialog.dismiss() }
             } else {
                 val ref = storage.reference.child("comments_images/${UUID.randomUUID()}.jpg")
                 ref.putFile(uri)
@@ -188,7 +190,7 @@ class SubtaskDialogFragment(
                         ref.downloadUrl
                     }
                     .addOnSuccessListener { url ->
-                        saveUserComment(subId, comment, url.toString()) { dialog.dismiss() }
+                        saveUserComment(activityId, subtaskId, subtaskTitle,comment,url.toString()) { dialog.dismiss() }
                     }
                     .addOnFailureListener {
                         Toast.makeText(requireContext(), "Upload immagine fallito.", Toast.LENGTH_SHORT).show()
@@ -200,7 +202,9 @@ class SubtaskDialogFragment(
     }
 
     private fun saveUserComment(
+        activityId: String,
         subtaskId: String,
+        subtaskTitle: String,
         comment: String,
         imageUrl: String?,
         onDone: () -> Unit
@@ -215,6 +219,7 @@ class SubtaskDialogFragment(
         db.collection("subtasks").document(subtaskId)
             .update(updates)
             .addOnSuccessListener {
+                addNotificationToCaregiver(activityId, subtaskTitle)
                 Toast.makeText(requireContext(), "Commento inviato", Toast.LENGTH_SHORT).show()
                 onDone()
             }
@@ -224,6 +229,41 @@ class SubtaskDialogFragment(
     }
     // --------------------------------------------------------------------------------------------
 
+    private fun addNotificationToCaregiver(activityId: String, subtaskTitle: String) {
+        Log.e("Notifications", "INIZIO INVIO NOTIFICHE")
+        db.collection("activities").document(activityId).get()
+            .addOnSuccessListener { doc ->
+                val caregiverEmail = doc.getString("caregiverId")
+                val userEmail = auth.currentUser?.email ?: ""
+
+                if (caregiverEmail.isNullOrBlank()) {
+                    Log.e("Notifications", "CaregiverId mancante per activity $activityId")
+                    return@addOnSuccessListener
+                }
+
+                val notification = hashMapOf(
+                    "userId" to caregiverEmail,
+                    "title" to "Nuovo commento utente",
+                    "body" to "L'utente $userEmail ha commentato: \"$subtaskTitle\"",
+                    "type" to "user_subtask_comment",
+                    "activityId" to activityId,
+                    "read" to false,
+                    "timestamp" to Timestamp.now()
+                )
+
+                db.collection("notifications")
+                    .add(notification)
+                    .addOnSuccessListener {
+                        Log.d("Notifications", "Notifica (user->caregiver) creata")
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e("Notifications", "Errore creazione notifica: ${e.message}")
+                    }
+            }
+            .addOnFailureListener { e ->
+                Log.e("Notifications", "Errore lettura activity: ${e.message}")
+            }
+    }
     private fun requestLocationPermissions() {
         when {
             ContextCompat.checkSelfPermission(
@@ -284,7 +324,7 @@ class SubtaskDialogFragment(
                             val sp = requireContext()
                                 .getSharedPreferences("UserProgress", android.content.Context.MODE_PRIVATE)
                             val completed = sp.getInt("completedActivities", 0)
-                            sp.edit().putInt("completedActivities", completed + 1).apply()
+                            sp.edit { putInt("completedActivities", completed + 1) }
                         }
                 }
             }

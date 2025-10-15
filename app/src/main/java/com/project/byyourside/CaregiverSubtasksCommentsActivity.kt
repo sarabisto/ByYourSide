@@ -87,7 +87,6 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             }
     }
 
-    /** Dialog per INSERIRE/MODIFICARE commento + immagine opzionale */
     private fun showCommentDialog(activityId: String, sub: SubtaskUI) {
         pendingUri = null
         val v = LayoutInflater.from(this).inflate(R.layout.dialog_subtask_comment, null)
