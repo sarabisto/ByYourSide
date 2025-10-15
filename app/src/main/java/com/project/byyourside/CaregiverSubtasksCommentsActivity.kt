@@ -97,7 +97,7 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
         val btnPick = v.findViewById<Button>(R.id.btnDialogPickImage)
         val btnSubmit = v.findViewById<Button>(R.id.btnDialogSubmit)
 
-        // 🔸 Sezione per il commento dell’utente
+        // Sezione “commento utente”
         val userSection = v.findViewById<View>(R.id.layoutUserCommentSection)
         val tvUserBody = v.findViewById<TextView>(R.id.tvUserCommentBody)
         val btnOpenUserImage = v.findViewById<Button>(R.id.btnOpenUserImage)
@@ -108,7 +108,6 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
         if (!uText.isNullOrBlank() || !uImg.isNullOrBlank()) {
             userSection.visibility = View.VISIBLE
             tvUserBody.text = uText.orEmpty()
-
             if (!uImg.isNullOrBlank()) {
                 btnOpenUserImage.visibility = View.VISIBLE
                 btnOpenUserImage.setOnClickListener {
@@ -123,7 +122,7 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             userSection.visibility = View.GONE
         }
 
-        // 🔸 Dati del caregiver
+        // Dati caregiver
         tvTitle.text = sub.title
         etComment.setText(sub.caregiverComment ?: "")
         ivPreview.visibility = View.GONE
@@ -143,12 +142,18 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             val uri = pendingUri
             if (uri == null) {
                 saveSubtaskComment(sub.id, comment, null) {
-                    dialog.dismiss(); loadSubtasks(activityId) { }
+                    // notifica all’utente
+                    addNotificationToUser(activityId, sub.id, sub.title)
+                    dialog.dismiss()
+                    loadSubtasks(activityId) { }
                 }
             } else {
                 uploadCommentImage(uri) { url ->
                     saveSubtaskComment(sub.id, comment, url) {
-                        dialog.dismiss(); loadSubtasks(activityId) { }
+                        // notifica all’utente
+                        addNotificationToUser(activityId, sub.id, sub.title)
+                        dialog.dismiss()
+                        loadSubtasks(activityId) { }
                     }
                 }
             }
@@ -193,7 +198,12 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             }
     }
 
-    private fun saveSubtaskComment(subtaskId: String, comment: String, imageUrl: String?, onOk: () -> Unit) {
+    private fun saveSubtaskComment(
+        subtaskId: String,
+        comment: String,
+        imageUrl: String?,
+        onOk: () -> Unit
+    ) {
         val updates = hashMapOf<String, Any>(
             "caregiverComment" to comment,
             "caregiverLastFeedbackAt" to System.currentTimeMillis(),
@@ -209,6 +219,41 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             }
             .addOnFailureListener {
                 Toast.makeText(this, "Errore salvataggio", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    /** Crea una notifica per l’UTENTE (destinatario) quando il caregiver commenta una sotto-attività */
+    private fun addNotificationToUser(activityId: String, subtaskId: String, subtaskTitle: String) {
+        FirebaseFirestore.getInstance().collection("activities").document(activityId).get()
+            .addOnSuccessListener { act ->
+                val userId = act.getString("userId")
+                if (userId.isNullOrBlank()) {
+                    android.util.Log.e("Notifications", "userId mancante su activity $activityId")
+                    return@addOnSuccessListener
+                }
+
+                val notification = hashMapOf(
+                    "userId" to userId,
+                    "title" to "Nuovo commento del caregiver",
+                    "body" to "Sotto-attività: $subtaskTitle",
+                    "type" to "subtask_comment_from_caregiver",
+                    "activityId" to activityId,
+                    "subtaskId" to subtaskId,
+                    "read" to false,
+                    "timestamp" to com.google.firebase.Timestamp.now()
+                )
+
+                FirebaseFirestore.getInstance().collection("notifications")
+                    .add(notification)
+                    .addOnSuccessListener {
+                        android.util.Log.d("Notifications", "Caregiver→User notifica creata")
+                    }
+                    .addOnFailureListener {
+                        android.util.Log.e("Notifications", "Errore notifica caregiver→user: ${it.message}")
+                    }
+            }
+            .addOnFailureListener {
+                android.util.Log.e("Notifications", "Errore get activity: ${it.message}")
             }
     }
 }

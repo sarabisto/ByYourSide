@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.DialogFragment
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
@@ -76,7 +77,7 @@ class UserSubtaskCommentDialogFragment : DialogFragment() {
                 Toast.makeText(ctx, "Seleziona una sotto-attività.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val (subtaskId, _) = subtasks[pos]
+            val (subtaskId, subtaskTitle) = subtasks[pos]
             val comment = et.text?.toString()?.trim().orEmpty()
             if (comment.isEmpty()) {
                 Toast.makeText(ctx, "Scrivi un commento.", Toast.LENGTH_SHORT).show()
@@ -85,7 +86,7 @@ class UserSubtaskCommentDialogFragment : DialogFragment() {
 
             val uri = pickedUri
             if (uri == null) {
-                saveComment(subtaskId, comment, null)
+                saveComment(activityId, subtaskId, subtaskTitle, comment, null)
             } else {
                 val ref = storage.reference.child("comments_images/${UUID.randomUUID()}.jpg")
                 ref.putFile(uri)
@@ -94,7 +95,7 @@ class UserSubtaskCommentDialogFragment : DialogFragment() {
                         ref.downloadUrl
                     }
                     .addOnSuccessListener { url ->
-                        saveComment(subtaskId, comment, url.toString())
+                        saveComment(activityId, subtaskId, subtaskTitle, comment, url.toString())
                     }
                     .addOnFailureListener {
                         Toast.makeText(ctx, "Upload immagine fallito.", Toast.LENGTH_SHORT).show()
@@ -105,11 +106,17 @@ class UserSubtaskCommentDialogFragment : DialogFragment() {
         return AlertDialog.Builder(ctx)
             .setTitle(getString(R.string.commenta))
             .setView(v)
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton("Chiudi", null) // <-- etichetta "Chiudi"
             .create()
     }
 
-    private fun saveComment(subtaskId: String, comment: String, imageUrl: String?) {
+    private fun saveComment(
+        activityId: String,
+        subtaskId: String,
+        subtaskTitle: String,
+        comment: String,
+        imageUrl: String?
+    ) {
         val updates = hashMapOf<String, Any>(
             "userComment" to comment,
             "userCommentBy" to (auth.currentUser?.email ?: ""),
@@ -121,10 +128,48 @@ class UserSubtaskCommentDialogFragment : DialogFragment() {
             .update(updates)
             .addOnSuccessListener {
                 Toast.makeText(requireContext(), "Commento inviato", Toast.LENGTH_SHORT).show()
+                // 👉 dopo il salvataggio, crea la notifica per il caregiver
+                addNotificationToCaregiver(activityId, subtaskTitle)
                 dismiss()
             }
             .addOnFailureListener {
                 Toast.makeText(requireContext(), "Errore salvataggio", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    /** Crea la notifica per il caregiver proprietario di questa activity */
+    private fun addNotificationToCaregiver(activityId: String, subtaskTitle: String) {
+        db.collection("activities").document(activityId).get()
+            .addOnSuccessListener { doc ->
+                val caregiverEmail = doc.getString("caregiverId")
+                val userEmail = auth.currentUser?.email ?: ""
+
+                if (caregiverEmail.isNullOrBlank()) {
+                    android.util.Log.e("Notifications", "CaregiverId mancante per activity $activityId")
+                    return@addOnSuccessListener
+                }
+
+                val notification = hashMapOf(
+                    "userId" to caregiverEmail, // <- destinatario: caregiver
+                    "title" to "Nuovo commento utente",
+                    "body" to "L'utente $userEmail ha commentato: \"$subtaskTitle\"",
+                    "type" to "user_subtask_comment",
+                    "activityId" to activityId,
+                    "read" to false,
+                    "timestamp" to Timestamp.now()
+                )
+
+                db.collection("notifications")
+                    .add(notification)
+                    .addOnSuccessListener {
+                        android.util.Log.d("Notifications", "Notifica (user->caregiver) creata")
+                    }
+                    .addOnFailureListener { e ->
+                        android.util.Log.e("Notifications", "Errore creazione notifica: ${e.message}")
+                    }
+            }
+            .addOnFailureListener { e ->
+                android.util.Log.e("Notifications", "Errore lettura activity: ${e.message}")
             }
     }
 }
