@@ -48,6 +48,7 @@
         <activity android:name=".OverdueActivitiesActivity" />
         <activity android:name=".CaregiverSubtasksActivity" />
         <activity android:name=".CaregiverSubtasksCommentsActivity" />
+        <activity android:name=".UserSubtaskCommentActivity" />
 
         <service
             android:name=".MyFirebaseMessagingService"
