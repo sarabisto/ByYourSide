@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:background="#FAF7FD"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="20dp"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:background="#FAF7FD">
 
+    <!-- Titolo (nome sub-attività) -->
     <TextView
         android:id="@+id/tvDialogTitle"
         android:layout_width="match_parent"
@@ -13,6 +14,7 @@
         android:textStyle="bold"
         android:textSize="18sp" />
 
+    <!-- Input commento del caregiver -->
     <EditText
         android:id="@+id/etDialogComment"
         android:layout_width="match_parent"
@@ -22,6 +24,7 @@
         android:minLines="3"
         android:layout_marginTop="10dp" />
 
+    <!-- Preview immagine che il caregiver seleziona -->
     <ImageView
         android:id="@+id/ivDialogPreview"
         android:layout_width="match_parent"
@@ -30,10 +33,11 @@
         android:scaleType="centerCrop"
         android:visibility="gone" />
 
+    <!-- Azioni: aggiungi immagine / invia -->
     <LinearLayout
-        android:orientation="horizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="horizontal"
         android:layout_marginTop="12dp">
 
         <Button
@@ -50,7 +54,48 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
+            android:backgroundTint="@color/darkBrown"
             android:text="@string/caregiver_review_submit"
             android:textColor="@android:color/white" />
     </LinearLayout>
+
+    <!-- SEZIONE SOLO LETTURA: commento lasciato dall'utente (se presente) -->
+    <LinearLayout
+        android:id="@+id/layoutUserCommentSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="16dp"
+        android:padding="10dp"
+        android:background="#F5F1EE"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvUserCommentTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/user_comment_title"
+            android:textStyle="bold"
+            android:textColor="#5A2A10"
+            android:textSize="15sp"/>
+
+        <TextView
+            android:id="@+id/tvUserCommentBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#333333"
+            android:textSize="14sp"
+            android:text="" />
+
+        <ImageView
+            android:id="@+id/ivUserCommentImage"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginTop="8dp"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            android:contentDescription="@string/user_comment_image" />
+    </LinearLayout>
+
 </LinearLayout>

@@ -77,7 +77,9 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
                         isCompleted = d.getBoolean("isCompleted") ?: false,
                         imageUrl = d.getString("imageUrl"),
                         caregiverComment = d.getString("caregiverComment"),
-                        caregiverCommentImageUrl = d.getString("caregiverCommentImageUrl")
+                        caregiverCommentImageUrl = d.getString("caregiverCommentImageUrl"),
+                        userComment = d.getString("userComment"),
+                        userCommentImageUrl = d.getString("userCommentImageUrl")
                     )
                 }
                 adapter.submitList(list)
@@ -94,6 +96,31 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
         val ivPreview = v.findViewById<ImageView>(R.id.ivDialogPreview)
         val btnPick = v.findViewById<Button>(R.id.btnDialogPickImage)
         val btnSubmit = v.findViewById<Button>(R.id.btnDialogSubmit)
+        val userSection = v.findViewById<View>(R.id.layoutUserCommentSection)
+        val tvUserBody  = v.findViewById<TextView>(R.id.tvUserCommentBody)
+        val ivUserImg   = v.findViewById<ImageView>(R.id.ivUserCommentImage)
+
+        val uText = sub.userComment
+        val uImg  = sub.userCommentImageUrl
+
+        if (!uText.isNullOrBlank() || !uImg.isNullOrBlank()) {
+            userSection.visibility = View.VISIBLE
+            tvUserBody.text = uText.orEmpty()
+
+            if (!uImg.isNullOrBlank()) {
+                ivUserImg.visibility = View.VISIBLE
+                // Se usi Glide/Picasso, puoi caricare l’anteprima; altrimenti apri fullscreen al tap:
+                ivUserImg.setOnClickListener {
+                    val i = Intent(this, FullscreenImageActivity::class.java)
+                    i.putExtra("imageUrl", uImg)
+                    startActivity(i)
+                }
+            } else {
+                ivUserImg.visibility = View.GONE
+            }
+        } else {
+            userSection.visibility = View.GONE
+        }
 
         tvTitle.text = sub.title
         etComment.setText(sub.caregiverComment ?: "")
