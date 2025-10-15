@@ -137,7 +137,14 @@
     <string name="add_optional_image">Immagine</string>
     <string name="subtask_image">Immagine della sotto-attività</string>
     <string name="view_comment">Visualizza commento</string>
-    <string name="add_comment">Commenti</string>
+    <string name="add_comment">Commenta</string>
+    <string name="date_text">Data Attività (Facoltativo)</string>
+    <string name="date_text2">Se non selezioni una data, l\'attività sarà disponibile immediatamente</string>
+    <string name="allarm_text">Allarme (Facoltativo)</string>
+    <string name="allarm_text2">Seleziona l\'orario per l\'allarme:</string>
+    <string name="select_hour">Orario non impostato (Default: 9:00)</string>
+    <string name="button_hour_text">Imposta Ora</string>
+    <string name="description_allarm">• Con data: notifica all\'orario scelto (default 9:00)\n• Senza data: notifica dopo 1 minuto</string>
     <string name="commenta">Commenta</string>
     <string name="scegli_sottoattivita">Scegli una sotto-attività</string>
     <string name="scrivi_un_commento">Scrivi un commento…</string>
