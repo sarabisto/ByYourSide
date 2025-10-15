@@ -139,7 +139,7 @@
     <string name="view_comment">Visualizza commento</string>
     <string name="add_comment">Commenta</string>
     <string name="date_text">Data Attività (Facoltativo)</string>
-    <string name="date_text2">Se non selezioni una data, l\'attività sarà disponibile immediatamente</string>
+    <string name="date_text2">Se non selezioni una data, l\'attività sarà disponibile tutti i giorni</string>
     <string name="allarm_text">Allarme (Facoltativo)</string>
     <string name="allarm_text2">Seleziona l\'orario per l\'allarme:</string>
     <string name="select_hour">Orario non impostato (Default: 9:00)</string>
@@ -152,5 +152,4 @@
     <string name="invia">Invia</string>
     <string name="user_comment_title">Commento utente:</string>
     <string name="user_comment_image">Immagine del commento utente</string>
-
 </resources>
