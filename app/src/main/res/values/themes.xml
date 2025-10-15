@@ -1,5 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base application theme -->
+
+    <!--  Tema base dell’app -->
     <style name="Base.Theme.ByYourSide" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Colori di testo e accenti -->
         <item name="android:textColorPrimary">#000000</item>
@@ -12,16 +14,38 @@
         <item name="colorControlActivated">@color/lightBrown</item>
         <item name="colorOnSurface">@color/black</item>
 
-        <!-- 🎨 Colore di sfondo globale -->
+        <!--  Colore di sfondo globale -->
         <item name="android:windowBackground">@color/app_background</item>
         <item name="colorSurface">@color/app_background</item>
         <item name="colorSurfaceContainer">@color/app_background</item>
-
-        <!-- Per eliminare qualunque tinta viola/lilla di default -->
         <item name="colorSurfaceVariant">@color/app_background</item>
         <item name="colorSurfaceBright">@color/app_background</item>
         <item name="colorSurfaceDim">@color/app_background</item>
+
+        <!-- Forza NavigationView e BottomNav allo sfondo app -->
+        <item name="navigationViewStyle">@style/App.NavigationView</item>
     </style>
 
+    <!-- NavigationView -->
+    <style name="App.NavigationView" parent="Widget.Material3.NavigationView">
+        <item name="android:background">@color/app_background</item>
+        <item name="itemShapeFillColor">@android:color/transparent</item>
+        <item name="itemRippleColor">@android:color/transparent</item>
+        <item name="itemIconTint">@color/black</item>
+        <item name="itemTextColor">@color/black</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- BottomNavigationView -->
+    <style name="App.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/lightBrown</item>
+        <item name="itemRippleColor">@android:color/transparent</item>
+        <item name="itemIconTint">@color/black</item>
+        <item name="itemTextColor">@color/black</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- Tema finale -->
     <style name="Theme.ByYourSide" parent="Base.Theme.ByYourSide" />
+
 </resources>

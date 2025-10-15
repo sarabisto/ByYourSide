@@ -9,7 +9,9 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@color/app_background">
+
 
         <TextView
             android:id="@+id/greetingText"
@@ -39,6 +41,7 @@
             android:id="@+id/bottom_navigation"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:background="@color/app_background"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:menu="@menu/bottom_nav_menu"
@@ -71,6 +74,7 @@
         android:layout_gravity="start"
         android:fitsSystemWindows="true"
         android:paddingTop="64dp"
+        android:background="@color/app_background"
         app:headerLayout="@layout/navigation_header"
         app:menu="@menu/navigation_menu" />
 
