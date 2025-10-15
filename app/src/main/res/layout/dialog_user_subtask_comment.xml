@@ -3,8 +3,7 @@
     android:padding="20dp"
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="#FAF7FD">
+    android:layout_height="wrap_content">
 
     <!-- Toggle / scelta sotto-attività -->
     <TextView
