@@ -153,5 +153,11 @@
     <string name="user_comment_title">Commento utente:</string>
     <string name="user_comment_image">Immagine del commento utente</string>
     <string name="user_open_image">Visualizza immagine</string>
+    <string name="changePassword">Cambia password</string>
+    <string name="currentPassword">Password attuale</string>
+    <string name="newPassword">Nuova password</string>
+    <string name="confirmNewPassword">Conferma nuova password</string>
+    <string name="save">Salva</string>
+    <string name="cancel">Annulla</string>
 
 </resources>
