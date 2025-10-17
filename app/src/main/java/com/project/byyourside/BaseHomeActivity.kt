@@ -152,7 +152,9 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                     true
                 }
                 R.id.action_ongoing_activities -> {
-                    startActivity(Intent(this, OngoingActivitiesActivity::class.java))
+                    if (currentUserType == "User") {
+                        startActivity(Intent(this, OngoingActivitiesActivity::class.java))
+                    }
                     true
                 }
                 else -> false
@@ -220,6 +222,8 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                     greetingText.text = getString(R.string.greeting_message, currentUserName)
 
                     currentUserType = document.getString("userType") ?: "user"
+                    // Mostra "Attività in corso" solo agli utenti (non ai caregiver)
+                    navigationView.menu.findItem(R.id.action_ongoing_activities)?.isVisible = (currentUserType == "User")
                     searchMenuItem?.title = if (currentUserType == "User") "Cerca Caregiver" else "Cerca Utente"
 
                     nameSurnameText.text = getString(R.string.full_name_format, currentUserName, currentUserSurname)
