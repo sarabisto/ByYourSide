@@ -8,7 +8,12 @@
         android:icon="@drawable/search_24px"
         app:showAsAction="never"/>
 
-    <!-- NEW -->
+    <item
+        android:id="@+id/action_ongoing_activities"
+        android:title="@string/ongoingActivities"
+        android:icon="@drawable/checked_2_svgrepo_com"
+        app:showAsAction="never" />
+
     <item
         android:id="@+id/action_change_password"
         android:title="@string/changePassword"

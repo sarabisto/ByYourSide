@@ -160,5 +160,8 @@
     <string name="confirmNewPassword">Conferma nuova password</string>
     <string name="save">Salva</string>
     <string name="cancel">Annulla</string>
+    <string name="ongoingActivities">Attività in corso</string>
+    <string name="noOngoing">Nessuna attività in corso</string>
+    <string name="noDate">Senza data</string>
 
 </resources>

@@ -151,6 +151,10 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                     startActivity(Intent(this, ChangePasswordActivity::class.java))
                     true
                 }
+                R.id.action_ongoing_activities -> {
+                    startActivity(Intent(this, OngoingActivitiesActivity::class.java))
+                    true
+                }
                 else -> false
             }
         }
