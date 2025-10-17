@@ -122,6 +122,12 @@ abstract class BaseHomeActivity: AppCompatActivity() {
     private fun navigationListener(){
         navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
+                R.id.action_set_alarms -> {
+                    startActivity(Intent(this, AlarmSchedulerActivity::class.java).apply {
+                        putExtra("MANUAL_MODE", true)
+                    })
+                    true
+                }
                 R.id.action_logout -> {
                     logoutUser()
                     true
@@ -456,6 +462,12 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                 unreadNotificationsBadge.isVisible = false
             }
         }
+    }
+
+    protected fun showSetAlarmsMenuItem(show: Boolean) {
+        val menu = navigationView.menu
+        val setAlarmsMenuItem = menu.findItem(R.id.action_set_alarms)
+        setAlarmsMenuItem?.isVisible = show
     }
 
     private fun startRevocationListener() {

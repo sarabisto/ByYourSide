@@ -16,8 +16,16 @@
         app:showAsAction="never"/>
 
     <item
+        android:id="@+id/action_set_alarms"
+        android:icon="@drawable/ic_allarm"
+        android:title="@string/text_alarm"
+        app:showAsAction="never"
+        />
+
+    <item
         android:id="@+id/action_logout"
         android:title="@string/logout"
         android:icon="@drawable/logout_24px"
-        app:showAsAction="never"/>
+        app:showAsAction="never"
+        />
 </menu>

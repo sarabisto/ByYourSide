@@ -31,6 +31,8 @@ class HomeUser : BaseHomeActivity() {
         setupDaysRecyclerView()
         setupCalendar()
         checkPendingAlarms()
+        showSetAlarmsMenuItem(true)
+
 
         // Apertura schermata "Completate"
         findViewById<View>(R.id.btnOpenCompleted).setOnClickListener {

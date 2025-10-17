@@ -16,6 +16,7 @@ class HomeCaregiver: BaseHomeActivity(){
     private lateinit var utentiAdapter: UserCardAdapter
 
     override fun setupSpecificViews() {
+        showSetAlarmsMenuItem(false)
         setupAddActivity()
         setupCardUsers()
     }

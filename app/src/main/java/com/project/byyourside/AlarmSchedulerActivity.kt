@@ -4,6 +4,7 @@ package com.project.byyourside
 import android.app.TimePickerDialog
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -26,12 +27,15 @@ class AlarmSchedulerActivity: AppCompatActivity() {
     private val pendingActivities = mutableListOf<Activity>()
     private lateinit var  alarmScheduler: ActivityAlarmScheduler
 
+    private var isManualMode = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_alarm_scheduler)
 
-        alarmScheduler = ActivityAlarmScheduler(this)
+        isManualMode = intent.getBooleanExtra("MANUAL_MODE", false)
 
+        alarmScheduler = ActivityAlarmScheduler(this)
 
         initViews()
         loadPendingActivities()
@@ -45,6 +49,10 @@ class AlarmSchedulerActivity: AppCompatActivity() {
         buttonScheduleAll = findViewById(R.id.buttonScheduleAll)
         buttonSkip = findViewById(R.id.buttonSkip)
 
+        if (isManualMode) {
+            buttonSkip.visibility = View.GONE
+        }
+
         adapter = PendingAlarmsAdapter { activity, time ->
             showTimePickerForActivity(activity, time)
         }
@@ -54,11 +62,19 @@ class AlarmSchedulerActivity: AppCompatActivity() {
 
     private fun loadPendingActivities() {
         currentUser?.email?.let { userEmail ->
-            db.collection("activities")
-                .whereEqualTo("userId", userEmail)
-                .whereEqualTo("alarmPending", true)
-                .whereEqualTo("isCompleted", false)
-                .get()
+            val query = if (isManualMode) {
+                db.collection("activities")
+                    .whereEqualTo("userId", userEmail)
+                    .whereEqualTo("isCompleted", false)
+                    .whereIn("alarmPending", listOf(true, false))
+                    .whereEqualTo("alarmSkipped", true)
+            }else{
+                db.collection("activities")
+                    .whereEqualTo("userId", userEmail)
+                    .whereEqualTo("alarmPending", true)
+                    .whereEqualTo("isCompleted", false)
+            }
+                query.get()
                 .addOnSuccessListener { documents ->
                     pendingActivities.clear()
                     documents.forEach { doc ->
@@ -67,7 +83,10 @@ class AlarmSchedulerActivity: AppCompatActivity() {
                             title = doc.getString("title") ?: "",
                             description = doc.getString("description") ?: "",
                             scheduledDate = doc.getString("scheduledDate"),
-                            alarmTime = doc.getString("alarmTime") ?: "09:00"
+                            alarmTime = doc.getString("alarmTime") ?: "",
+                            isCompleted = doc.getBoolean("isCompleted") ?: false,
+                            alarmPending = doc.getBoolean("alarmPending") ?: true,
+                            alarmSkipped = doc.getBoolean("alarmSkipped") ?: false
                         )
                         pendingActivities.add(activity)
                     }
@@ -91,7 +110,11 @@ class AlarmSchedulerActivity: AppCompatActivity() {
         }
 
         buttonSkip.setOnClickListener {
-            markAllAsSkipped()
+            if (isManualMode) {
+                finish()
+            } else {
+                markAllAsSkipped()
+            }
         }
     }
 
@@ -126,7 +149,8 @@ class AlarmSchedulerActivity: AppCompatActivity() {
                 .update(
                     "alarmPending", false,
                     "alarmScheduled", true,
-                    "alarmTime", alarmTime
+                    "alarmTime", alarmTime,
+                    "alarmSkipped" to false
                 )
                 .addOnSuccessListener {
                     Toast.makeText(this, "Allarme schedulato per ${activity.title}", Toast.LENGTH_SHORT).show()
@@ -175,7 +199,10 @@ class AlarmSchedulerActivity: AppCompatActivity() {
         val batch = db.batch()
         pendingActivities.forEach { activity ->
             val docRef = db.collection("activities").document(activity.id)
-            batch.update(docRef, "alarmPending", false)
+            batch.update(docRef,
+                "alarmPending", false,
+                "alarmSkipped", true
+            )
         }
 
         batch.commit()
