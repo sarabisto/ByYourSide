@@ -163,5 +163,10 @@
     <string name="ongoingActivities">Attività in corso</string>
     <string name="noOngoing">Nessuna attività in corso</string>
     <string name="noDate">Senza data</string>
+    <string name="close">Chiudi</string>
+    <string name="skip">Salta</string>
+    <string name="scheduleAll">Schedula Tutti</string>
+    <string name="textAlarm">Seleziona gli orari per gli allarmi delle nuove attività:</string>
+    <string name="titleAlarm">Schedulazione Allarmi</string>
 
 </resources>

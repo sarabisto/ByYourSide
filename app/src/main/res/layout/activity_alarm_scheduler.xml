@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Schedulazione Allarmi"
+        android:text="@string/titleAlarm"
         android:textSize="24sp"
         android:textStyle="bold"
         android:gravity="center"
@@ -19,7 +19,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Seleziona gli orari per gli allarmi delle nuove attività:"
+        android:text="@string/text_alarm"
         android:textSize="16sp"
         android:layout_marginBottom="16dp"
         android:textColor="@color/black" />
@@ -41,7 +41,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Schedula Tutti"
+            android:text="@string/scheduleAll"
             android:textColor="@color/white"
             android:backgroundTint="@color/darkBrown"
             android:layout_marginEnd="8dp" />
@@ -51,7 +51,18 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Salta"
+            android:text="@string/skip"
+            android:textColor="@color/black"
+            android:backgroundTint="@color/lightBrown"
+            android:layout_marginStart="8dp" />
+
+        <Button
+            android:id="@+id/buttonClose"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/close"
+            android:visibility="gone"
             android:textColor="@color/black"
             android:backgroundTint="@color/lightBrown"
             android:layout_marginStart="8dp" />
