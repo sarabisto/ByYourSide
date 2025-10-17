@@ -17,8 +17,8 @@ class GamificationActivity : AppCompatActivity() {
     private lateinit var unlockedIconsGrid: GridView
     private lateinit var sharedPreferences: SharedPreferences
 
-    private val badgeThreshold = 50
-    private val profileThreshold = 15
+    private val badgeThreshold = 10
+    private val profileThreshold = 1
 
     // Drawable locali disponibili
     private val iconImages = listOf(
