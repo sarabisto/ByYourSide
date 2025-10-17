@@ -1,57 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF7FD">
+    android:background="#FAF7FD"
+    android:orientation="vertical"
+    android:padding="16dp">
 
-    <!-- header -->
-    <TextView
-        android:id="@+id/tvTitleCompleted"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/completed_activities_title"
-        android:textStyle="bold"
-        android:textSize="20sp"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginStart="20dp"/>
+    <!-- HEADER: titolo + back a destra -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-    <ImageButton
-        android:id="@+id/btnBackCompleted"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/ic_back"
-        android:contentDescription="@string/go_back"
-        app:layout_constraintTop_toTopOf="@id/tvTitleCompleted"
-        app:layout_constraintBottom_toBottomOf="@id/tvTitleCompleted"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginEnd="12dp"/>
+        <TextView
+            android:id="@+id/tvTitleCompleted"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/completed_activities_title"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnBackCompleted"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
-    <!-- elenco -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewCompleted"
-        android:layout_width="0dp"
+        <ImageButton
+            android:id="@+id/btnBackCompleted"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_back"
+            android:contentDescription="@string/go_back"
+            android:padding="4dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvTitleCompleted"
+            app:layout_constraintBottom_toBottomOf="@id/tvTitleCompleted" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- CONTENUTO: lista + empty centrato -->
+    <FrameLayout
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        app:layout_constraintTop_toBottomOf="@id/tvTitleCompleted"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        android:layout_weight="1">
 
-    <TextView
-        android:id="@+id/tvEmpty"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/no_completed"
-        android:layout_marginTop="32dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/tvTitleCompleted"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginStart="20dp"/>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerViewCompleted"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="@string/noActivities"
+            android:visibility="gone" />
+    </FrameLayout>
+
+</LinearLayout>

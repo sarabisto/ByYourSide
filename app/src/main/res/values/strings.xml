@@ -168,5 +168,6 @@
     <string name="scheduleAll">Schedula Tutti</string>
     <string name="textAlarm">Seleziona gli orari per gli allarmi delle nuove attività:</string>
     <string name="titleAlarm">Schedulazione Allarmi</string>
+    <string name="noActivities">Nessuna attività in corso</string>
 
 </resources>
