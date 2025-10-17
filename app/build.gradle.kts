@@ -67,4 +67,4 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     //mappe
     implementation("org.osmdroid:osmdroid-android:6.1.17")
-}
+    implementation("com.google.firebase:firebase-functions-ktx:20.4.0")}

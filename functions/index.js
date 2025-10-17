@@ -9,9 +9,10 @@
 
 const {onSchedule} = require("firebase-functions/v2/scheduler");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
-const {onRequest} = require("firebase-functions/v2/https");
+//const {onRequest} = require("firebase-functions/v2/https");
 const {setGlobalOptions} = require("firebase-functions/v2");
 const logger = require("firebase-functions/logger");
+const {onRequest, onCall, HttpsError} = require("firebase-functions/v2/https");
 
 // For cost control, you can set the maximum number of containers that can be
 // running at the same time. This helps mitigate the impact of unexpected
@@ -216,6 +217,38 @@ exports.sendChatNotification = onDocumentCreated(
       console.error("Errore nell'invio della notifica:", error);
       return;
     }
+  }
+);
+
+exports.revokeTokens = onCall(
+  { region: "europe-west1" },
+  async (request) => {
+    // Deve essere autenticato
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Login richiesto.");
+    }
+
+    const callerUid = request.auth.uid;
+    const targetUid = request.data?.uid;
+
+    // Permetti all’utente di revocare SOLO i propri token
+    if (!targetUid || targetUid !== callerUid) {
+      throw new HttpsError("permission-denied", "UID non valido.");
+    }
+
+    await admin.auth().revokeRefreshTokens(targetUid);
+
+    // (opzionale) traccia su Firestore quando è avvenuta la revoca
+    try {
+      await db.collection("authRevocations").doc(targetUid).set({
+        revokedAt: admin.firestore.FieldValue.serverTimestamp(),
+      }, { merge: true });
+    } catch (e) {
+      // non bloccare la funzione per errori secondari
+      logger.warn("Impossibile salvare il log di revoca:", e);
+    }
+
+    return { ok: true, uid: targetUid };
   }
 );
 

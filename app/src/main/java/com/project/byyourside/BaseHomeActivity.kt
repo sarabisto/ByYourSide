@@ -34,14 +34,18 @@ abstract class BaseHomeActivity: AppCompatActivity() {
     private var currentUserSurname: String? = null
     private val db = FirebaseFirestore.getInstance()
     private val currentUserEmail = FirebaseAuth.getInstance().currentUser?.email?:""
+    private var revocationListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(getLayoutResource())
+        forceTokenRefreshOrLogout()
+        startRevocationListener()
 
         setupCommonViews()
         requestNotificationPermission()
         setupSpecificViews()
+
     }
 
     abstract fun getLayoutResource(): Int
@@ -141,6 +145,10 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                             putExtra("surname", currentUserSurname)
                         })
                     }
+                    true
+                }
+                R.id.action_change_password -> {
+                    startActivity(Intent(this, ChangePasswordActivity::class.java))
                     true
                 }
                 else -> false
@@ -462,15 +470,68 @@ abstract class BaseHomeActivity: AppCompatActivity() {
         setAlarmsMenuItem?.isVisible = show
     }
 
+    private fun startRevocationListener() {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        revocationListener?.remove()
+        revocationListener = db
+            .collection("authRevocations")
+            .document(user.uid)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null || !snapshot.exists()) return@addSnapshotListener
+
+                val revokedAtTs = snapshot.getTimestamp("revokedAt") ?: return@addSnapshotListener
+                val revokedAtSeconds = revokedAtTs.seconds
+
+                // Leggi il token attuale (senza forzare refresh) per confrontare l'auth_time
+                user.getIdToken(false).addOnSuccessListener { result ->
+                    val authTimeClaim = result.claims["auth_time"]
+                    val authTimeSeconds: Long = when (authTimeClaim) {
+                        is Long -> authTimeClaim
+                        is Int -> authTimeClaim.toLong()
+                        is Double -> authTimeClaim.toLong()
+                        is String -> authTimeClaim.toLongOrNull() ?: 0L
+                        else -> 0L
+                    }
+
+                    // Se la revoca è successiva all'emissione del token => sessione vecchia => logout
+                    val mustLogout = revokedAtSeconds >= authTimeSeconds
+                    if (mustLogout) {
+                        FirebaseAuth.getInstance().signOut()
+                        startActivity(Intent(this, Login::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        })
+                        finish()
+                    }
+                    // Altrimenti: token più recente della revoca => utente ha già rifatto login => resta dentro.
+                }
+            }
+    }
+
+    private fun forceTokenRefreshOrLogout() {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        // Forza un refresh del token: se è stato revocato lato server, qui fallisce
+        user.getIdToken(true)
+            .addOnFailureListener {
+                // token invalidato → logout e vai al Login
+                FirebaseAuth.getInstance().signOut()
+                startActivity(Intent(this, Login::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+                finish()
+            }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         activeUnreadListeners.values.forEach { it.remove() }
         activeUnreadListeners.clear()
         notificationsListener?.remove()
+        revocationListener?.remove()
     }
 
     override fun onResume(){
         super.onResume()
+        forceTokenRefreshOrLogout()
         updateUnreadBadge()
         updateNotificationBadge()
         refreshHeaderProfileIcon()
