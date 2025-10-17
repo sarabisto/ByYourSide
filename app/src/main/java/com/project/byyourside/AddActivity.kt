@@ -472,7 +472,7 @@ class AddActivity : AppCompatActivity() {
                 "endTime" to "",
                 "alarmScheduled" to false,
                 "alarmPending" to true,
-                "alarmTime" to ""
+                "alarmTime" to "09:00"
             )
             if(activityData["scheduledDate"] != null){
                 activityData["deadlineNotificationSent"] = false

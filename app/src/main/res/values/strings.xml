@@ -160,5 +160,10 @@
     <string name="confirmNewPassword">Conferma nuova password</string>
     <string name="save">Salva</string>
     <string name="cancel">Annulla</string>
+    <string name="close">Chiudi</string>
+    <string name="skip">Salta</string>
+    <string name="scheduleAll">Schedula Tutti</string>
+    <string name="textAlarm">Seleziona gli orari per gli allarmi delle nuove attività:</string>
+    <string name="titleAlarm">Schedulazione Allarmi</string>
 
 </resources>
