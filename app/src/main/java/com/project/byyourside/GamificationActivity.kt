@@ -8,6 +8,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import java.time.LocalDate
 
 class GamificationActivity : AppCompatActivity() {
 
@@ -17,8 +18,7 @@ class GamificationActivity : AppCompatActivity() {
     private lateinit var unlockedIconsGrid: GridView
     private lateinit var sharedPreferences: SharedPreferences
 
-    private val badgeThreshold = 10
-    private val profileThreshold = 1
+    private val badgeThreshold = 50
 
     // Drawable locali disponibili
     private val iconImages = listOf(
@@ -65,24 +65,28 @@ class GamificationActivity : AppCompatActivity() {
         badgeProgressText.text = getString(R.string.progressBarBadge, completed, nextBadgeGoal)
         badgeImage.setImageResource(getBadgeImage(badgeLevel))
 
-        // Sblocco icone profilo in base ai giorni reali
-        profileDaysText.text = getString(R.string.progressBarDays, days, profileThreshold)
-        // Esempi: 0–14 -> nessuna; 15–29 -> 1 icona; 30–44 -> 2 icone; ...
-        val unlockedCount = (days / profileThreshold) - 1
+        // Sblocco icone profilo: UNA al giorno (giorni non consecutivi)
+// - salvo quanti ne ho sbloccati in totale (unlockedIconsCount)
+// - salvo la data dell’ultimo sblocco (lastUnlockDate) in formato ISO (LocalDate.toString())
+// - se oggi non ho ancora sbloccato e ci sono ancora icone, ne sblocco una.
+
+        val unlockedCount = ensureDailyUnlock()
+
+        profileDaysText.text = "Icone sbloccate: $unlockedCount/${iconImages.size}"
 
         val iconsToShow = iconImages.mapIndexed { index, resId ->
-            if (index <= unlockedCount) resId else R.drawable.lock_svgrepo_com
+            if (index < unlockedCount) resId else R.drawable.lock_svgrepo_com
         }
 
         unlockedIconsGrid.adapter = ImageAdapter(this, iconsToShow)
         unlockedIconsGrid.setOnItemClickListener { _, _, position, _ ->
-            if (position <= unlockedCount) {
-                // Salvo localmente la scelta
+            if (position < unlockedCount) {
+                // Salvo localmente la scelta (immutato)
                 sharedPreferences.edit()
                     .putInt("selectedProfileImage", iconImages[position])
                     .apply()
 
-                // Salvo la chiave dell'icona nel documento UTENTE esistente (trovato per email)
+                // Salvo la chiave dell'icona nel documento UTENTE esistente (immutato)
                 val currentEmail = auth.currentUser?.email
                 if (currentEmail != null) {
                     db.collection("users")
@@ -119,6 +123,30 @@ class GamificationActivity : AppCompatActivity() {
 
         // --- SOLO PER DEBUG UNA TANTUM: chiama e poi commenta ---
         // resetUserProgress(clearProfileKey = true)
+    }
+
+    /**
+     * Sblocca automaticamente AL MASSIMO 1 icona per giorno.
+     * - Se oggi non è stato ancora fatto uno sblocco e ci sono icone disponibili, incrementa.
+     * - Ritorna il numero totale di icone sbloccate.
+     */
+    private fun ensureDailyUnlock(): Int {
+        val today = LocalDate.now().toString() // es. "2025-10-17"
+        val lastUnlockDate = sharedPreferences.getString("lastUnlockDate", null)
+        var unlocked = sharedPreferences.getInt("unlockedIconsCount", 0)
+
+        // Sblocca una nuova icona solo se:
+        // - oggi non ho ancora sbloccato
+        // - ci sono ancora icone bloccate
+        if (lastUnlockDate != today && unlocked < iconImages.size) {
+            unlocked += 1
+            sharedPreferences.edit()
+                .putInt("unlockedIconsCount", unlocked)
+                .putString("lastUnlockDate", today)
+                .apply()
+        }
+
+        return unlocked.coerceIn(0, iconImages.size)
     }
 
     private fun getBadgeImage(level: Int): Int {
