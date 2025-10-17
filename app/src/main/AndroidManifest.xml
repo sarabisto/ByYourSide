@@ -54,6 +54,7 @@
         <activity android:name=".AlarmSchedulerActivity" />
         <activity android:name=".ChangePasswordActivity" />
         <activity android:name=".OngoingActivitiesActivity" />
+        <activity android:name=".CaregiverExtrasActivity" />
 
         <service
             android:name=".MyFirebaseMessagingService"

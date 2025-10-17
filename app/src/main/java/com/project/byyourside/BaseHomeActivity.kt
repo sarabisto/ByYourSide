@@ -278,6 +278,9 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                                 }
                             }
                     }
+                    val bottomNav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)
+                    bottomNav.menu.findItem(R.id.nav_rewards)?.title =
+                        if (currentUserType == "User") getString(R.string.rewards_tab_title) else getString(R.string.extras_tab_title)
                 } else {
                     greetingText.text = getString(R.string.greeting_message, "Utente")
                 }
@@ -309,8 +312,11 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                     true
                 }
                 R.id.nav_rewards -> {
-                    val intent = Intent(this, GamificationActivity::class.java)
-                    startActivity(intent)
+                    if (currentUserType == "User") {
+                        startActivity(Intent(this, GamificationActivity::class.java))
+                    } else {
+                        startActivity(Intent(this, CaregiverExtrasActivity::class.java))
+                    }
                     true
                 }
                 else -> false

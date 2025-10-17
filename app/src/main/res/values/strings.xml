@@ -169,5 +169,11 @@
     <string name="textAlarm">Seleziona gli orari per gli allarmi delle nuove attività:</string>
     <string name="titleAlarm">Schedulazione Allarmi</string>
     <string name="noActivities">Nessuna attività in corso</string>
+    <string name="rewards_tab_title">Premi</string>
+    <string name="extras_tab_title">Extra</string>
+    <string name="extras_title">Icone profilo</string>
+    <string name="choose_profile_icon">Scegli un’icona profilo</string>
+    <string name="saving_error">Errore aggiornando il profilo.</string>
+    <string name="saving_ok">Icona del profilo aggiornata!</string>
 
 </resources>
