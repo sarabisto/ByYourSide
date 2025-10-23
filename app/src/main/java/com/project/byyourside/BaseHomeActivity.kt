@@ -123,7 +123,7 @@ abstract class BaseHomeActivity: AppCompatActivity() {
         navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.action_set_alarms -> {
-                    startActivity(Intent(this, AlarmSchedulerActivity::class.java).apply {
+                    startActivity(Intent(this, AlarmScheduler::class.java).apply {
                         putExtra("MANUAL_MODE", true)
                     })
                     true
