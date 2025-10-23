@@ -79,7 +79,8 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
                         caregiverComment = d.getString("caregiverComment"),
                         caregiverCommentImageUrl = d.getString("caregiverCommentImageUrl"),
                         userComment = d.getString("userComment"),
-                        userCommentImageUrl = d.getString("userCommentImageUrl")
+                        userCommentImageUrl = d.getString("userCommentImageUrl"),
+                        activityIdRef = d.getString("activityId")
                     )
                 }
                 adapter.submitList(list)

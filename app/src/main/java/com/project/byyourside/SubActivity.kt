@@ -15,5 +15,6 @@ data class SubActivity(
     val groupOrder: Int? = null,
     val groupSize: Int? = null,
     val caregiverComment: String? = null,
-    val caregiverCommentImageUrl: String? = null
+    val caregiverCommentImageUrl: String? = null,
+    val activityIdRef: String? = null
 )

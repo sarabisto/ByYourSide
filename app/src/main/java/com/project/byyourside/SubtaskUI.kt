@@ -8,5 +8,6 @@ data class SubtaskUI(
     val caregiverComment: String? = null,
     val caregiverCommentImageUrl: String? = null,
     val userComment: String? = null,
-    val userCommentImageUrl: String? = null
+    val userCommentImageUrl: String? = null,
+    val activityIdRef: String? = null
 )

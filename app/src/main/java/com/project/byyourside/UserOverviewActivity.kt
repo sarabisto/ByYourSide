@@ -104,6 +104,15 @@ class UserOverviewActivity : AppCompatActivity() {
             startActivity(i)
         }
 
+        // Unico pulsante: "Gestione tasks"
+        findViewById<View>(R.id.btnManageTasks).setOnClickListener {
+            startActivity(
+                Intent(this, ManageTasksActivity::class.java)
+                    .putExtra("targetEmail", email)
+                    .putExtra("mode", "both")   // <— MOSTRA MODIFICA + ELIMINA
+            )
+        }
+
         // recap counters/streak/backlog
         loadRecap()
     }

@@ -125,7 +125,8 @@ class SubtaskDialogFragment(
                         groupOrder = (doc.getLong("groupOrder") ?: 0L).toInt(),
                         groupSize = (doc.getLong("groupSize") ?: 1L).toInt(),
                         caregiverComment = doc.getString("caregiverComment"),
-                        caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
+                        caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl"),
+                        activityIdRef = doc.getString("activityId")
                     )
                 }
 
