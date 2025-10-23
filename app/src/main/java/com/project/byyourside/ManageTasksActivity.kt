@@ -122,11 +122,7 @@ class ManageTasksActivity : AppCompatActivity() {
                         durationMs = d.getLong("durationMs"),
                         caregiverComment = d.getString("caregiverComment"),
                         caregiverCommentImageUrl = d.getString("caregiverCommentImageUrl"),
-                        scheduledDate = d.getString("scheduledDate"),
-                        alarmTime = d.getString("alarmTime") ?: "09:00",
-                        alarmPending = d.getBoolean("alarmPending") ?: false,
-                        alarmScheduled = d.getBoolean("alarmScheduled") ?: false,
-                        alarmSkipped = d.getBoolean("alarmSkipped") ?: false
+                        scheduledDate = d.getString("scheduledDate")
                     )
                 }
 
