@@ -13,9 +13,5 @@ data class Activity(
     val durationMs: Long? = null,
     val caregiverComment: String? = null,
     val caregiverCommentImageUrl: String? = null,
-    val scheduledDate: String? = null,
-    val alarmTime: String = "09:00",
-    val alarmPending: Boolean = false,
-    val alarmScheduled: Boolean = false,
-    val alarmSkipped: Boolean = false
+    val scheduledDate: String? = null
 )

@@ -4,24 +4,23 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.util.Log
-import java.util.Date
+import java.util.concurrent.TimeUnit
 
 class ActivityAlarmScheduler(private val context: Context) {
-    private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    fun scheduleActivityNotification(activityId: String, activityTitle: String, triggerTime: Long) {
-
-        val intent = Intent(context, ActivityAlarmReceiver::class.java).apply {
-            putExtra("activity_id", activityId)
-            putExtra("activity_title", activityTitle)
+    fun scheduleActivityNotification(activityId: String, title: String, body: String, triggerTime: Long) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            putExtra("activityId", activityId)
+            putExtra("title", title)
+            putExtra("body", body)
+            putExtra("triggerTime", triggerTime)
         }
 
-        val requestCode = generateRequestCode(activityId)
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            requestCode,
+            activityId.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -32,45 +31,27 @@ class ActivityAlarmScheduler(private val context: Context) {
                 triggerTime,
                 pendingIntent
             )
-            Log.d("AlarmScheduler", "Allarme esatto schedulato")
+            Log.d("AlarmScheduler", "Allarme schedulato per: $title alle $triggerTime")
         } catch (e: SecurityException) {
-            // Se fallisce, usa set() normale
-            alarmManager.set(
-                AlarmManager.RTC_WAKEUP,
-                triggerTime,
-                pendingIntent
-            )
-            Log.d("AlarmScheduler", "Allarme normale schedulato (fallback)")
+            Log.e("AlarmScheduler", "Errore sicurezza nella schedulazione: ${e.message}")
+        } catch (e: Exception) {
+            Log.e("AlarmScheduler", "Errore generico nella schedulazione: ${e.message}")
         }
     }
 
-    private fun scheduleInexactAlarm(activityId: String, activityTitle: String, triggerTime: Long) {
-        Log.w("AlarmScheduler", "Utilizzando allarme approssimativo per: $activityTitle")
-
-        val intent = Intent(context, ActivityAlarmReceiver::class.java).apply {
-            putExtra("activity_id", activityId)
-            putExtra("activity_title", activityTitle)
+    fun cancelAlarm(activityId: String) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            putExtra("activityId", activityId)
         }
-
-        val requestCode = generateRequestCode(activityId)
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            requestCode,
+            activityId.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
-        // Usa set invece di setExact
-        alarmManager.set(
-            AlarmManager.RTC_WAKEUP,
-            triggerTime,
-            pendingIntent
-        )
-
-        Log.d("AlarmScheduler", "Allarme approssimativo schedulato con successo")
-    }
-
-    private fun generateRequestCode(activityId: String): Int {
-        return activityId.hashCode() and 0xfffffff
+        alarmManager.cancel(pendingIntent)
+        pendingIntent.cancel()
+        Log.d("AlarmScheduler", "Allarme cancellato per: $activityId")
     }
 }

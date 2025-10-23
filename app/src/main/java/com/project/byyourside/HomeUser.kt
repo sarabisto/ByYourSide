@@ -30,7 +30,6 @@ class HomeUser : BaseHomeActivity() {
         setupUndatedActivitiesRecyclerView()
         setupDaysRecyclerView()
         setupCalendar()
-        checkPendingAlarms()
         showSetAlarmsMenuItem(true)
 
 
@@ -227,37 +226,5 @@ class HomeUser : BaseHomeActivity() {
         }
 
         return days
-    }
-
-    private fun checkPendingAlarms() {
-        val currentUser = FirebaseAuth.getInstance().currentUser
-        currentUser?.email?.let { userEmail ->
-            val db = FirebaseFirestore.getInstance()
-
-            db.collection("activities")
-                .whereEqualTo("userId", userEmail)
-                .whereEqualTo("alarmPending", true)
-                .whereEqualTo("isCompleted", false)
-                .get()
-                .addOnSuccessListener { documents ->
-                    if (!documents.isEmpty) {
-                        showAlarmSchedulerDialog()
-                    }
-                }
-        }
-    }
-
-    private fun showAlarmSchedulerDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Nuove Attività")
-            .setMessage("Hai nuove attività assegnate. Vuoi schedulare gli allarmi?")
-            .setPositiveButton("Sì") { _, _ ->
-                startActivity(Intent(this, AlarmSchedulerActivity::class.java))
-            }
-            .setNegativeButton("Più tardi") { _, _ ->
-                // L'utente può schedulare più tardi
-            }
-            .setCancelable(false)
-            .show()
     }
 }

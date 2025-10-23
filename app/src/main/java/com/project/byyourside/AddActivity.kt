@@ -429,7 +429,6 @@ class AddActivity : AppCompatActivity() {
         val fileUri = selectedImageUri
 
         if (fileUri == null) {
-            // Nessuna immagine: salva direttamente
             saveActivityData(imageUrl = null)
             return
         }
@@ -457,7 +456,8 @@ class AddActivity : AppCompatActivity() {
 
     private fun saveActivityData(imageUrl: String?) {
         if(validateForm()){
-            val activityId = UUID.randomUUID().toString()
+            val activityDocRef = db.collection("activities").document()
+            val activityId = activityDocRef.id
 
             val activityData = hashMapOf(
                 "id" to activityId,
@@ -470,15 +470,11 @@ class AddActivity : AppCompatActivity() {
                 "imageUrl" to imageUrl,
                 "startTime" to Timestamp.now(),
                 "endTime" to "",
-                "alarmScheduled" to false,
-                "alarmPending" to true,
-                "alarmTime" to "09:00"
             )
             if(activityData["scheduledDate"] != null){
                 activityData["deadlineNotificationSent"] = false
             }
-            db.collection("activities")
-                .document(activityId)
+            activityDocRef
                 .set(activityData)
                 .addOnSuccessListener {
                     saveSubtasks(activityId)
