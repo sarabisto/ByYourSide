@@ -151,6 +151,12 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                     startActivity(Intent(this, ChangePasswordActivity::class.java))
                     true
                 }
+                R.id.action_ongoing_activities -> {
+                    if (currentUserType == "User") {
+                        startActivity(Intent(this, OngoingActivitiesActivity::class.java))
+                    }
+                    true
+                }
                 else -> false
             }
         }
@@ -216,6 +222,8 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                     greetingText.text = getString(R.string.greeting_message, currentUserName)
 
                     currentUserType = document.getString("userType") ?: "user"
+                    // Mostra "Attività in corso" solo agli utenti (non ai caregiver)
+                    navigationView.menu.findItem(R.id.action_ongoing_activities)?.isVisible = (currentUserType == "User")
                     searchMenuItem?.title = if (currentUserType == "User") "Cerca Caregiver" else "Cerca Utente"
 
                     nameSurnameText.text = getString(R.string.full_name_format, currentUserName, currentUserSurname)
@@ -270,6 +278,9 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                                 }
                             }
                     }
+                    val bottomNav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)
+                    bottomNav.menu.findItem(R.id.nav_rewards)?.title =
+                        if (currentUserType == "User") getString(R.string.rewards_tab_title) else getString(R.string.extras_tab_title)
                 } else {
                     greetingText.text = getString(R.string.greeting_message, "Utente")
                 }
@@ -301,8 +312,11 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                     true
                 }
                 R.id.nav_rewards -> {
-                    val intent = Intent(this, GamificationActivity::class.java)
-                    startActivity(intent)
+                    if (currentUserType == "User") {
+                        startActivity(Intent(this, GamificationActivity::class.java))
+                    } else {
+                        startActivity(Intent(this, CaregiverExtrasActivity::class.java))
+                    }
                     true
                 }
                 else -> false

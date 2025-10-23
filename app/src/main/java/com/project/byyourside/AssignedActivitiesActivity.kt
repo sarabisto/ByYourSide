@@ -183,6 +183,7 @@ class AssignedActivitiesActivity : AppCompatActivity() {
             .update(updates)
             .addOnSuccessListener {
                 Toast.makeText(this, "Commento salvato.", Toast.LENGTH_SHORT).show()
+                notifyActivityCommentToUser(activityId, comment)   // <— AGGIUNTO
                 onDone(true)
             }
             .addOnFailureListener {
@@ -215,6 +216,7 @@ class AssignedActivitiesActivity : AppCompatActivity() {
                     .update(updates)
                     .addOnSuccessListener {
                         Toast.makeText(this, "Commento salvato.", Toast.LENGTH_SHORT).show()
+                        notifyActivityCommentToUser(activityId, comment)   // <— AGGIUNTO
                         onDone(true)
                     }
                     .addOnFailureListener {
@@ -227,7 +229,36 @@ class AssignedActivitiesActivity : AppCompatActivity() {
                 onDone(false)
             }
     }
+    /** Crea una notifica per l’UTENTE quando il caregiver commenta l’ATTIVITÀ */
+    private fun notifyActivityCommentToUser(activityId: String, caregiverComment: String) {
+        val me = auth.currentUser?.email ?: return
+
+        db.collection("activities").document(activityId).get()
+            .addOnSuccessListener { act ->
+                val caregiverId = act.getString("caregiverId")
+                val userId = act.getString("userId") ?: return@addOnSuccessListener
+                val title = act.getString("title") ?: "Attività"
+
+                // Notifica solo se chi sta scrivendo è il caregiver assegnato a quell’attività
+                if (me == caregiverId) {
+                    val preview = if (caregiverComment.length > 80)
+                        caregiverComment.take(80) + "…" else caregiverComment
+
+                    val notification = hashMapOf(
+                        "userId" to userId,
+                        "title" to "Nuovo commento del caregiver",
+                        "body"  to "Attività: $title\n$preview",
+                        "type"  to "activity_comment_from_caregiver",
+                        "activityId" to activityId,
+                        "read" to false,
+                        "timestamp" to Timestamp.now()
+                    )
+                    db.collection("notifications").add(notification)
+                }
+            }
+    }
 }
+
 
 /* Parser data identico a prima */
 private fun DocumentSnapshot.readDateSmartSafe(field: String): Date? {
@@ -262,4 +293,5 @@ private fun DocumentSnapshot.readDateSmartSafe(field: String): Date? {
         }
         else -> null
     }
+
 }
