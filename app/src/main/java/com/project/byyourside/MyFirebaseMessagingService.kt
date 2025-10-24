@@ -3,7 +3,6 @@ package com.project.byyourside
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -15,51 +14,99 @@ import com.google.firebase.messaging.RemoteMessage
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     companion object {
-        private const val CHANNEL_ID = "chat_messages_channel"
-        private const val NOTIFICATION_ID = 1
+        private const val CHANNEL_ID_CHAT = "chat_messages_channel"
+        private const val CHANNEL_ID_ACTIVITIES = "activities_channel"
+        private const val NOTIFICATION_ID_CHAT = 1
+        private const val NOTIFICATION_ID_ACTIVITIES = 2
+
     }
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        Log.d("FCM_DEBUG", "🔥 NUOVO TOKEN RICEVUTO: $token")
+        Log.d("FCM_DEBUG", "NUOVO TOKEN RICEVUTO: $token")
         updateTokenInFirestore(token)
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
         Log.d("FCM_DEBUG", "📱 MESSAGGIO RICEVUTO SUL DISPOSITIVO")
+        val notificationType = remoteMessage.data["type"] ?: ""
 
-        // Mostra SEMPRE la notifica, anche quando l'app è in foreground
-        remoteMessage.notification?.let { notification ->
-            showNotification(notification.title ?: "Nuovo messaggio",
-                notification.body ?: "Hai un nuovo messaggio")
-        }
-
-        // Se non c'è notification payload, crea una notifica dai data
-        if (remoteMessage.notification == null && remoteMessage.data.isNotEmpty()) {
-            val title = remoteMessage.data["title"] ?: "Nuovo messaggio"
-            val body = remoteMessage.data["body"] ?: "Hai un nuovo messaggio nella chat"
-            showNotification(title, body)
+        when (notificationType) {
+            "CHAT_MESSAGE" -> handleChatNotification(remoteMessage)
+            else -> handleActivityNotification(remoteMessage)
         }
     }
 
-    private fun showNotification(title: String, body: String) {
-        Log.d("FCM_DEBUG", "🛎 Creazione notifica: $title - $body")
+    private fun handleChatNotification(remoteMessage: RemoteMessage){
+        Log.d("FCM_DEBUG", "Gestione notifica CHAT")
 
-        // Crea un intent per aprire l'app quando si clicca la notifica
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+            ?: "Nuovo messaggio"
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+            ?: "Hai un nuovo messaggio nella chat"
+
+        // Intent per aprire la ChatActivity
         val intent = Intent(this, ChatActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            remoteMessage.data["chatId"]?.let { chatId ->
+                putExtra("CHAT_ID", chatId)
+            }
         }
 
-        val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        showNotification(
+            title = title,
+            body = body,
+            channelId = CHANNEL_ID_CHAT,
+            notificationId = NOTIFICATION_ID_CHAT,
+            pendingIntent = createPendingIntent(intent),
+            smallIcon = R.drawable.ic_chat
         )
+    }
 
-        createNotificationChannel()
+    private fun handleActivityNotification(remoteMessage: RemoteMessage) {
+        Log.d("FCM_DEBUG", "📋 Gestione notifica ATTIVITÀ")
 
-        val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_chat)
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+            ?: "Nuova Attività"
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+            ?: "Ti è stata assegnata una nuova attività"
+
+        // Intent per aprire l'Activity delle attività
+        val intent = Intent(this, HomeUser::class.java)
+
+        showNotification(
+            title = title,
+            body = body,
+            channelId = CHANNEL_ID_ACTIVITIES,
+            notificationId = NOTIFICATION_ID_ACTIVITIES,
+            pendingIntent = createPendingIntent(intent),
+            smallIcon = R.drawable.ic_activity
+        )
+    }
+
+
+
+    private fun showNotification(
+        title: String,
+        body: String,
+        channelId: String,
+        notificationId: Int,
+        pendingIntent: PendingIntent,
+        smallIcon: Int
+    ) {
+        Log.d("FCM_DEBUG", "🛎 Creazione notifica: $title - $body")
+
+        createNotificationChannel(channelId)
+
+        val notificationBuilder = NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(smallIcon)
             .setContentTitle(title)
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -68,16 +115,31 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .setDefaults(NotificationCompat.DEFAULT_ALL) // Suono e vibrazione
 
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.notify(NOTIFICATION_ID, notificationBuilder.build())
+        notificationManager.notify(notificationId, notificationBuilder.build())
     }
 
-    private fun createNotificationChannel() {
+    private fun createPendingIntent(intent: Intent): PendingIntent {
+        return PendingIntent.getActivity(
+            this,
+            System.currentTimeMillis().toInt(), // Request code unico
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun createNotificationChannel(channelId: String) {
+        val channelName = when(channelId) {
+            CHANNEL_ID_CHAT -> "Messaggi Chat"
+            CHANNEL_ID_ACTIVITIES -> "Attività"
+            else -> "Notifiche Generali"
+        }
+
         val channel = NotificationChannel(
-            CHANNEL_ID,
-            "Chat Messages",
+            channelId,
+            channelName,
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Notifiche per i messaggi della chat"
+            description = "Notifiche per $channelName"
             enableLights(true)
             enableVibration(true)
         }

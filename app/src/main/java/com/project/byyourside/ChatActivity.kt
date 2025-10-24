@@ -19,6 +19,7 @@ class ChatActivity : AppCompatActivity() {
     {
         const val DESTINATARIO = "userId"
         const val TYPE = "User"
+        const val CHAT_ID = "CHAT_ID"
     }
 
     private lateinit var recyclerView: RecyclerView
@@ -40,6 +41,7 @@ class ChatActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat)
 
+        chatId = intent.getStringExtra(CHAT_ID)
         recyclerView = findViewById(R.id.messagesRecyclerView)
         inputMessage = findViewById(R.id.inputMessage)
         sendButton = findViewById(R.id.sendButton)
@@ -50,31 +52,40 @@ class ChatActivity : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         setupChat()
-        // Carica utente correlato e inizia la chat
-        if(intent.getStringExtra(TYPE) == "User") {
-            trovaAltroUtente(currentUserId) { altroId ->
-                if (altroId != null) {
-                    otherUserId = altroId
-                    chatId = listOf(currentUserId, altroId).sorted().joinToString("_")
-                    caricaNomeUser(currentUserId) {
-                        listenForMessages()
-                        markMessagesAsRead(chatId)
-                        sendButton.setOnClickListener { sendMessage() }
-                    }
-                } else {
-                    Toast.makeText(this, "Nessuna relazione trovata", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-        else{
-            otherUserId = intent.getStringExtra(DESTINATARIO)
-            chatId = listOf(currentUserId,otherUserId.toString()).sorted().joinToString("_")
+
+        if (!chatId.isNullOrEmpty()) {
+            Log.d("CHAT_DEBUG", "Chat avviata da notifica con ID: $chatId")
+            val users = chatId!!.split("_")
+            otherUserId = users.firstOrNull { it != currentUserId }
+
             caricaNomeUser(currentUserId) {
                 listenForMessages()
                 markMessagesAsRead(chatId)
-                    sendButton.setOnClickListener { sendMessage() }
+                sendButton.setOnClickListener { sendMessage() }
             }
-        }
+        }else if(intent.getStringExtra(TYPE) == "User") {
+                trovaAltroUtente(currentUserId) { altroId ->
+                    if (altroId != null) {
+                        otherUserId = altroId
+                        chatId = listOf(currentUserId, altroId).sorted().joinToString("_")
+                        caricaNomeUser(currentUserId) {
+                            listenForMessages()
+                            markMessagesAsRead(chatId)
+                            sendButton.setOnClickListener { sendMessage() }
+                        }
+                    } else {
+                        Toast.makeText(this, "Nessuna relazione trovata", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else{
+                otherUserId = intent.getStringExtra(DESTINATARIO)
+                chatId = listOf(currentUserId,otherUserId.toString()).sorted().joinToString("_")
+                caricaNomeUser(currentUserId) {
+                    listenForMessages()
+                    markMessagesAsRead(chatId)
+                        sendButton.setOnClickListener { sendMessage() }
+                }
+            }
 
         homeButton.setOnClickListener {
             finish()
