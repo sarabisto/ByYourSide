@@ -60,6 +60,8 @@ dependencies {
     //
     implementation(libs.play.services.location)
     implementation(libs.play.services.maps)
+    // Grafico
+    implementation ("com.github.PhilJay:MPAndroidChart:v3.1.0")
     //Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

@@ -9,11 +9,19 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
 import com.google.firebase.firestore.FirebaseFirestore
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
+import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.components.XAxis
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.formatter.ValueFormatter
+
+private lateinit var lineChart: LineChart
 
 class UserOverviewActivity : AppCompatActivity() {
 
@@ -57,6 +65,10 @@ class UserOverviewActivity : AppCompatActivity() {
 
         loader = findViewById(R.id.progress)
 
+        lineChart = findViewById(R.id.lineChart)
+        setupChartAppearance()
+        startRealtimeChart()
+
         // ------- header -------
         tvHeaderName.text = NameFormatter.fullName(name, surname)
         tvHeaderEmail.text = email
@@ -98,7 +110,81 @@ class UserOverviewActivity : AppCompatActivity() {
         // recap counters/streak/backlog
         loadRecap()
     }
+    private fun setupChartAppearance() {
+        lineChart.description.isEnabled = false
+        lineChart.legend.isEnabled = false
+        lineChart.axisRight.isEnabled = false
+        lineChart.axisLeft.axisMinimum = 0f
+        lineChart.xAxis.position = XAxis.XAxisPosition.BOTTOM
+        lineChart.xAxis.granularity = 1f
+    }
 
+    /**
+     * Ascolta Firestore e aggiorna il grafico ogni volta che cambiano le attività
+     * (solo le attività dell'utente negli ultimi 14 giorni).
+     */
+    private fun startRealtimeChart() {
+        val today = LocalDate.now()
+        val start = today.minusDays(13) // 14 giorni inclusi
+
+        // Preparo l’asse X: etichette gg/MM
+        val days = (0..13).map { start.plusDays(it.toLong()) }
+        val dayLabels = days.map { it.format(fmt) }  // "dd/MM/yyyy" (stesso formato del DB)
+
+        // Listener in tempo reale
+        db.collection("activities")
+            .whereEqualTo("userId", email)
+            .whereGreaterThanOrEqualTo("scheduledDate", dayLabels.first())
+            .whereLessThanOrEqualTo("scheduledDate", dayLabels.last())
+            .addSnapshotListener { qs, _ ->
+                if (qs == null) return@addSnapshotListener
+
+                // Conta quante COMPLETATE per ciascun giorno
+                val counts = MutableList(days.size) { 0 }
+                for (d in qs.documents) {
+                    val dateStr = d.getString("scheduledDate") ?: continue
+                    val done = d.getBoolean("isCompleted") ?: false
+                    if (!done) continue
+                    val idx = dayLabels.indexOf(dateStr)
+                    if (idx >= 0) counts[idx] = counts[idx] + 1
+                }
+
+                // Converto in Entry per la linea
+                val entries = counts.mapIndexed { i, v -> Entry(i.toFloat(), v.toFloat()) }
+                val set = LineDataSet(entries, "").apply {
+                    setDrawCircles(true)
+                    setDrawValues(false)
+                    lineWidth = 2f
+                    // niente colori specifici se vuoi restare sul tema; altrimenti:
+                    color = ContextCompat.getColor(this@UserOverviewActivity, R.color.lightBrown)
+                    setCircleColor(color)
+                    mode = LineDataSet.Mode.CUBIC_BEZIER
+                }
+
+                // Asse Y dinamico: 0..max con step 1
+                // Asse Y: almeno 0..5, ma cresce se servono più valori
+                val maxCount = (counts.maxOrNull() ?: 0)
+                val top = maxOf(5, maxCount + 1)   // minimo 5 -> etichette 0..5
+
+                lineChart.axisLeft.apply {
+                    axisMinimum = 0f
+                    axisMaximum = top.toFloat()
+                    granularity = 1f
+                    setLabelCount(top + 1, true)   // stampa 0..top
+                    valueFormatter = object : ValueFormatter() {
+                        override fun getFormattedValue(value: Float) = value.toInt().toString()
+                    }
+                }
+                lineChart.axisRight.isEnabled = false
+
+                lineChart.xAxis.valueFormatter = com.github.mikephil.charting.formatter.IndexAxisValueFormatter(
+                    days.map { it.dayOfMonth.toString() } // etichette brevi: solo giorno del mese
+                )
+
+                lineChart.data = LineData(set)
+                lineChart.invalidate()
+            }
+    }
     private data class Row(val dateStr: String, val completed: Boolean)
 
     private fun loadRecap() {
