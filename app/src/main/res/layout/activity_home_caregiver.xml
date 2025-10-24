@@ -45,6 +45,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:menu="@menu/bottom_nav_menu"
+            app:itemActiveIndicatorStyle="@style/BottomNavNoHighlight"
             app:itemIconTint="@android:color/black"
             app:itemTextColor="@android:color/black"
             app:layout_constraintBottom_toBottomOf="parent"

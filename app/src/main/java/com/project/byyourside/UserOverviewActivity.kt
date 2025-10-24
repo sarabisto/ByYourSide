@@ -9,11 +9,19 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
 import com.google.firebase.firestore.FirebaseFirestore
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
+import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.components.XAxis
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.formatter.ValueFormatter
+
+private lateinit var lineChart: LineChart
 
 class UserOverviewActivity : AppCompatActivity() {
 
@@ -25,12 +33,8 @@ class UserOverviewActivity : AppCompatActivity() {
 
     private lateinit var tvAssigned: TextView
     private lateinit var tvCompleted: TextView
-
-    private lateinit var tvDayStreak: TextView
-    private lateinit var tvActivityStreak: TextView
-
-    private lateinit var tvBacklogCount: TextView
-    private lateinit var tvBacklogList: TextView
+    private lateinit var tvTodaySummary: TextView
+    private lateinit var tvTodayMessage: TextView
 
     private lateinit var loader: ProgressBar
 
@@ -53,17 +57,17 @@ class UserOverviewActivity : AppCompatActivity() {
         ivProfile = findViewById(R.id.ivProfile)
         tvHeaderName = findViewById(R.id.tvHeaderName)
         tvHeaderEmail = findViewById(R.id.tvHeaderEmail)
+        tvTodaySummary = findViewById(R.id.tvTodaySummary)
+        tvTodayMessage = findViewById(R.id.tvTodayMessage)
 
         tvAssigned = findViewById(R.id.tvAssigned)
         tvCompleted = findViewById(R.id.tvCompleted)
 
-        tvDayStreak = findViewById(R.id.tvDayStreak)
-        tvActivityStreak = findViewById(R.id.tvActivityStreak)
-
-        tvBacklogCount = findViewById(R.id.tvBacklogCount)
-        tvBacklogList = findViewById(R.id.tvBacklogList)
-
         loader = findViewById(R.id.progress)
+
+        lineChart = findViewById(R.id.lineChart)
+        setupChartAppearance()
+        startRealtimeChart()
 
         // ------- header -------
         tvHeaderName.text = NameFormatter.fullName(name, surname)
@@ -94,16 +98,6 @@ class UserOverviewActivity : AppCompatActivity() {
             )
         }
 
-        // ------- click: Giornate arretrate -------
-        findViewById<androidx.cardview.widget.CardView>(R.id.cardBacklog).setOnClickListener {
-            val i = Intent(this, OverdueActivitiesActivity::class.java).apply {
-                putExtra("targetEmail", email)   // <— usa SEMPRE targetEmail
-                putExtra("name", name)
-                putExtra("surname", surname)
-            }
-            startActivity(i)
-        }
-
         // Unico pulsante: "Gestione tasks"
         findViewById<View>(R.id.btnManageTasks).setOnClickListener {
             startActivity(
@@ -116,7 +110,81 @@ class UserOverviewActivity : AppCompatActivity() {
         // recap counters/streak/backlog
         loadRecap()
     }
+    private fun setupChartAppearance() {
+        lineChart.description.isEnabled = false
+        lineChart.legend.isEnabled = false
+        lineChart.axisRight.isEnabled = false
+        lineChart.axisLeft.axisMinimum = 0f
+        lineChart.xAxis.position = XAxis.XAxisPosition.BOTTOM
+        lineChart.xAxis.granularity = 1f
+    }
 
+    /**
+     * Ascolta Firestore e aggiorna il grafico ogni volta che cambiano le attività
+     * (solo le attività dell'utente negli ultimi 14 giorni).
+     */
+    private fun startRealtimeChart() {
+        val today = LocalDate.now()
+        val start = today.minusDays(13) // 14 giorni inclusi
+
+        // Preparo l’asse X: etichette gg/MM
+        val days = (0..13).map { start.plusDays(it.toLong()) }
+        val dayLabels = days.map { it.format(fmt) }  // "dd/MM/yyyy" (stesso formato del DB)
+
+        // Listener in tempo reale
+        db.collection("activities")
+            .whereEqualTo("userId", email)
+            .whereGreaterThanOrEqualTo("scheduledDate", dayLabels.first())
+            .whereLessThanOrEqualTo("scheduledDate", dayLabels.last())
+            .addSnapshotListener { qs, _ ->
+                if (qs == null) return@addSnapshotListener
+
+                // Conta quante COMPLETATE per ciascun giorno
+                val counts = MutableList(days.size) { 0 }
+                for (d in qs.documents) {
+                    val dateStr = d.getString("scheduledDate") ?: continue
+                    val done = d.getBoolean("isCompleted") ?: false
+                    if (!done) continue
+                    val idx = dayLabels.indexOf(dateStr)
+                    if (idx >= 0) counts[idx] = counts[idx] + 1
+                }
+
+                // Converto in Entry per la linea
+                val entries = counts.mapIndexed { i, v -> Entry(i.toFloat(), v.toFloat()) }
+                val set = LineDataSet(entries, "").apply {
+                    setDrawCircles(true)
+                    setDrawValues(false)
+                    lineWidth = 2f
+                    // niente colori specifici se vuoi restare sul tema; altrimenti:
+                    color = ContextCompat.getColor(this@UserOverviewActivity, R.color.lightBrown)
+                    setCircleColor(color)
+                    mode = LineDataSet.Mode.CUBIC_BEZIER
+                }
+
+                // Asse Y dinamico: 0..max con step 1
+                // Asse Y: almeno 0..5, ma cresce se servono più valori
+                val maxCount = (counts.maxOrNull() ?: 0)
+                val top = maxOf(5, maxCount + 1)   // minimo 5 -> etichette 0..5
+
+                lineChart.axisLeft.apply {
+                    axisMinimum = 0f
+                    axisMaximum = top.toFloat()
+                    granularity = 1f
+                    setLabelCount(top + 1, true)   // stampa 0..top
+                    valueFormatter = object : ValueFormatter() {
+                        override fun getFormattedValue(value: Float) = value.toInt().toString()
+                    }
+                }
+                lineChart.axisRight.isEnabled = false
+
+                lineChart.xAxis.valueFormatter = com.github.mikephil.charting.formatter.IndexAxisValueFormatter(
+                    days.map { it.dayOfMonth.toString() } // etichette brevi: solo giorno del mese
+                )
+
+                lineChart.data = LineData(set)
+                lineChart.invalidate()
+            }
+    }
     private data class Row(val dateStr: String, val completed: Boolean)
 
     private fun loadRecap() {
@@ -133,28 +201,25 @@ class UserOverviewActivity : AppCompatActivity() {
                     )
                 }
 
+                // Totali (lasciato invariato)
                 val toDo = rows.count { !it.completed }
                 val completed = rows.count { it.completed }
-
                 tvAssigned.text = toDo.toString()
                 tvCompleted.text = completed.toString()
 
-                val parsed = rows.mapNotNull { r ->
-                    val d = safeParse(r.dateStr)
-                    if (d != null) Pair(d, r.completed) else null
-                }.sortedByDescending { it.first }
+                // ---- NUOVO: card "Attività di oggi" ----
+                val todayStr = LocalDate.now().format(fmt) // "dd/MM/yyyy"
+                val todayAll = rows.filter { it.dateStr == todayStr }
+                val todayCompleted = todayAll.count { it.completed }
+                val todayTotal = todayAll.size
+                val todayTodo = todayAll.count { !it.completed }
 
-                val dayStreak = computeDayStreak(parsed)
-                tvDayStreak.text = getString(R.string.day_streak_label, dayStreak)
-
-                val activityStreak = computeActivityStreak(parsed)
-                tvActivityStreak.text = getString(R.string.activity_streak_label, activityStreak)
-
-                val backlog = computeBacklogDates(parsed)
-                tvBacklogCount.text = backlog.size.toString()
-                tvBacklogList.text = if (backlog.isEmpty())
-                    getString(R.string.no_backlog)
-                else backlog.take(5).joinToString("\n") { it.format(fmt) }
+                tvTodaySummary.text = "$todayCompleted / $todayTotal   completate"
+                tvTodayMessage.text = when {
+                    todayTotal == 0 -> "Nessuna attività pianificata per oggi."
+                    todayTodo == 0  -> "Tutte le attività di oggi sono completate!"
+                    else            -> "Ancora $todayTodo da completare oggi."
+                }
 
                 loader.visibility = View.GONE
             }
@@ -164,35 +229,4 @@ class UserOverviewActivity : AppCompatActivity() {
             }
     }
 
-    private fun safeParse(s: String) =
-        try { LocalDate.parse(s, fmt) } catch (_: DateTimeParseException) { null }
-
-    private fun computeDayStreak(parsed: List<Pair<LocalDate, Boolean>>): Int {
-        if (parsed.isEmpty()) return 0
-        val today = LocalDate.now()
-        val byDay = parsed.groupBy { it.first }.mapValues { it.value.all { p -> p.second } }
-        var streak = 0
-        var cursor = today
-        while (true) {
-            val ok = byDay[cursor] ?: false
-            if (ok) { streak++; cursor = cursor.minusDays(1) } else break
-        }
-        return streak
-    }
-
-    private fun computeActivityStreak(parsed: List<Pair<LocalDate, Boolean>>): Int {
-        var c = 0
-        for ((_, completed) in parsed) { if (completed) c++ else break }
-        return c
-    }
-
-    private fun computeBacklogDates(parsed: List<Pair<LocalDate, Boolean>>): List<LocalDate> {
-        val today = LocalDate.now()
-        val byDay = parsed.groupBy { it.first }
-        val out = mutableListOf<LocalDate>()
-        for ((d, list) in byDay) {
-            if (d.isBefore(today) && !list.all { it.second }) out += d
-        }
-        return out.sortedDescending()
-    }
 }
