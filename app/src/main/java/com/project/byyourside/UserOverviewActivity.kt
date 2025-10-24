@@ -214,7 +214,7 @@ class UserOverviewActivity : AppCompatActivity() {
                 val todayTotal = todayAll.size
                 val todayTodo = todayAll.count { !it.completed }
 
-                tvTodaySummary.text = "$todayCompleted / $todayTotal completate"
+                tvTodaySummary.text = "$todayCompleted / $todayTotal   completate"
                 tvTodayMessage.text = when {
                     todayTotal == 0 -> "Nessuna attività pianificata per oggi."
                     todayTodo == 0  -> "Tutte le attività di oggi sono completate!"

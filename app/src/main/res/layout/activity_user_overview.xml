@@ -122,6 +122,7 @@
                     <TextView
                         android:text="@string/assigned"
                         android:textStyle="bold"
+                        android:textSize="16dp"
                         android:textColor="@color/darkBrown"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -151,6 +152,7 @@
                     <TextView
                         android:text="@string/completed"
                         android:textStyle="bold"
+                        android:textSize="16dp"
                         android:textColor="@color/darkBrown"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
