@@ -191,6 +191,7 @@
             android:background="@color/app_background"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:itemActiveIndicatorStyle="@style/BottomNavNoHighlight"
             app:layout_constraintBottom_toBottomOf="parent"
             app:menu="@menu/bottom_nav_menu"
             app:itemIconTint="@android:color/black"

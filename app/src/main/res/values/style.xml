@@ -16,4 +16,8 @@
         <item name="backgroundTint">@color/white</item>
         <item name="android:padding">0dp</item>
     </style>
+    <style name="BottomNavNoHighlight" parent="">
+        <item name="android:color">@android:color/transparent</item>
+        <item name="android:alpha">0</item>
+    </style>
 </resources>
