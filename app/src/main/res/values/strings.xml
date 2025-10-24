@@ -66,7 +66,8 @@
     <string name="day_string">%02d</string>
 
     <string name="activity_badge">Badge Attività</string>
-    <string name="activity_achievment">120/150 attività</string>
+    <string name="activity_achievement">120/150 attività completate</string>
+    <string name="description_badge_gamification">Ogni attività completata è contata verso il raggiungimento del prossimo badge</string>
     <string name="profile_icon">Icone del profilo sbloccabili</string>
     <string name="consecutive_days">9 / 15 giorni consecutivi</string>
     <string name="openCalendar">Apri calendario</string>
@@ -115,6 +116,7 @@
     <string name="no_completed">Nessuna attività completata</string>
     <string name="no_assigned">Nessuna attività in corso</string>
     <string name="user_details">Dettagli utente</string>
+    <string name="description_activity_gamification"> Ogni tre giorni in cui sono completate le attività si sblocca una nuova icona</string>
 
     <string name="overdue">Arretrate</string>
     <string name="overdue_activities_title">Attività arretrate</string>

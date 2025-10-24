@@ -17,6 +17,10 @@ class GamificationActivity : AppCompatActivity() {
     private lateinit var profileDaysText: TextView
     private lateinit var unlockedIconsGrid: GridView
     private lateinit var sharedPreferences: SharedPreferences
+    private val SP_COMPLETED_DAYS = "completedDaysCount"      // quanti “giorni buoni” totali
+    private val SP_LAST_QUALIFY   = "lastQualifyingDate"      // ultima data contata (yyyy-MM-dd)
+    private val SP_UNLOCKED_COUNT = "unlockedIconsCount"      // quante icone sbloccate
+    private val SP_LAST_CHECK     = "lastCheckDate"           // evita doppi check in giornata
 
     private val badgeThreshold = 50
 
@@ -31,7 +35,13 @@ class GamificationActivity : AppCompatActivity() {
         R.drawable.user_icon7,
         R.drawable.user_icon8,
         R.drawable.user_icon9,
-    )
+        R.drawable.user_icon10,
+        R.drawable.user_icon11,
+        R.drawable.user_icon12,
+        R.drawable.user_icon13,
+        R.drawable.user_icon14,
+        R.drawable.user_icon15
+        )
 
     // Chiavi stabili da salvare in Firestore
     private val iconKeys = listOf(
@@ -130,23 +140,80 @@ class GamificationActivity : AppCompatActivity() {
      * - Se oggi non è stato ancora fatto uno sblocco e ci sono icone disponibili, incrementa.
      * - Ritorna il numero totale di icone sbloccate.
      */
-    private fun ensureDailyUnlock(): Int {
-        val today = LocalDate.now().toString() // es. "2025-10-17"
-        val lastUnlockDate = sharedPreferences.getString("lastUnlockDate", null)
-        var unlocked = sharedPreferences.getInt("unlockedIconsCount", 0)
+    /**
+     * Sblocca 1 icona ogni 3 giorni in cui TUTTE le attività del giorno sono completate.
+     * - Conta al massimo una volta per data (no doppi incrementi lo stesso giorno).
+     * - Non richiede giorni consecutivi.
+     * - Cap al numero di icone disponibili.
+     * Ritorna il totale icone sbloccate dopo l'eventuale aggiornamento.
+     */
+    private fun ensureDailyUnlock(onDone: ((Int) -> Unit)? = null): Int {
+        val todayIso = LocalDate.now().toString() // es. "2025-10-24"
 
-        // Sblocca una nuova icona solo se:
-        // - oggi non ho ancora sbloccato
-        // - ci sono ancora icone bloccate
-        if (lastUnlockDate != today && unlocked < iconImages.size) {
-            unlocked += 1
-            sharedPreferences.edit()
-                .putInt("unlockedIconsCount", unlocked)
-                .putString("lastUnlockDate", today)
-                .apply()
+        // evita di rifare il check più volte nella stessa giornata
+        val lastCheck = sharedPreferences.getString(SP_LAST_CHECK, null)
+        if (lastCheck == todayIso) {
+            val unlocked = sharedPreferences.getInt(SP_UNLOCKED_COUNT, 0)
+            onDone?.invoke(unlocked)
+            return unlocked
         }
 
-        return unlocked.coerceIn(0, iconImages.size)
+        val currentEmail = auth.currentUser?.email
+        if (currentEmail == null) {
+            val unlocked = sharedPreferences.getInt(SP_UNLOCKED_COUNT, 0)
+            onDone?.invoke(unlocked)
+            return unlocked
+        }
+
+        // Controllo su Firestore: tutte le attività di OGGI per l'utente
+        val fmtDay = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val todayLabel = LocalDate.now().format(fmtDay)
+
+        db.collection("activities")
+            .whereEqualTo("userId", currentEmail)
+            .whereEqualTo("scheduledDate", todayLabel)
+            .get()
+            .addOnSuccessListener { qs ->
+                val docs = qs.documents
+                val totalToday = docs.size
+                val allCompleted = totalToday > 0 && docs.all { it.getBoolean("isCompleted") == true }
+
+                var completedDays = sharedPreferences.getInt(SP_COMPLETED_DAYS, 0)
+                var unlockedIcons = sharedPreferences.getInt(SP_UNLOCKED_COUNT, 0)
+                val lastQualifyingDate = sharedPreferences.getString(SP_LAST_QUALIFY, null)
+
+                if (allCompleted && lastQualifyingDate != todayIso) {
+                    // nuovo "giorno buono"
+                    val oldBuckets = completedDays / 3
+                    completedDays += 1
+                    val newBuckets = completedDays / 3
+
+                    val newlyUnlocked = (newBuckets - oldBuckets).coerceAtLeast(0)
+                    if (newlyUnlocked > 0) {
+                        unlockedIcons = (unlockedIcons + newlyUnlocked).coerceAtMost(iconImages.size)
+                    }
+
+                    sharedPreferences.edit()
+                        .putInt(SP_COMPLETED_DAYS, completedDays)
+                        .putString(SP_LAST_QUALIFY, todayIso)
+                        .putInt(SP_UNLOCKED_COUNT, unlockedIcons)
+                        .putString(SP_LAST_CHECK, todayIso)
+                        .apply()
+                } else {
+                    // Anche se non qualifica, segno che ho già controllato oggi
+                    sharedPreferences.edit()
+                        .putString(SP_LAST_CHECK, todayIso)
+                        .apply()
+                }
+
+                onDone?.invoke(sharedPreferences.getInt(SP_UNLOCKED_COUNT, 0))
+            }
+            .addOnFailureListener {
+                // in caso di errore, non aggiorno nulla; ritorno valore attuale
+                onDone?.invoke(sharedPreferences.getInt(SP_UNLOCKED_COUNT, 0))
+            }
+
+        return sharedPreferences.getInt(SP_UNLOCKED_COUNT, 0)
     }
 
     private fun getBadgeImage(level: Int): Int {
@@ -165,9 +232,10 @@ class GamificationActivity : AppCompatActivity() {
     private fun resetUserProgress(clearProfileKey: Boolean = false) {
         // 1) azzera progressi locali
         sharedPreferences.edit()
-            .putInt("completedActivities", 0)
-            .putInt("consecutiveDays", 0)
-            .remove("selectedProfileImage")
+            .putInt(SP_COMPLETED_DAYS, 0)
+            .remove(SP_LAST_QUALIFY)
+            .putInt(SP_UNLOCKED_COUNT, 0)
+            .remove(SP_LAST_CHECK)
             .apply()
         Toast.makeText(this, "Progressi locali azzerati", Toast.LENGTH_SHORT).show()
 
