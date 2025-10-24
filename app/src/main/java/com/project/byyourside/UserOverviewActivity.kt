@@ -25,12 +25,8 @@ class UserOverviewActivity : AppCompatActivity() {
 
     private lateinit var tvAssigned: TextView
     private lateinit var tvCompleted: TextView
-
-    private lateinit var tvDayStreak: TextView
-    private lateinit var tvActivityStreak: TextView
-
-    private lateinit var tvBacklogCount: TextView
-    private lateinit var tvBacklogList: TextView
+    private lateinit var tvTodaySummary: TextView
+    private lateinit var tvTodayMessage: TextView
 
     private lateinit var loader: ProgressBar
 
@@ -53,15 +49,11 @@ class UserOverviewActivity : AppCompatActivity() {
         ivProfile = findViewById(R.id.ivProfile)
         tvHeaderName = findViewById(R.id.tvHeaderName)
         tvHeaderEmail = findViewById(R.id.tvHeaderEmail)
+        tvTodaySummary = findViewById(R.id.tvTodaySummary)
+        tvTodayMessage = findViewById(R.id.tvTodayMessage)
 
         tvAssigned = findViewById(R.id.tvAssigned)
         tvCompleted = findViewById(R.id.tvCompleted)
-
-        tvDayStreak = findViewById(R.id.tvDayStreak)
-        tvActivityStreak = findViewById(R.id.tvActivityStreak)
-
-        tvBacklogCount = findViewById(R.id.tvBacklogCount)
-        tvBacklogList = findViewById(R.id.tvBacklogList)
 
         loader = findViewById(R.id.progress)
 
@@ -94,16 +86,6 @@ class UserOverviewActivity : AppCompatActivity() {
             )
         }
 
-        // ------- click: Giornate arretrate -------
-        findViewById<androidx.cardview.widget.CardView>(R.id.cardBacklog).setOnClickListener {
-            val i = Intent(this, OverdueActivitiesActivity::class.java).apply {
-                putExtra("targetEmail", email)   // <— usa SEMPRE targetEmail
-                putExtra("name", name)
-                putExtra("surname", surname)
-            }
-            startActivity(i)
-        }
-
         // Unico pulsante: "Gestione tasks"
         findViewById<View>(R.id.btnManageTasks).setOnClickListener {
             startActivity(
@@ -133,28 +115,25 @@ class UserOverviewActivity : AppCompatActivity() {
                     )
                 }
 
+                // Totali (lasciato invariato)
                 val toDo = rows.count { !it.completed }
                 val completed = rows.count { it.completed }
-
                 tvAssigned.text = toDo.toString()
                 tvCompleted.text = completed.toString()
 
-                val parsed = rows.mapNotNull { r ->
-                    val d = safeParse(r.dateStr)
-                    if (d != null) Pair(d, r.completed) else null
-                }.sortedByDescending { it.first }
+                // ---- NUOVO: card "Attività di oggi" ----
+                val todayStr = LocalDate.now().format(fmt) // "dd/MM/yyyy"
+                val todayAll = rows.filter { it.dateStr == todayStr }
+                val todayCompleted = todayAll.count { it.completed }
+                val todayTotal = todayAll.size
+                val todayTodo = todayAll.count { !it.completed }
 
-                val dayStreak = computeDayStreak(parsed)
-                tvDayStreak.text = getString(R.string.day_streak_label, dayStreak)
-
-                val activityStreak = computeActivityStreak(parsed)
-                tvActivityStreak.text = getString(R.string.activity_streak_label, activityStreak)
-
-                val backlog = computeBacklogDates(parsed)
-                tvBacklogCount.text = backlog.size.toString()
-                tvBacklogList.text = if (backlog.isEmpty())
-                    getString(R.string.no_backlog)
-                else backlog.take(5).joinToString("\n") { it.format(fmt) }
+                tvTodaySummary.text = "$todayCompleted / $todayTotal completate"
+                tvTodayMessage.text = when {
+                    todayTotal == 0 -> "Nessuna attività pianificata per oggi."
+                    todayTodo == 0  -> "Tutte le attività di oggi sono completate!"
+                    else            -> "Ancora $todayTodo da completare oggi."
+                }
 
                 loader.visibility = View.GONE
             }
@@ -164,35 +143,4 @@ class UserOverviewActivity : AppCompatActivity() {
             }
     }
 
-    private fun safeParse(s: String) =
-        try { LocalDate.parse(s, fmt) } catch (_: DateTimeParseException) { null }
-
-    private fun computeDayStreak(parsed: List<Pair<LocalDate, Boolean>>): Int {
-        if (parsed.isEmpty()) return 0
-        val today = LocalDate.now()
-        val byDay = parsed.groupBy { it.first }.mapValues { it.value.all { p -> p.second } }
-        var streak = 0
-        var cursor = today
-        while (true) {
-            val ok = byDay[cursor] ?: false
-            if (ok) { streak++; cursor = cursor.minusDays(1) } else break
-        }
-        return streak
-    }
-
-    private fun computeActivityStreak(parsed: List<Pair<LocalDate, Boolean>>): Int {
-        var c = 0
-        for ((_, completed) in parsed) { if (completed) c++ else break }
-        return c
-    }
-
-    private fun computeBacklogDates(parsed: List<Pair<LocalDate, Boolean>>): List<LocalDate> {
-        val today = LocalDate.now()
-        val byDay = parsed.groupBy { it.first }
-        val out = mutableListOf<LocalDate>()
-        for ((d, list) in byDay) {
-            if (d.isBefore(today) && !list.all { it.second }) out += d
-        }
-        return out.sortedDescending()
-    }
 }
