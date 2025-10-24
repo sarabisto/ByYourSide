@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
+import android.content.DialogInterface
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
@@ -18,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
 import androidx.core.content.edit
@@ -30,6 +32,9 @@ class SubtaskDialogFragment(
     private val db by lazy { FirebaseFirestore.getInstance() }
     private val storage by lazy { FirebaseStorage.getInstance() }
     private val auth by lazy { FirebaseAuth.getInstance() }
+
+    private var subtasksListener: ListenerRegistration? = null
+    private var activityListener: ListenerRegistration? = null
 
     private lateinit var adapter: SubtaskAdapter
     private var currentSubtasks: List<SubActivity> = emptyList()
@@ -63,7 +68,7 @@ class SubtaskDialogFragment(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            loadSubtasks()
+            // Lo SnapshotListener si aggiornerà automaticamente
             onSubtasksUpdated()
             checkAndCompleteActivityIfNeeded()
         } else {
@@ -82,9 +87,11 @@ class SubtaskDialogFragment(
         val recyclerView = view.findViewById<RecyclerView>(R.id.subtaskRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
+        // CORREZIONE: Rimossa la lambda con parametri non necessari
         adapter = SubtaskAdapter(
             requireContext(),
             onSubtaskStatusChanged = {
+                // Questo viene chiamato quando lo stato di un subtask cambia
                 onSubtasksUpdated()
                 checkAndCompleteActivityIfNeeded()
             },
@@ -99,17 +106,93 @@ class SubtaskDialogFragment(
             showUserCommentDialog()
         }
 
-        loadSubtasks()
-        progressBar.visibility = View.GONE
+        // Carica sottotask con listener in tempo reale
+        setupSubtasksListener(progressBar)
 
         builder.setView(view)
             .setTitle("Sotto-attività")
-            .setPositiveButton("Chiudi") { dialog, _ -> dialog.dismiss() }
+            .setPositiveButton("Chiudi") { dialog, _ ->
+                dialog.dismiss()
+            }
 
         return builder.create()
     }
 
+    // CORREZIONE: Usa onDismiss() invece di setOnDismissListener()
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        cleanupListeners()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        cleanupListeners()
+    }
+
+    private fun cleanupListeners() {
+        subtasksListener?.remove()
+        activityListener?.remove()
+        subtasksListener = null
+        activityListener = null
+    }
+
+    private fun setupSubtasksListener(progressBar: ProgressBar) {
+        subtasksListener = db.collection("subtasks")
+            .whereEqualTo("activityId", activityId)
+            .addSnapshotListener { snapshot, error ->
+                progressBar.visibility = View.GONE
+
+                if (error != null) {
+                    Log.e("SubtaskDialog", "Errore nel caricamento sottotask", error)
+                    Toast.makeText(requireContext(), "Errore nel caricamento", Toast.LENGTH_SHORT).show()
+                    return@addSnapshotListener
+                }
+
+                val subtaskList = snapshot?.map { doc ->
+                    SubActivity(
+                        id = doc.id,
+                        title = doc.getString("description") ?: "",
+                        isCompleted = doc.getBoolean("isCompleted") ?: false,
+                        imageUrl = doc.getString("imageUrl"),
+                        requireLocation = doc.getBoolean("requireLocation") ?: false,
+                        groupId = doc.getString("groupId"),
+                        groupOrder = (doc.getLong("groupOrder") ?: 0L).toInt(),
+                        groupSize = (doc.getLong("groupSize") ?: 1L).toInt(),
+                        caregiverComment = doc.getString("caregiverComment"),
+                        caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl"),
+                        activityIdRef = doc.getString("activityId")
+                    )
+                } ?: emptyList()
+
+                val sortedSubtasks = subtaskList.sortedWith(
+                    compareBy({ it.groupOrder ?: 0 }, { it.groupId ?: "" })
+                )
+
+                currentSubtasks = sortedSubtasks
+                adapter.submitList(sortedSubtasks)
+
+                // Controlla completamento attività
+                checkAndCompleteActivityIfNeeded()
+            }
+    }
+
+    // CORREZIONE: Metodo per aggiornare lo stato del subtask (se necessario nell'adapter)
+    private fun updateSubtaskStatus(subtaskId: String, isCompleted: Boolean) {
+        db.collection("subtasks").document(subtaskId)
+            .update("isCompleted", isCompleted)
+            .addOnSuccessListener {
+                // Lo SnapshotListener si aggiornerà automaticamente
+                onSubtasksUpdated()
+            }
+            .addOnFailureListener {
+                Toast.makeText(requireContext(), "Errore nell'aggiornamento", Toast.LENGTH_SHORT).show()
+                // Forza il refresh per ripristinare lo stato precedente
+                loadSubtasks()
+            }
+    }
+
     private fun loadSubtasks() {
+        // Metodo di fallback per forzare il refresh
         db.collection("subtasks")
             .whereEqualTo("activityId", activityId)
             .get()
@@ -173,7 +256,9 @@ class SubtaskDialogFragment(
                 Toast.makeText(requireContext(), "Seleziona una sotto-attività.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val (subtaskId, subtaskTitle) = currentSubtasks[pos]
+            val subtask = currentSubtasks[pos]
+            val subtaskId = subtask.id
+            val subtaskTitle = subtask.title
             val comment = et.text?.toString()?.trim().orEmpty()
             if (comment.isEmpty()) {
                 Toast.makeText(requireContext(), "Scrivi un commento.", Toast.LENGTH_SHORT).show()
@@ -182,7 +267,7 @@ class SubtaskDialogFragment(
 
             val uri = pickedUri
             if (uri == null) {
-                saveUserComment(activityId, subtaskId, subtaskTitle,comment,null) { dialog.dismiss() }
+                saveUserComment(activityId, subtaskId, subtaskTitle, comment, null) { dialog.dismiss() }
             } else {
                 val ref = storage.reference.child("comments_images/${UUID.randomUUID()}.jpg")
                 ref.putFile(uri)
@@ -191,7 +276,7 @@ class SubtaskDialogFragment(
                         ref.downloadUrl
                     }
                     .addOnSuccessListener { url ->
-                        saveUserComment(activityId, subtaskId, subtaskTitle,comment,url.toString()) { dialog.dismiss() }
+                        saveUserComment(activityId, subtaskId, subtaskTitle, comment, url.toString()) { dialog.dismiss() }
                     }
                     .addOnFailureListener {
                         Toast.makeText(requireContext(), "Upload immagine fallito.", Toast.LENGTH_SHORT).show()
@@ -265,6 +350,7 @@ class SubtaskDialogFragment(
                 Log.e("Notifications", "Errore lettura activity: ${e.message}")
             }
     }
+
     private fun requestLocationPermissions() {
         when {
             ContextCompat.checkSelfPermission(
@@ -300,34 +386,29 @@ class SubtaskDialogFragment(
     }
 
     private fun checkAndCompleteActivityIfNeeded() {
-        db.collection("subtasks")
-            .whereEqualTo("activityId", activityId)
-            .get()
-            .addOnSuccessListener { result ->
-                val subtasks = result.map { doc ->
-                    mapOf(
-                        "isCompleted" to (doc.getBoolean("isCompleted") ?: false),
-                        "groupId" to (doc.getString("groupId") ?: ""),
-                        "groupOrder" to (doc.getLong("groupOrder") ?: 0L).toInt()
-                    )
-                }
+        val groups = currentSubtasks.groupBy { it.groupId ?: "" }
+        val completedGroups = groups.filterValues { group ->
+            group.all { it.isCompleted }
+        }
+        val allGroupsCompleted = completedGroups.size == groups.size
 
-                val groups = subtasks.groupBy { it["groupId"] as String }
-                val completedGroups = groups.filterValues { group ->
-                    group.all { it["isCompleted"] == true }
-                }
-                val allGroupsCompleted = completedGroups.size == groups.size
+        if (allGroupsCompleted && currentSubtasks.isNotEmpty()) {
+            db.collection("activities").document(activityId)
+                .update("isCompleted", true)
+                .addOnSuccessListener {
+                    val sp = requireContext()
+                        .getSharedPreferences("UserProgress", android.content.Context.MODE_PRIVATE)
+                    val completed = sp.getInt("completedActivities", 0)
+                    sp.edit { putInt("completedActivities", completed + 1) }
 
-                if (allGroupsCompleted) {
-                    db.collection("activities").document(activityId)
-                        .update("isCompleted", true)
-                        .addOnSuccessListener {
-                            val sp = requireContext()
-                                .getSharedPreferences("UserProgress", android.content.Context.MODE_PRIVATE)
-                            val completed = sp.getInt("completedActivities", 0)
-                            sp.edit { putInt("completedActivities", completed + 1) }
-                        }
+                    // Notifica il parent
+                    onSubtasksUpdated()
+
+                    Toast.makeText(requireContext(), "Attività completata!", Toast.LENGTH_SHORT).show()
                 }
-            }
+                .addOnFailureListener {
+                    Log.e("SubtaskDialog", "Errore nel completare l'attività", it)
+                }
+        }
     }
 }

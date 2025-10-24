@@ -252,6 +252,97 @@ exports.revokeTokens = onCall(
   }
 );
 
+exports.sendNewActivityNotification = onDocumentCreated(
+  {
+    document: "activities/{activityId}",
+    region: "europe-west1", // o la tua regione
+  },
+  async (event) => {
+    console.log("NUOVA ATTIVITà RILEVATA - INIZIO NOTIFICA");
+
+    const snapshot = event.data;
+    if (!snapshot) {
+      console.error("Nessun dato nel documento");
+      return;
+    }
+
+    const message = snapshot.data();
+    const activityId = snapshot.id;
+
+    // Evita di inviare notifiche per i messaggi già notificati
+    if (message.notificationSent === true ) {
+      console.log("Notifica già inviata per questo messaggio");
+      return;
+    }
+
+    try {
+      const recipientId = message.userId;
+      const caregiverId = message.caregiverId || "caregiver";
+
+      console.log(`Nuovo messaggio da ${caregiverId} a ${recipientId}`);
+
+      // Recupera i dati del destinatario
+      const userSnapshot = await admin.firestore()
+        .collection("users")
+        .where("email", "==", recipientId)
+        .get();
+
+      if (userSnapshot.empty) {
+        console.error("Utente destinatario non trovato:", recipientId);
+        return;
+      }
+
+      const userDoc = userSnapshot.docs[0];
+      const userData = userDoc.data();
+      const recipientToken = userData.token;
+
+      console.log("Token FCM del destinatario:", recipientToken);
+
+      if (!recipientToken) {
+        console.error("Token FCM non trovato per:", recipientId);
+        return;
+      }
+
+  
+      // Prepara il payload della notifica
+      const payload = {
+        notification: {
+          title: "Nuova Attività Assegnata",
+          body: `"Ti è stata assegnata una nuova attività: "${message.title}".`,
+        },
+        data: {
+          activityId: activityId,
+          caregiverId: String(message.caregiverId || "utente"),
+          type: "NEW_ACTIVITY",
+          title: String(message.title || ""),
+          description: String(message.description || "")
+        },
+        android: {
+          priority: "high" // Priorità alta per Android
+        },
+        token: recipientToken,
+      }
+
+      // Invia la notifica
+      const response = await admin.messaging().send(payload);
+      console.log("Notifica inviata con successo:", response);
+
+      await admin.firestore()
+        .collection("activities")
+        .doc(activityId)
+        .update({
+          notificationSent: true
+        });
+      
+      return response;
+
+    } catch (error) {
+      console.error("Errore nell'invio della notifica:", error);
+      return;
+    }
+  }
+);
+
 function formatDate(date) {
   const day = date.getDate().toString().padStart(2, '0');
   const month = (date.getMonth() + 1).toString().padStart(2, '0');

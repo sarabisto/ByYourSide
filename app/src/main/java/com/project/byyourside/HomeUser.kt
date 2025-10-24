@@ -32,7 +32,6 @@ class HomeUser : BaseHomeActivity() {
         setupCalendar()
         showSetAlarmsMenuItem(true)
 
-
         // Apertura schermata "Completate"
         findViewById<View>(R.id.btnOpenCompleted).setOnClickListener {
             startActivity(Intent(this, CompletedActivitiesActivity::class.java))
@@ -66,9 +65,13 @@ class HomeUser : BaseHomeActivity() {
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
             .whereEqualTo("isCompleted", false)
             .whereEqualTo("scheduledDate", null)
-            .get()
-            .addOnSuccessListener { result ->
-                val activities = result.map { doc ->
+            .addSnapshotListener { snapshot,error ->
+                if(error!=null){
+                    Toast.makeText(this, "Errore nel caricamento delle attività senza data", Toast.LENGTH_SHORT).show()
+                    return@addSnapshotListener
+                }
+
+                val activities = snapshot?.map { doc ->
                     Activity(
                         title = doc.getString("title") ?: "",
                         description = doc.getString("description") ?: "",
@@ -77,11 +80,8 @@ class HomeUser : BaseHomeActivity() {
                         caregiverComment = doc.getString("caregiverComment"),
                         caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                     )
-                }
+                } ?: emptyList()
                 undatedAdapter.submitList(activities)
-            }
-            .addOnFailureListener {
-                Toast.makeText(this, "Errore nel caricamento delle attività senza data", Toast.LENGTH_SHORT).show()
             }
     }
 
@@ -109,12 +109,18 @@ class HomeUser : BaseHomeActivity() {
     }
 
     private fun updateActivitiesForDay(schedulateDate: String) {
+
+        val currentUser = FirebaseAuth.getInstance().currentUser?.email
+
         db.collection("activities")
             .whereEqualTo("scheduledDate", schedulateDate)
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
-            .get()
-            .addOnSuccessListener { result ->
-                val activities = result.map { doc ->
+            .addSnapshotListener  { snapshot, error ->
+                if(error != null){
+                    Toast.makeText(this, "Errore durante il recupero delle attività", Toast.LENGTH_SHORT).show()
+                    return@addSnapshotListener
+                }
+                val activities = snapshot?.map { doc ->
                     Activity(
                         title = doc.getString("title") ?: "",
                         description = doc.getString("description") ?: "",
@@ -124,30 +130,9 @@ class HomeUser : BaseHomeActivity() {
                         caregiverComment = doc.getString("caregiverComment"),
                         caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                     )
-                }
-
-                // Aggiorna streak giorni consecutivi in SharedPreferences
-                val allCompleted = activities.all { it.isCompleted }
-                val sharedPreferences = getSharedPreferences("UserProgress", MODE_PRIVATE)
-                val lastCheckDate = sharedPreferences.getString("lastCheckDate", "")
-                val today = schedulateDate
-
-                if (lastCheckDate != today) {
-                    sharedPreferences.edit { putString("lastCheckDate", today) }
-                    val currentDays = sharedPreferences.getInt("consecutiveDays", 0)
-                    if (allCompleted && activities.isNotEmpty()) {
-                        sharedPreferences.edit {
-                            putInt("consecutiveDays", currentDays + 1)
-                        }
-                    } else {
-                        sharedPreferences.edit { putInt("consecutiveDays", 0) }
-                    }
-                }
+                }?: emptyList()
 
                 activityAdapter.submitList(activities)
-            }
-            .addOnFailureListener {
-                Toast.makeText(this, "Errore durante il recupero delle attività", Toast.LENGTH_SHORT).show()
             }
     }
 

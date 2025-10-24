@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
 
@@ -24,6 +25,8 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
     private lateinit var adapter: SubtasksCommentsAdapter
     private var pendingUri: Uri? = null
     private var previewRef: ImageView? = null
+    private var subtasksListener: ListenerRegistration? = null
+
 
     private val imagePicker = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -60,17 +63,22 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
 
-        loadSubtasks(activityId) { empty ->
+        setupSubtasksListener(activityId)  { empty ->
             tvEmpty.visibility = if (empty) View.VISIBLE else View.GONE
         }
     }
 
-    private fun loadSubtasks(activityId: String, onEmpty: (Boolean) -> Unit) {
-        db.collection("subtasks")
+    private fun setupSubtasksListener(activityId: String, onEmpty: (Boolean) -> Unit) {
+        subtasksListener?.remove()
+
+        subtasksListener = db.collection("subtasks")
             .whereEqualTo("activityId", activityId)
-            .get()
-            .addOnSuccessListener { qs ->
-                val list = qs.documents.map { d ->
+            .addSnapshotListener  { snapshot,error ->
+                if (error != null) {
+                    Toast.makeText(this, "Errore nel caricamento delle sotto-attività", Toast.LENGTH_SHORT).show()
+                    return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.map { d ->
                     SubtaskUI(
                         id = d.id,
                         title = d.getString("description") ?: "",
@@ -82,7 +90,8 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
                         userCommentImageUrl = d.getString("userCommentImageUrl"),
                         activityIdRef = d.getString("activityId")
                     )
-                }
+                }?: emptyList()
+
                 adapter.submitList(list)
                 onEmpty(list.isEmpty())
             }
@@ -97,40 +106,44 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
         val btnPick = v.findViewById<Button>(R.id.btnDialogPickImage)
         val btnSubmit = v.findViewById<Button>(R.id.btnDialogSubmit)
 
-        // Sezione “commento utente”
+        // Sezione "commento utente"
         val userSection = v.findViewById<View>(R.id.layoutUserCommentSection)
         val tvUserBody = v.findViewById<TextView>(R.id.tvUserCommentBody)
         val btnOpenUserImage = v.findViewById<Button>(R.id.btnOpenUserImage)
 
-        val uText = sub.userComment
-        val uImg = sub.userCommentImageUrl
+        // Listener per aggiornamenti in tempo reale di QUESTO specifico subtask
+        val subtaskListener = db.collection("subtasks").document(sub.id)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) return@addSnapshotListener
 
-        if (!uText.isNullOrBlank() || !uImg.isNullOrBlank()) {
-            userSection.visibility = View.VISIBLE
-            tvUserBody.text = uText.orEmpty()
-            if (!uImg.isNullOrBlank()) {
-                btnOpenUserImage.visibility = View.VISIBLE
-                btnOpenUserImage.setOnClickListener {
-                    val i = Intent(this, FullscreenImageActivity::class.java)
-                    i.putExtra("imageUrl", uImg)
-                    startActivity(i)
+                snapshot?.let { doc ->
+                    updateUserCommentSection(
+                        doc.getString("userComment"),
+                        doc.getString("userCommentImageUrl"),
+                        userSection,
+                        tvUserBody,
+                        btnOpenUserImage
+                    )
                 }
-            } else {
-                btnOpenUserImage.visibility = View.GONE
             }
-        } else {
-            userSection.visibility = View.GONE
-        }
 
-        // Dati caregiver
+        // Inizializza con i dati correnti
         tvTitle.text = sub.title
         etComment.setText(sub.caregiverComment ?: "")
         ivPreview.visibility = View.GONE
         previewRef = ivPreview
 
+        // Inizializza la sezione commento utente
+        updateUserCommentSection(sub.userComment, sub.userCommentImageUrl, userSection, tvUserBody, btnOpenUserImage)
+
         btnPick.setOnClickListener { imagePicker.launch("image/*") }
 
         val dialog = AlertDialog.Builder(this).setView(v).create()
+
+        // IMPORTANTE: Pulisci il listener quando il dialog viene chiuso
+        dialog.setOnDismissListener {
+            subtaskListener.remove()
+        }
 
         btnSubmit.setOnClickListener {
             val comment = etComment.text?.toString()?.trim().orEmpty()
@@ -142,24 +155,48 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             val uri = pendingUri
             if (uri == null) {
                 saveSubtaskComment(sub.id, comment, null) {
-                    // notifica all’utente
                     addNotificationToUser(activityId, sub.id, sub.title)
-                    dialog.dismiss()
-                    loadSubtasks(activityId) { }
+                    Toast.makeText(this, "Commento salvato", Toast.LENGTH_SHORT).show()
                 }
             } else {
                 uploadCommentImage(uri) { url ->
                     saveSubtaskComment(sub.id, comment, url) {
-                        // notifica all’utente
                         addNotificationToUser(activityId, sub.id, sub.title)
-                        dialog.dismiss()
-                        loadSubtasks(activityId) { }
+                        Toast.makeText(this, "Commento salvato", Toast.LENGTH_SHORT).show()
+                        pendingUri = null
+                        ivPreview.visibility = View.GONE
                     }
                 }
             }
         }
 
         dialog.show()
+    }
+
+    // Funzione separata per aggiornare la sezione commento utente
+    private fun updateUserCommentSection(
+        userComment: String?,
+        userImageUrl: String?,
+        section: View,
+        textView: TextView,
+        button: Button
+    ) {
+        if (!userComment.isNullOrBlank() || !userImageUrl.isNullOrBlank()) {
+            section.visibility = View.VISIBLE
+            textView.text = userComment.orEmpty()
+            if (!userImageUrl.isNullOrBlank()) {
+                button.visibility = View.VISIBLE
+                button.setOnClickListener {
+                    val i = Intent(this, FullscreenImageActivity::class.java)
+                    i.putExtra("imageUrl", userImageUrl)
+                    startActivity(i)
+                }
+            } else {
+                button.visibility = View.GONE
+            }
+        } else {
+            section.visibility = View.GONE
+        }
     }
 
     /** Dialog di sola LETTURA del commento esistente */
@@ -255,5 +292,10 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             .addOnFailureListener {
                 android.util.Log.e("Notifications", "Errore get activity: ${it.message}")
             }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        subtasksListener?.remove()
     }
 }

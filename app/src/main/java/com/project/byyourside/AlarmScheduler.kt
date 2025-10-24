@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.ImageButton
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -16,13 +17,14 @@ import com.google.firebase.firestore.Query
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 import android.widget.TextView
-import com.google.firebase.Timestamp
 
 class AlarmScheduler : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: AlarmsAdapter
     private lateinit var fabAdd: FloatingActionButton
+    private lateinit var buttonBack : ImageButton
+
 
     private val db = FirebaseFirestore.getInstance()
     private val currentUser = FirebaseAuth.getInstance().currentUser
@@ -41,6 +43,7 @@ class AlarmScheduler : AppCompatActivity() {
     private fun initViews() {
         recyclerView = findViewById(R.id.recyclerViewAlarms)
         fabAdd = findViewById(R.id.fabAdd)
+        buttonBack = findViewById(R.id.buttonBack)
 
         adapter = AlarmsAdapter(
             alarms,
@@ -61,6 +64,10 @@ class AlarmScheduler : AppCompatActivity() {
         fabAdd.setOnClickListener {
             val intent = Intent(this, AddEditAlarmActivity::class.java)
             startActivity(intent)
+        }
+
+        buttonBack.setOnClickListener {
+            finish()
         }
     }
 
