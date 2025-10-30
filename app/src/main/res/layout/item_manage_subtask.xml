@@ -13,9 +13,9 @@
         android:id="@+id/tvTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="sotto-attività"
+        android:text="@string/subActivity"
         android:textSize="14sp"
-        android:textColor="#444444"
+        android:textColor="@color/textMidGray"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/groupButtons"
         app:layout_constraintTop_toTopOf="parent"
@@ -40,11 +40,11 @@
             android:minWidth="0dp"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="M"
+            android:text="@string/edit_short"
             android:textAllCaps="false"
             android:textSize="9sp"
             android:backgroundTint="@color/lightBrown"
-            android:textColor="@android:color/black"
+            android:textColor="@color/black"
             app:cornerRadius="17dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -56,13 +56,12 @@
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:layout_marginStart="8dp"
-            android:text="E"
+            android:text="@string/delete_short"
             android:textAllCaps="false"
             android:textSize="9sp"
             android:backgroundTint="@color/darkBrown"
-            android:textColor="@android:color/white"
+            android:textColor="@color/white"
             app:cornerRadius="17dp" />
     </LinearLayout>
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

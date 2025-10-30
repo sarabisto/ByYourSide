@@ -2,35 +2,33 @@
     <string name="app_name">ByYourSide</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
-    <string name="forgotPassword">Forgot Password?</string>
+    <string name="forgotPassword">Password dimenticata?</string>
     <string name="login">Login</string>
-    <string name="noAccount">Don’t have account ?</string>
-    <string name="createAccount">Create Account</string>
-    <string name="name">Name</string>
-    <string name="surname">Surname</string>
+    <string name="noAccount">Non hai un account?</string>
+    <string name="createAccount">Crea Account</string>
+    <string name="name">Nome</string>
+    <string name="surname">Cognome</string>
     <string name="email">Email</string>
-    <string name="confirmPassword">Confirm Password</string>
-    <string name="selectUserType">Select User</string>
+    <string name="confirmPassword">Conferma Password</string>
+    <string name="selectUserType">Seleziona User</string>
     <string name="user">User</string>
     <string name="caregiver">Caregiver</string>
-    <string name="registration">Register</string>
-    <string name="backLogin">Go Back to Login</string>
-    <string name="alreadyHaveAccount">Already have an account?</string>
-    <string name="errorLogin">Login Failed</string>
-    <string name="errorMatchEmail">Invalid Email</string>
-    <string name="errorPassword">Please Enter Password</string>
-    <string name="errorEmail">Please Enter Email</string>
-    <string name="errorRegistration">Registration Failed</string>
-    <string name="errorConfirmPassword">Invalid Passwords</string>
-    <string name="errorUserType">Select a User Type</string>
-    <string name="errorName">Please Enter Name</string>
-    <string name="errorSurname">Please Enter Surname</string>
-
+    <string name="registration">Registrazione</string>
+    <string name="backLogin">Torna al Login</string>
+    <string name="alreadyHaveAccount">Hai già un account?</string>
+    <string name="errorLogin">Login fallito</string>
+    <string name="errorMatchEmail">Email invalida</string>
+    <string name="errorPassword">Inserire Password</string>
+    <string name="errorEmail">Inserire Email</string>
+    <string name="errorRegistration">Registrazione fallita</string>
+    <string name="errorConfirmPassword">Password Invalida</string>
+    <string name="errorUserType">Selezione tipo di utente</string>
+    <string name="errorName">Inserire nome</string>
+    <string name="errorSurname">Inserire cognome</string>
     <string name="full_name_format">%1$s %2$s</string>
     <string name="full_name_format_caregiver">Caregiver: %1$s %2$s</string>
     <string name="greeting_message">Ciao, %s!</string>
-
-    <string name="icon_profile">Icon Profile</string>
+    <string name="icon_profile">Icona Profilo</string>
     <string name="nameSurnameTextDefault">Nome Cognome</string>
     <string name="emailTextDefault">user@example.com</string>
     <string name="newActivityText">Crea nuova attività</string>
@@ -41,7 +39,7 @@
     <string name="addSubActivity">Aggiungi Sotto-Attività</string>
     <string name="addActivity">Aggiungi Attività</string>
     <string name="imageSelection">Scegli immagine</string>
-    <string name="imageProfile">Ommagine profilo</string>
+    <string name="imageProfile">Immagine profilo</string>
     <string name="saveActivity">Salva attività</string>
     <string name="dateSelection">Scegli data</string>
     <string name="dateSelection2">Data: Non selezionata</string>
@@ -59,12 +57,9 @@
     <string name="go_back">Torna indietro</string>
     <string name="iconLauncher">Icona applicazione</string>
     <string name="assigned_activities_title">Attività in corso</string>
-
-    <!-- Corrette: posizionali -->
     <string name="date_format">%1$02d/%2$02d/%3$04d</string>
     <string name="date_string">Data: %s</string>
     <string name="day_string">%02d</string>
-
     <string name="activity_badge">Badge Attività</string>
     <string name="activity_achievement">120/150 attività completate</string>
     <string name="description_badge_gamification">Ogni attività completata è contata verso il raggiungimento del prossimo badge</string>
@@ -93,12 +88,9 @@
     <string name="imageVisualize">Visualizza immagine</string>
     <string name="searchUser">Cerca utente</string>
     <string name="logout">LogOut</string>
-
-    <!-- Corrette: posizionali -->
     <string name="progressBarBadge">%1$d / %2$d attività</string>
     <string name="progressBarDays">%1$d / %2$d giorni consecutivi</string>
     <string name="format_card">In corso: %1$d | Completate: %2$d </string>
-
     <string name="assigned">In corso</string>
     <string name="completed">Completate</string>
     <string name="streaks">Streak</string>
@@ -117,7 +109,6 @@
     <string name="no_assigned">Nessuna attività in corso</string>
     <string name="user_details">Dettagli utente</string>
     <string name="description_activity_gamification"> Ogni tre giorni in cui sono completate le attività si sblocca una nuova icona</string>
-
     <string name="overdue">Arretrate</string>
     <string name="overdue_activities_title">Attività arretrate</string>
     <string name="no_overdue">Nessuna attività arretrata</string>
@@ -184,5 +175,53 @@
     <string name="friday">VEN</string>
     <string name="saturday">SAB</string>
     <string name="sunday">DOM</string>
+    <string name="alarm_creation_title">Creazione allarme</string>
+    <string name="select_activity">Seleziona attività</string>
+    <string name="alarm_title_hint">Titolo allarme</string>
+    <string name="alarm_body_label">Testo allarme</string>
+    <string name="date_time_section">Data e ora</string>
+    <string name="date_label">Data</string>
+    <string name="time_label">Ora</string>
+    <string name="repeat_label">Ripeti</string>
+    <string name="alarm_delete">Elimina allarme</string>
+    <string name="alarm_save">Salva allarme</string>
+    <string name="alarms_title">I miei allarmi</string>
+    <string name="empty_alarms_message">Nessun allarme impostato\n\nTocca il pulsante + per crearne uno</string>
+    <string name="add_alarm">Aggiungi allarme</string>
+    <string name="check_mark">✔</string>
+    <string name="exclamation_mark">!</string>
+    <string name="confirm_location_message">Sei sicuro di voler confermare questa posizione?</string>
+    <string name="edit_task_title">Modifica task</string>
+    <string name="today_activities_title">Attività di oggi</string>
+    <string name="today_summary_format">%1$d / %2$d completate</string>
+    <string name="today_summary_placeholder">0 / 0 completate</string>
+    <string name="last_14_days_title">Attività giornaliere ultimi 14 giorni</string>
+    <string name="manage_tasks">Gestione tasks</string>
+    <string name="weekly_chart_cd">Grafico attività degli ultimi 14 giorni</string>
+    <string name="select_time_cd">Apri selettore orario</string>
+    <string name="activity_comment_title">Commento attività</string>
+    <string name="rate_activity">Valuta attività</string>
+    <string name="leave_comment">Lascia un commento…</string>
+    <string name="rating_bar_desc">Valutazione attività da 1 a 5 stelle</string>
+    <string name="send">Invia</string>
+    <string name="alarm_title_example">Titolo allarme</string>
+    <string name="alarm_body_example">Descrizione allarme</string>
+    <string name="alarm_datetime_example">01/01/2024 alle 09:00</string>
+    <string name="alarm_repeat_example">Ripete: Lun, Mar, Mer</string>
+    <string name="edit">Modifica</string>
+    <string name="delete">Elimina</string>
+    <string name="completed_title_placeholder">Titolo attività</string>
+    <string name="completed_description_placeholder">Descrizione attività</string>
+    <string name="start_time_label">Inizio: %1$s</string>
+    <string name="end_time_label">Fine: %1$s</string>
+    <string name="duration_label">Durata: %1$s</string>
+    <string name="approved_icon_cd">Attività approvata</string>
+    <string name="edit_short">M</string>
+    <string name="delete_short">E</string>
+    <string name="sample_date">20/10/2025</string>
+    <string name="alarm_label">Allarme:</string>
+    <string name="sample_time">09:00</string>
+    <string name="sequential_label">Sequenziale</string>
+    <string name="message_count_placeholder">0</string>
 
 </resources>

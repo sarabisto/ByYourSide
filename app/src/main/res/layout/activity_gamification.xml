@@ -20,10 +20,10 @@
                 android:id="@+id/titleGamification"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Premi"
+                android:text="@string/rewards_tab_title"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                android:textColor="#000"
+                android:textColor="@color/black"
                 android:layout_centerInParent="true" />
 
             <ImageButton

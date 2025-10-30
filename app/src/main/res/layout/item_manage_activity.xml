@@ -13,10 +13,10 @@
         android:id="@+id/tvTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Titolo attività"
+        android:text="@string/titleActivity"
         android:textStyle="bold"
         android:textSize="18sp"
-        android:textColor="#2B2B2B"
+        android:textColor="@color/textAlmostBlack"
         android:ellipsize="end"
         android:maxLines="2"
         app:layout_constraintStart_toStartOf="parent"
@@ -44,11 +44,11 @@
             android:minWidth="0dp"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
-            android:text="Modifica"
+            android:text="@string/edit"
             android:textAllCaps="false"
             android:textSize="10sp"
             android:backgroundTint="@color/lightBrown"
-            android:textColor="@android:color/black"
+            android:textColor="@color/black"
             app:cornerRadius="24dp" />
 
         <!-- Pulsante Elimina -->
@@ -61,11 +61,11 @@
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
             android:layout_marginStart="10dp"
-            android:text="Elimina"
+            android:text="@string/delete"
             android:textAllCaps="false"
             android:textSize="10sp"
             android:backgroundTint="@color/darkBrown"
-            android:textColor="@android:color/white"
+            android:textColor="@color/white"
             app:cornerRadius="24dp" />
 
     </LinearLayout>

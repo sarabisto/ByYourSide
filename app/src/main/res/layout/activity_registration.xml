@@ -118,9 +118,9 @@
                 android:id="@+id/Register"
                 android:layout_width="300dp"
                 android:layout_height="wrap_content"
-                android:backgroundTint="#7B3E19"
+                android:backgroundTint="@color/darkBrown"
                 android:text="@string/registration"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/white"
                 android:padding="12dp" />
 
             <!-- Vai al login -->
@@ -137,9 +137,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:backgroundTint="#CE8D66"
+                android:backgroundTint="@color/lightBrown"
                 android:text="@string/backLogin"
-                android:textColor="#000000" />
+                android:textColor="@color/black"   />
 
         </LinearLayout>
     </ScrollView>

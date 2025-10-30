@@ -23,6 +23,7 @@
         android:layout_height="40dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_back"
+        android:contentDescription="@string/go_back"
         app:layout_constraintTop_toTopOf="@id/tvToolbarTitle"
         app:layout_constraintBottom_toBottomOf="@id/tvToolbarTitle"
         app:layout_constraintEnd_toEndOf="parent"

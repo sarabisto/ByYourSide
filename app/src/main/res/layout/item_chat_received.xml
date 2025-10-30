@@ -11,7 +11,7 @@
         android:id="@+id/textViewSender"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="#A52A2A"
+        android:textColor="@color/darkBrown"
         android:textStyle="bold"
         android:text="@string/sender" />
 
@@ -20,7 +20,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_chat_received"
-        android:textColor="@android:color/black"
+        android:textColor="@color/black"
         android:padding="10dp"
         android:text="@string/messageReceived" />
 </LinearLayout>

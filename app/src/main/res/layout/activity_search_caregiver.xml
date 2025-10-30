@@ -27,6 +27,6 @@
         android:text="@string/confirm"
         android:layout_marginTop="12dp"
         android:visibility="gone"
-        android:textColor="@android:color/white"
+        android:textColor="@color/white"
         android:backgroundTint="@color/darkBrown" />
 </LinearLayout>

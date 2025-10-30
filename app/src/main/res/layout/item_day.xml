@@ -10,7 +10,7 @@
     app:cardCornerRadius="16dp"
     app:cardElevation="2dp"
     app:cardBackgroundColor="@color/app_background"
-    app:strokeColor="@android:color/black"
+    app:strokeColor="@color/black"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -36,6 +36,6 @@
             android:layout_height="wrap_content"
             android:text="@string/day_name"
             android:textSize="14sp"
-            android:textColor="@android:color/black" />
+            android:textColor="@color/black" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

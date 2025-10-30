@@ -102,10 +102,10 @@
             android:id="@+id/buttonLogin"
             android:layout_width="300dp"
             android:layout_height="wrap_content"
-            android:backgroundTint="#7B3E19"
+            android:backgroundTint="@color/darkBrown"
             android:padding="12dp"
             android:text="@string/login"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/white"    />
 
         <TextView
             android:id="@+id/textNoAccount"
@@ -120,9 +120,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:backgroundTint="#CE8D66"
+            android:backgroundTint="@color/lightBrown"
             android:text="@string/createAccount"
-            android:textColor="#000000" />
+            android:textColor="@color/black" />
 
     </LinearLayout>
 

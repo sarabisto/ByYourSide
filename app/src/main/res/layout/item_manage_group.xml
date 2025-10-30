@@ -9,8 +9,8 @@
     android:layout_marginBottom="12dp"
     app:cardCornerRadius="20dp"
     app:cardElevation="6dp"
-    app:cardBackgroundColor="@android:color/white"
-    app:strokeColor="#22000000"
+    app:cardBackgroundColor="@color/app_background"
+    app:strokeColor="@color/cardStrokeOverlay"
     app:strokeWidth="1dp"
     app:cardUseCompatPadding="false">
 
@@ -20,7 +20,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Riga titolo attività + pulsanti -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/topRow"
             android:layout_width="match_parent"
@@ -30,10 +29,10 @@
                 android:id="@+id/tvActTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Titolo attività"
+                android:text="@string/titleActivity"
                 android:textStyle="bold"
                 android:textSize="18sp"
-                android:textColor="#2B2B2B"
+                android:textColor="@color/textAlmostBlack"
                 android:maxLines="2"
                 android:ellipsize="end"
                 app:layout_constraintStart_toStartOf="parent"
@@ -58,10 +57,10 @@
                     android:minWidth="0dp"
                     android:paddingStart="20dp"
                     android:paddingEnd="20dp"
-                    android:text="Modifica"
+                    android:text="@string/edit"
                     android:textAllCaps="false"
                     android:textSize="14sp"
-                    android:textColor="@android:color/black"
+                    android:textColor="@color/black"
                     android:backgroundTint="@color/lightBrown"
                     app:cornerRadius="24dp" />
 
@@ -74,10 +73,10 @@
                     android:paddingStart="20dp"
                     android:paddingEnd="20dp"
                     android:layout_marginStart="10dp"
-                    android:text="Elimina"
+                    android:text="@string/delete"
                     android:textAllCaps="false"
                     android:textSize="14sp"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/white"
                     android:backgroundTint="@color/darkBrown"
                     app:cornerRadius="24dp" />
             </LinearLayout>

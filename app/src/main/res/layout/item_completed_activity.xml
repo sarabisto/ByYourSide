@@ -30,7 +30,7 @@
                 android:id="@+id/tvCompletedTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Titolo attività"
+                android:text="@string/completed_title_placeholder"
                 android:textStyle="bold"
                 android:textSize="18sp"
                 android:textColor="@color/black"/>
@@ -39,9 +39,9 @@
                 android:id="@+id/tvCompletedDescription"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Descrizione attività"
+                android:text="@string/completed_description_placeholder"
                 android:textSize="14sp"
-                android:textColor="#666666"
+                android:textColor="@color/textHintGray"
                 android:layout_marginTop="2dp"/>
 
             <TextView
@@ -49,7 +49,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Inizio: 10:00"
+                android:text='@string/start_time_label'
                 android:textSize="13sp"
                 android:textColor="@color/black"/>
 
@@ -58,7 +58,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Fine: 11:30"
+                android:text='@string/end_time_label'
                 android:textSize="13sp"
                 android:textColor="@color/black"/>
 
@@ -67,7 +67,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Durata: 1h 30m"
+                android:text='@string/duration_label'
                 android:textStyle="bold"
                 android:textSize="13sp"
                 android:textColor="@color/black"/>

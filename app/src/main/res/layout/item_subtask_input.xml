@@ -18,7 +18,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Sequenziale"
+            android:text="@string/sequential_label"
             android:textSize="12sp"
             android:textColor="@color/gray"
             android:paddingStart="4dp"
@@ -32,7 +32,6 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textSize="12sp" />
-
     </LinearLayout>
 
     <!-- Riga inferiore: Input e bottoni -->
@@ -49,7 +48,7 @@
             android:layout_weight="1"
             android:hint="@string/subActivityDescription"
             android:textColor="@color/black"
-            android:textColorHint="#AAAAAA"
+            android:textColorHint="@color/hintLightGray"
             android:backgroundTint="@color/lightBrown"
             android:padding="12dp" />
 
@@ -70,7 +69,6 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/locationSelection"
             android:src="@drawable/ic_location" />
-
     </LinearLayout>
 
 </LinearLayout>

@@ -6,7 +6,7 @@
     android:layout_height="wrap_content">
     <EditText
         android:id="@+id/etValue"
-        android:hint="Nome"
+        android:hint="@string/name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
 </LinearLayout>

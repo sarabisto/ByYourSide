@@ -7,4 +7,16 @@
     <color name ="green">#E3F09B</color>
     <color name = "gray">#BABAB7</color>
     <color name="app_background">#FFFFFFFF</color>
+
+    <color name="bgDetailActivity">#FAF7FD</color>
+    <color name="bgAlarmScreen">#F5F5F5</color>
+    <color name="bgAlarmList">#F5F5F5</color>
+    <color name="textMidGray">#555555</color>
+    <color name="textHintGray">#666666</color>
+    <color name="dividerLight">#EEEEEE</color>
+    <color name="textMutedGray">#888888</color>
+    <color name="bgUserCommentSection">#F5F1EE</color>
+    <color name="textAlmostBlack">#333333</color>
+    <color name="cardStrokeOverlay">#22000000</color>
+    <color name="hintLightGray">#AAAAAA</color>
 </resources>
