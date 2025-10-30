@@ -69,6 +69,12 @@ class AlarmScheduler : AppCompatActivity() {
         buttonBack.setOnClickListener {
             finish()
         }
+
+        val debugButton = findViewById<ImageButton>(R.id.debugButton)
+        debugButton.setOnClickListener {
+            checkAllAlarmsStatus()
+            Toast.makeText(this, "Controllo allarmi eseguito - vedi Logcat", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun loadAlarms() {
@@ -106,7 +112,15 @@ class AlarmScheduler : AppCompatActivity() {
 
                     adapter.updateAlarms(alarms.toList())
                     updateEmptyState()
+                    checkAllAlarmsStatus()
                 }
+        }
+    }
+
+    private fun checkAllAlarmsStatus() {
+        alarms.forEach { alarm ->
+            val isScheduled = alarmScheduler.isAlarmScheduled(alarm.id)
+            Log.d("ALARM_STATUS", "Alarm: ${alarm.title} | DB Enabled: ${alarm.isEnabled} | System Scheduled: $isScheduled")
         }
     }
 
@@ -127,13 +141,15 @@ class AlarmScheduler : AppCompatActivity() {
             .addOnSuccessListener {
                 if (isEnabled) {
                     // Riattiva l'allarme
-                    val triggerTime = calculateTriggerTime(alarm.scheduledDate, alarm.alarmTime)
+                    val triggerTime = if (alarm.repeatDays.isNotEmpty()) {
+                        calculateNextTriggerTimeForRepeatDays(alarm.alarmTime, alarm.repeatDays)
+                    } else {
+                        calculateTriggerTime(alarm.scheduledDate, alarm.alarmTime)
+                    }
                     alarmScheduler.scheduleActivityNotification(alarm.id, alarm.title, alarm.body, triggerTime)
-                    Toast.makeText(this, "Allarme attivato", Toast.LENGTH_SHORT).show()
                 } else {
                     // Disattiva l'allarme
                     alarmScheduler.cancelAlarm(alarm.id)
-                    Toast.makeText(this, "Allarme disattivato", Toast.LENGTH_SHORT).show()
                 }
             }
             .addOnFailureListener {
@@ -192,6 +208,64 @@ class AlarmScheduler : AppCompatActivity() {
             calendar.timeInMillis
         } catch (e: Exception) {
             System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1)
+        }
+    }
+
+    private fun calculateNextTriggerTimeForRepeatDays(alarmTime: String, repeatDays: List<Long>): Long {
+        // Stessa implementazione di sopra
+        return try {
+            val timeParts = alarmTime.split(":")
+            val hour = timeParts[0].toInt()
+            val minute = timeParts[1].toInt()
+
+            val calendar = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, hour)
+                set(Calendar.MINUTE, minute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+
+            if (calendar.timeInMillis <= System.currentTimeMillis()) {
+                calendar.add(Calendar.DAY_OF_MONTH, 1)
+            }
+
+            val calendarDays = repeatDays.map { day ->
+                when (day) {
+                    1L -> Calendar.MONDAY
+                    2L -> Calendar.TUESDAY
+                    3L -> Calendar.WEDNESDAY
+                    4L -> Calendar.THURSDAY
+                    5L -> Calendar.FRIDAY
+                    6L -> Calendar.SATURDAY
+                    7L -> Calendar.SUNDAY
+                    else -> Calendar.MONDAY
+                }
+            }.sorted()
+
+            var daysToAdd = 0
+            var found = false
+
+            for (i in 0..6) {
+                val checkCalendar = calendar.clone() as Calendar
+                checkCalendar.add(Calendar.DAY_OF_MONTH, i)
+                val dayOfWeek = checkCalendar.get(Calendar.DAY_OF_WEEK)
+
+                if (calendarDays.contains(dayOfWeek)) {
+                    daysToAdd = i
+                    found = true
+                    break
+                }
+            }
+
+            if (found) {
+                calendar.add(Calendar.DAY_OF_MONTH, daysToAdd)
+                calendar.timeInMillis
+            } else {
+                calendar.add(Calendar.DAY_OF_MONTH, 1)
+                calendar.timeInMillis
+            }
+        } catch (e: Exception) {
+            System.currentTimeMillis() + 24 * 60 * 60 * 1000
         }
     }
 }

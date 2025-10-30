@@ -6,6 +6,7 @@ import android.app.TimePickerDialog
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
@@ -385,17 +386,34 @@ class AddEditAlarmActivity : AppCompatActivity() {
             db.collection("alarms").document(existingAlarm!!.id)
                 .update(alarmData as Map<String, Any>)
                 .addOnSuccessListener {
-                    // Ri-schedula l'allarme
-                    val triggerTime = calculateTriggerTime(
-                        alarmData["scheduledDate"] as String,
-                        alarmData["alarmTime"] as String
-                    )
-                    alarmScheduler.scheduleActivityNotification(
-                        existingAlarm!!.id,
-                        alarmData["title"] as String,
-                        alarmData["body"] as String,
-                        triggerTime
-                    )
+                    alarmScheduler.cancelAlarm(existingAlarm!!.id)
+
+                    if (selectedDays.isNotEmpty()) {
+                        // ALLARME RIPETITIVO - calcola prossima occorrenza
+                        val nextTriggerTime = calculateNextTriggerTimeForRepeatDays(
+                            textViewTime.text.toString(),
+                            selectedDays.toList()
+                        )
+                        alarmScheduler.scheduleActivityNotification(
+                            existingAlarm!!.id,
+                            alarmData["title"] as String,
+                            alarmData["body"] as String,
+                            nextTriggerTime
+                        )
+                        Log.d("ALARM_DEBUG", "🔁 Allarme ripetitivo schedulato per: ${Date(nextTriggerTime)}")
+                    } else {
+                        // ALLARME SINGOLO
+                        val triggerTime = calculateTriggerTime(
+                            alarmData["scheduledDate"] as String,
+                            alarmData["alarmTime"] as String
+                        )
+                        alarmScheduler.scheduleActivityNotification(
+                            existingAlarm!!.id,
+                            alarmData["title"] as String,
+                            alarmData["body"] as String,
+                            triggerTime
+                        )
+                    }
                     Toast.makeText(this, "Allarme aggiornato", Toast.LENGTH_SHORT).show()
                     finish()
                 }
@@ -407,23 +425,102 @@ class AddEditAlarmActivity : AppCompatActivity() {
             db.collection("alarms")
                 .add(alarmData)
                 .addOnSuccessListener { documentReference ->
-                    // Schedula l'allarme
-                    val triggerTime = calculateTriggerTime(
-                        alarmData["scheduledDate"] as String,
-                        alarmData["alarmTime"] as String
-                    )
-                    alarmScheduler.scheduleActivityNotification(
-                        documentReference.id,
-                        alarmData["title"] as String,
-                        alarmData["body"] as String,
-                        triggerTime
-                    )
+                    if (selectedDays.isNotEmpty()) {
+                        // ALLARME RIPETITIVO - calcola prossima occorrenza
+                        val nextTriggerTime = calculateNextTriggerTimeForRepeatDays(
+                            textViewTime.text.toString(),
+                            selectedDays.toList()
+                        )
+                        alarmScheduler.scheduleActivityNotification(
+                            documentReference.id,
+                            alarmData["title"] as String,
+                            alarmData["body"] as String,
+                            nextTriggerTime
+                        )
+                        Log.d("ALARM_DEBUG", "🔁 Nuovo allarme ripetitivo schedulato per: ${Date(nextTriggerTime)}")
+                    } else {
+                        // ALLARME SINGOLO
+                        val triggerTime = calculateTriggerTime(
+                            alarmData["scheduledDate"] as String,
+                            alarmData["alarmTime"] as String
+                        )
+                        alarmScheduler.scheduleActivityNotification(
+                            documentReference.id,
+                            alarmData["title"] as String,
+                            alarmData["body"] as String,
+                            triggerTime
+                        )
+                    }
                     Toast.makeText(this, "Allarme creato", Toast.LENGTH_SHORT).show()
                     finish()
                 }
                 .addOnFailureListener {
                     Toast.makeText(this, "Errore nella creazione", Toast.LENGTH_SHORT).show()
                 }
+        }
+    }
+
+    private fun calculateNextTriggerTimeForRepeatDays(alarmTime: String, repeatDays: List<Long>): Long {
+        return try {
+            val timeParts = alarmTime.split(":")
+            val hour = timeParts[0].toInt()
+            val minute = timeParts[1].toInt()
+
+            val calendar = Calendar.getInstance().apply {
+                // Imposta l'orario scelto dall'utente
+                set(Calendar.HOUR_OF_DAY, hour)
+                set(Calendar.MINUTE, minute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+
+            // Se l'orario di oggi è già passato, vai a domani
+            if (calendar.timeInMillis <= System.currentTimeMillis()) {
+                calendar.add(Calendar.DAY_OF_MONTH, 1)
+            }
+
+            // Converti i giorni della settimana (1=Lun, 7=Dom) a Calendar (1=Dom, 7=Sab)
+            val calendarDays = repeatDays.map { day ->
+                when (day) {
+                    1L -> Calendar.MONDAY    // Lun
+                    2L -> Calendar.TUESDAY   // Mar
+                    3L -> Calendar.WEDNESDAY // Mer
+                    4L -> Calendar.THURSDAY  // Gio
+                    5L -> Calendar.FRIDAY    // Ven
+                    6L -> Calendar.SATURDAY  // Sab
+                    7L -> Calendar.SUNDAY    // Dom
+                    else -> Calendar.MONDAY
+                }
+            }.sorted()
+
+            // Trova il prossimo giorno valido
+            var daysToAdd = 0
+            var found = false
+
+            for (i in 0..6) { // Cerca nei prossimi 7 giorni
+                val checkCalendar = calendar.clone() as Calendar
+                checkCalendar.add(Calendar.DAY_OF_MONTH, i)
+                val dayOfWeek = checkCalendar.get(Calendar.DAY_OF_WEEK)
+
+                if (calendarDays.contains(dayOfWeek)) {
+                    daysToAdd = i
+                    found = true
+                    break
+                }
+            }
+
+            if (found) {
+                calendar.add(Calendar.DAY_OF_MONTH, daysToAdd)
+                Log.d("ALARM_DEBUG", "⏰ Prossimo trigger: ${Date(calendar.timeInMillis)}")
+                calendar.timeInMillis
+            } else {
+                // Fallback: domani stesso orario
+                calendar.add(Calendar.DAY_OF_MONTH, 1)
+                calendar.timeInMillis
+            }
+        } catch (e: Exception) {
+            Log.e("ALARM_DEBUG", "Errore nel calcolo trigger ripetitivo: ${e.message}")
+            System.currentTimeMillis() + 24 * 60 * 60 * 1000 // Domani
         }
     }
 

@@ -15,9 +15,14 @@
         android:id="@+id/headerLayout">
 
 
-        <View
+        <ImageButton
+            android:id="@+id/debugButton"
             android:layout_width="48dp"
-            android:layout_height="48dp" />
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_allarm"
+            android:contentDescription="@string/back"
+            app:tint="@color/black" />
 
         <!-- Titolo -->
         <TextView
