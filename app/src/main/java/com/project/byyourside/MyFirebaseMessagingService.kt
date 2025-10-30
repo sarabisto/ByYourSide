@@ -34,6 +34,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         when (notificationType) {
             "CHAT_MESSAGE" -> handleChatNotification(remoteMessage)
+            "ACTIVITY_UPDATED" -> handleActivityUpdatedNotification(remoteMessage)
+            "SUBTASK_UPDATED" -> handleSubtaskUpdatedNotification(remoteMessage)
             else -> handleActivityNotification(remoteMessage)
         }
     }
@@ -86,6 +88,54 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             body = body,
             channelId = CHANNEL_ID_ACTIVITIES,
             notificationId = NOTIFICATION_ID_ACTIVITIES,
+            pendingIntent = createPendingIntent(intent),
+            smallIcon = R.drawable.ic_activity
+        )
+    }
+
+    private fun handleActivityUpdatedNotification(remoteMessage: RemoteMessage) {
+        Log.d("FCM_DEBUG", "Gestione notifica ATTIVITÀ MODIFICATA")
+
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+            ?: "Attività Aggiornata"
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+            ?: "Un'attività è stata modificata"
+
+        // Intent per aprire HomeUser
+        val intent = Intent(this, HomeUser::class.java)
+
+        showNotification(
+            title = title,
+            body = body,
+            channelId = CHANNEL_ID_ACTIVITIES,
+            notificationId = System.currentTimeMillis().toInt(),
+            pendingIntent = createPendingIntent(intent),
+            smallIcon = R.drawable.ic_activity
+        )
+    }
+
+    private fun handleSubtaskUpdatedNotification(remoteMessage: RemoteMessage) {
+        Log.d("FCM_DEBUG", "Gestione notifica SOTTO-ATTIVITÀ MODIFICATA")
+
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+            ?: "Sotto-attività Aggiornata"
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+            ?: "Una sotto-attività è stata modificata"
+
+        // Intent per aprire HomeUser
+        val intent = Intent(this, HomeUser::class.java)
+
+        showNotification(
+            title = title,
+            body = body,
+            channelId = CHANNEL_ID_ACTIVITIES,
+            notificationId = System.currentTimeMillis().toInt(),
             pendingIntent = createPendingIntent(intent),
             smallIcon = R.drawable.ic_activity
         )

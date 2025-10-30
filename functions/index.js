@@ -9,6 +9,7 @@
 
 const {onSchedule} = require("firebase-functions/v2/scheduler");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const {onDocumentWritten} = require("firebase-functions/v2/firestore");
 //const {onRequest} = require("firebase-functions/v2/https");
 const {setGlobalOptions} = require("firebase-functions/v2");
 const logger = require("firebase-functions/logger");
@@ -338,6 +339,208 @@ exports.sendNewActivityNotification = onDocumentCreated(
 
     } catch (error) {
       console.error("Errore nell'invio della notifica:", error);
+      return;
+    }
+  }
+);
+
+exports.sendActivityUpdatedNotification = onDocumentWritten(
+  {
+    document: "activities/{activityId}",
+    region: "europe-west1",
+  },
+  async (event) => {
+    console.log("ATTIVITÀ MODIFICATA - CONTROLLO NOTIFICA");
+
+    const beforeData = event.data.before.data();
+    const afterData = event.data.after.data();
+    const activityId = event.params.activityId;
+
+    // Evita notifiche per attività già notificate per questa modifica
+    if (afterData.lastUpdateNotificationSent === true) {
+      console.log("Notifica già inviata per questa modifica");
+      return;
+    }
+
+    // Controlla se ci sono cambiamenti rilevanti
+    const relevantChanges = checkRelevantActivityChanges(beforeData, afterData);
+    if (!relevantChanges.hasChanges) {
+      console.log("Nessun cambiamento rilevante per la notifica");
+      return;
+    }
+
+    try {
+      const recipientId = afterData.userId;
+      const caregiverId = afterData.caregiverId || "caregiver";
+
+      console.log(`Attività modificata da ${caregiverId} per ${recipientId}`);
+
+      // Recupera i dati del destinatario (utente)
+      const userSnapshot = await admin.firestore()
+        .collection("users")
+        .where("email", "==", recipientId)
+        .get();
+
+      if (userSnapshot.empty) {
+        console.error("Utente destinatario non trovato:", recipientId);
+        return;
+      }
+
+      const userDoc = userSnapshot.docs[0];
+      const userData = userDoc.data();
+      const recipientToken = userData.token;
+
+      if (!recipientToken) {
+        console.error("Token FCM non trovato per:", recipientId);
+        return;
+      }
+
+      // Prepara il messaggio in base ai cambiamenti
+      const notificationContent = generateActivityUpdateMessage(
+        afterData.title, 
+        relevantChanges
+      );
+
+      // Prepara il payload della notifica
+      const payload = {
+        notification: {
+          title: "Attività Aggiornata",
+          body: notificationContent,
+        },
+        data: {
+          activityId: activityId,
+          type: "ACTIVITY_UPDATED",
+          title: "Attività Aggiornata",
+          body: notificationContent,
+          changes: JSON.stringify(relevantChanges)
+        },
+        android: {
+          priority: "high"
+        },
+        token: recipientToken,
+      };
+
+      // Invia la notifica
+      const response = await admin.messaging().send(payload);
+      console.log("Notifica modifica attività inviata con successo:", response);
+
+      // Marca come notificata
+      await event.data.after.ref.update({
+        lastUpdateNotificationSent: true,
+      });
+
+      return response;
+
+    } catch (error) {
+      console.error("Errore nell'invio della notifica modifica attività:", error);
+      return;
+    }
+  }
+);
+
+exports.sendSubtaskUpdatedNotification = onDocumentWritten(
+  {
+    document: "subtasks/{subtaskId}",
+    region: "europe-west1",
+  },
+  async (event) => {
+    console.log("SOTTO-ATTIVITÀ MODIFICATA - CONTROLLO NOTIFICA");
+
+    const beforeData = event.data.before.data();
+    const afterData = event.data.after.data();
+    const subtaskId = event.params.subtaskId;
+
+    // Evita notifiche per modifiche già notificate
+    if (afterData.lastUpdateNotificationSent === true) {
+      console.log("Notifica già inviata per questa modifica della sotto-attività");
+      return;
+    }
+
+    // Controlla se ci sono cambiamenti rilevanti
+    const relevantChanges = checkRelevantSubtaskChanges(beforeData, afterData);
+    if (!relevantChanges.hasChanges) {
+      console.log("Nessun cambiamento rilevante nella sotto-attività");
+      return;
+    }
+
+    try {
+      // Recupera l'attività padre per ottenere l'userId
+      const activitySnapshot = await admin.firestore()
+        .collection("activities")
+        .doc(afterData.activityId)
+        .get();
+
+      if (!activitySnapshot.exists) {
+        console.error("Attività padre non trovata per subtask:", subtaskId);
+        return;
+      }
+
+      const activityData = activitySnapshot.data();
+      const recipientId = activityData.userId;
+      const caregiverId = activityData.caregiverId || "caregiver";
+
+      console.log(`Sotto-attività modificata da ${caregiverId} per ${recipientId}`);
+
+      // Recupera i dati del destinatario (utente)
+      const userSnapshot = await admin.firestore()
+        .collection("users")
+        .where("email", "==", recipientId)
+        .get();
+
+      if (userSnapshot.empty) {
+        console.error("Utente destinatario non trovato:", recipientId);
+        return;
+      }
+
+      const userDoc = userSnapshot.docs[0];
+      const userData = userDoc.data();
+      const recipientToken = userData.token;
+
+      if (!recipientToken) {
+        console.error("Token FCM non trovato per:", recipientId);
+        return;
+      }
+
+      // Prepara il messaggio in base ai cambiamenti
+      const notificationContent = generateSubtaskUpdateMessage(
+        afterData.description, 
+        relevantChanges
+      );
+
+      // Prepara il payload della notifica
+      const payload = {
+        notification: {
+          title: "Sotto-attività Aggiornata",
+          body: notificationContent,
+        },
+        data: {
+          activityId: afterData.activityId,
+          subtaskId: subtaskId,
+          type: "SUBTASK_UPDATED",
+          title: "Sotto-attività Aggiornata",
+          body: notificationContent,
+          changes: JSON.stringify(relevantChanges)
+        },
+        android: {
+          priority: "high"
+        },
+        token: recipientToken,
+      };
+
+      // Invia la notifica
+      const response = await admin.messaging().send(payload);
+      console.log("Notifica modifica sotto-attività inviata con successo:", response);
+
+      // Marca come notificata
+      await event.data.after.ref.update({
+        lastUpdateNotificationSent: true,
+        lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      return response;
+
+    } catch (error) {
+      console.error("Errore nell'invio della notifica modifica sotto-attività:", error);
       return;
     }
   }
