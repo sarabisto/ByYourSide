@@ -66,7 +66,7 @@
         android:orientation="vertical"
         android:layout_marginTop="16dp"
         android:padding="10dp"
-        android:background="#F5F1EE"
+        android:background="@color/bgUserCommentSection"
         android:visibility="gone">
 
         <TextView
@@ -75,7 +75,7 @@
             android:layout_height="wrap_content"
             android:text="@string/user_comment_title"
             android:textStyle="bold"
-            android:textColor="#5A2A10"
+            android:textColor="@color/darkBrown"
             android:textSize="15sp"/>
 
         <TextView
@@ -83,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="#333333"
+            android:textColor="@color/textAlmostBlack"
             android:textSize="14sp"
             android:text="" />
 

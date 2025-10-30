@@ -9,7 +9,7 @@
         android:id="@+id/tvActivityTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Commento attività"
+        android:text="@string/activity_comment_title"
         android:textStyle="bold"
         android:textSize="18sp"
         android:paddingBottom="12dp" />
@@ -18,7 +18,7 @@
         android:id="@+id/etComment"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Scrivi un commento…"
+        android:hint="@string/scrivi_un_commento"
         android:inputType="textMultiLine"
         android:minLines="3"
         android:padding="10dp" />
@@ -43,8 +43,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Immagine"
-            android:textColor="@android:color/black"
+            android:text="@string/immagine"
+            android:textColor="@color/black"
             android:backgroundTint="@color/lightBrown" />
 
         <Space
@@ -56,8 +56,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Invia"
-            android:textColor="@android:color/white"
+            android:text="@string/invia"
+            android:textColor="@color/white"
             android:backgroundTint="@color/darkBrown" />
     </LinearLayout>
 

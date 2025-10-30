@@ -194,7 +194,7 @@
                     android:id="@+id/tvTodayTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Attività di oggi"
+                    android:text="@string/today_activities_title"
                     android:textStyle="bold"
                     android:textSize="16sp"
                     android:textColor="@color/darkBrown"
@@ -207,7 +207,7 @@
                     android:layout_height="wrap_content"
                     android:textSize="16sp"
                     android:textColor="@color/black"
-                    android:text="0 / 0 completate" />
+                    android:text='@string/today_summary_placeholder' />
 
                 <!-- Messaggio stato -->
                 <TextView
@@ -244,7 +244,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Attività giornaliere ultimi 14 giorni"
+                    android:text='@string/last_14_days_title'
                     android:textStyle="bold"
                     android:textSize="16sp"
                     android:textColor="@color/darkBrown"
@@ -262,7 +262,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="12dp"
-                android:text="Gestione tasks"
+                android:text='@string/manage_tasks'
                 android:textColor="@color/white"
                 android:textAllCaps="false"
                 app:cornerRadius="24dp" />

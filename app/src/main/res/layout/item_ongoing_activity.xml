@@ -11,15 +11,15 @@
         android:layout_height="wrap_content"
         android:textStyle="bold"
         android:textSize="16sp"
-        android:text="Titolo"/>
+        android:text="@string/title" />
 
     <TextView
         android:id="@+id/tvDeadline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="20/10/2025"
+        android:text="@string/sample_date"
         android:layout_marginTop="4dp"
-        android:visibility="gone"/>
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvNoDate"
@@ -27,5 +27,5 @@
         android:layout_height="wrap_content"
         android:text="@string/noDate"
         android:layout_marginTop="4dp"
-        android:visibility="gone"/>
+        android:visibility="gone" />
 </LinearLayout>

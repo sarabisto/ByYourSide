@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:padding="8dp"
         android:layout_marginTop="8dp"
-        android:text="Sei sicuro di voler confermare questa posizione?"
+        android:text="@string/confirm_location_message"
         android:gravity="center"
         android:textSize="14sp" />
 

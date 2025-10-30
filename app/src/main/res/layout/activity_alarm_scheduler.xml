@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#f5f5f5">
+    android:background="@color/bgAlarmList">
 
     <!-- Intestazione -->
     <LinearLayout
@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="I Miei Allarmi"
+            android:text="@string/alarms_title"
             android:textColor="@color/black"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -62,6 +62,7 @@
         android:layout_margin="16dp"
         android:src="@android:drawable/ic_input_add"
         app:backgroundTint="@color/darkBrown"
+        android:contentDescription="@string/add_alarm"
         app:tint="@android:color/white" />
 
     <TextView
@@ -70,9 +71,9 @@
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
         android:gravity="center"
-        android:text="Nessun allarme impostato\n\nTocca il pulsante + per crearne uno"
+        android:text="@string/empty_alarms_message"
         android:textSize="18sp"
-        android:textColor="#666666"
+        android:textColor="@color/textHintGray"
         android:padding="32dp"
         android:visibility="gone" />
 

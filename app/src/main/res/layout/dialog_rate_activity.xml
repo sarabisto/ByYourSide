@@ -9,7 +9,7 @@
         android:id="@+id/tvActivityTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Valuta attività"
+        android:text="@string/rate_activity"
         android:textStyle="bold"
         android:textSize="18sp"
         android:paddingBottom="12dp" />
@@ -20,13 +20,14 @@
         android:layout_height="wrap_content"
         android:numStars="5"
         android:stepSize="1"
-        android:layout_gravity="center_horizontal"/>
+        android:layout_gravity="center_horizontal"
+        android:contentDescription="@string/rating_bar_desc"/>
 
     <EditText
         android:id="@+id/etComment"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Lascia un commento…"
+        android:hint="@string/leave_comment"
         android:layout_marginTop="12dp"
         android:inputType="textMultiLine"
         android:minLines="3"
@@ -36,7 +37,7 @@
         android:id="@+id/btnSubmit"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Invia"
+        android:text="@string/send"
         android:textColor="@android:color/white"
         android:backgroundTint="@color/darkBrown"
         android:layout_marginTop="16dp"/>

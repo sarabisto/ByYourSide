@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp"
-    android:background="#f5f5f5">
+    android:background="@color/bgAlarmScreen">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -32,7 +32,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="Creazione Allarme"
+                android:text="@string/alarm_creation_title"
                 android:textColor="@color/black"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -65,7 +65,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Seleziona Attività"
+                    android:text="@string/select_activity"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="@color/darkBrown"
@@ -97,7 +97,7 @@
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Titolo allarme"
+                    android:hint="@string/alarm_title_hint"
                     app:hintTextColor="@color/darkBrown">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -113,7 +113,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Body dell'allarme"
+                    android:text="@string/alarm_body_label"
                     android:textSize="14sp"
                     android:textColor="@android:color/darker_gray"
                     android:background="?android:attr/selectableItemBackground"
@@ -142,7 +142,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Data e Ora"
+                    android:text="@string/date_time_section"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="@color/darkBrown"
@@ -154,14 +154,14 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:padding="16dp"
-                    android:text="Data"
+                    android:text="@string/date_label"
                     android:textSize="16sp"
                     android:drawableEnd="@drawable/ic_calendar" />
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#eeeeee"
+                    android:background="@color/dividerLight"
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="16dp" />
 
@@ -171,7 +171,7 @@
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
                     android:padding="16dp"
-                    android:text="Ora"
+                    android:text="@string/time_label"
                     android:textSize="16sp"
                     android:drawableEnd="@drawable/ic_clock" />
 
@@ -210,7 +210,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ripeti"
+                        android:text="@string/repeat_label"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         android:textColor="@color/darkBrown"
@@ -287,7 +287,7 @@
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
                 android:backgroundTint="@color/darkBrown"
-                android:text="Elimina Allarme"
+                android:text="@string/alarm_delete"
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 android:padding="12dp" />
@@ -299,7 +299,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:backgroundTint="@color/lightBrown"
-                android:text="Salva Allarme"
+                android:text="@string/alarm_save"
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 android:padding="12dp" />

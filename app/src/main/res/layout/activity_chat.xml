@@ -17,7 +17,6 @@
             android:id="@+id/chatTitle"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_gravity=""
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/chatCaregiver"
