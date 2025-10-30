@@ -70,11 +70,6 @@ class AlarmScheduler : AppCompatActivity() {
             finish()
         }
 
-        val debugButton = findViewById<ImageButton>(R.id.debugButton)
-        debugButton.setOnClickListener {
-            checkAllAlarmsStatus()
-            Toast.makeText(this, "Controllo allarmi eseguito - vedi Logcat", Toast.LENGTH_SHORT).show()
-        }
     }
 
     private fun loadAlarms() {
@@ -117,6 +112,7 @@ class AlarmScheduler : AppCompatActivity() {
         }
     }
 
+    //DEBUG
     private fun checkAllAlarmsStatus() {
         alarms.forEach { alarm ->
             val isScheduled = alarmScheduler.isAlarmScheduled(alarm.id)

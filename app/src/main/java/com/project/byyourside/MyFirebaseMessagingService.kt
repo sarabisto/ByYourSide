@@ -36,6 +36,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             "CHAT_MESSAGE" -> handleChatNotification(remoteMessage)
             "ACTIVITY_UPDATED" -> handleActivityUpdatedNotification(remoteMessage)
             "SUBTASK_UPDATED" -> handleSubtaskUpdatedNotification(remoteMessage)
+            "ACTIVITY_DELETED" -> handleActivityDeletedNotification(remoteMessage)
+            "SUBTASK_DELETED" -> handleSubtaskDeletedNotification(remoteMessage)
             else -> handleActivityNotification(remoteMessage)
         }
     }
@@ -141,7 +143,51 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    private fun handleActivityDeletedNotification(remoteMessage: RemoteMessage) {
+        Log.d("FCM_DEBUG", "Gestione notifica ATTIVITÀ ELIMINATA")
 
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+            ?: "Attività Eliminata"
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+            ?: "Un'attività è stata eliminata"
+
+        val intent = Intent(this, HomeUser::class.java)
+
+        showNotification(
+            title = title,
+            body = body,
+            channelId = CHANNEL_ID_ACTIVITIES,
+            notificationId = System.currentTimeMillis().toInt(),
+            pendingIntent = createPendingIntent(intent),
+            smallIcon = R.drawable.ic_activity
+        )
+    }
+
+    private fun handleSubtaskDeletedNotification(remoteMessage: RemoteMessage) {
+        Log.d("FCM_DEBUG", "Gestione notifica SOTTO-ATTIVITÀ ELIMINATA")
+
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+            ?: "Sotto-attività Eliminata"
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+            ?: "Una sotto-attività è stata eliminata"
+
+        val intent = Intent(this, HomeUser::class.java)
+
+        showNotification(
+            title = title,
+            body = body,
+            channelId = CHANNEL_ID_ACTIVITIES,
+            notificationId = System.currentTimeMillis().toInt(),
+            pendingIntent = createPendingIntent(intent),
+            smallIcon = R.drawable.ic_activity
+        )
+    }
 
     private fun showNotification(
         title: String,

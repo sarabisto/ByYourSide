@@ -2,6 +2,7 @@ package com.project.byyourside
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.widget.EditText
 import android.widget.Toast
@@ -10,6 +11,7 @@ import android.view.View
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.firebase.firestore.FirebaseFirestore
 import com.project.byyourside.databinding.ActivityManageTasksBinding
+import kotlin.text.get
 
 class ManageTasksActivity : AppCompatActivity() {
 
@@ -266,7 +268,8 @@ class ManageTasksActivity : AppCompatActivity() {
                                 db.collection("activities").document(activityId)
                                     .delete()
                                     .addOnSuccessListener {
-                                        // 4) scrivo la notifica inline (senza helper)
+                                        deleteAlarmsForActivity(activityId, userId)
+
                                         val payload = hashMapOf(
                                             "userId" to userId,
                                             "title" to "Attività eliminata",
@@ -291,8 +294,42 @@ class ManageTasksActivity : AppCompatActivity() {
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-}
 
+    private fun deleteAlarmsForActivity(activityId: String, userId: String) {
+        db.collection("alarms")
+            .whereEqualTo("activityId", activityId)
+            .whereEqualTo("userId", userId)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                if (!querySnapshot.isEmpty) {
+                    val batch = db.batch()
+                    val alarmScheduler = ActivityAlarmScheduler(this)
+
+                    querySnapshot.documents.forEach { document ->
+                        val alarmId = document.id
+                        alarmScheduler.cancelAlarm(alarmId)
+                        batch.delete(document.reference)
+
+                        Log.d("ALARM_DELETE", "Cancellato allarme: $alarmId per attività: $activityId")
+                    }
+
+                    // Esegui la cancellazione batch
+                    batch.commit()
+                        .addOnSuccessListener {
+                            Log.d("ALARM_DELETE", "${querySnapshot.size()} allarmi cancellati dal database")
+                        }
+                        .addOnFailureListener { e ->
+                            Log.e("ALARM_DELETE", "Errore cancellazione allarmi: ${e.message}")
+                        }
+                } else {
+                    Log.d("ALARM_DELETE", "ℹNessun allarme trovato per l'attività: $activityId")
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e("ALARM_DELETE", "Errore ricerca allarmi: ${e.message}")
+            }
+    }
+}
 data class ActivityWithSubs(
     val activity: Activity,
     val subtasks: List<SubActivity>

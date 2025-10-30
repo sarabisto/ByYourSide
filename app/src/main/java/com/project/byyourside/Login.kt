@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
 import com.google.firebase.messaging.FirebaseMessaging
 
@@ -104,6 +105,7 @@ class Login : AppCompatActivity() {
 
                             if(userType!=null) {
                                 if (userType == "User") {
+                                    disableAllAlarmsForUser(user.email?:"")
                                     startActivity(Intent(this, HomeUser::class.java))
                                 } else {
                                     startActivity(Intent(this, HomeCaregiver::class.java))
@@ -120,5 +122,45 @@ class Login : AppCompatActivity() {
             }
         }
 
+    }
+
+    private fun disableAllAlarmsForUser(userEmail: String) {
+        val db = FirebaseFirestore.getInstance()
+        val alarmScheduler = ActivityAlarmScheduler(this)
+
+        db.collection("alarms")
+            .whereEqualTo("userId", userEmail)
+            .whereEqualTo("isEnabled", true)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                if (!querySnapshot.isEmpty) {
+                    val batch = db.batch()
+
+                    querySnapshot.documents.forEach { document ->
+                        val alarmId = document.id
+                        val alarmTitle = document.getString("title") ?: "N/A"
+
+                        alarmScheduler.cancelAlarm(alarmId)
+
+                        batch.update(document.reference, "isEnabled", false)
+
+                        Log.d("LOGIN_ALARMS", "Allarme disattivato: $alarmTitle")
+                    }
+
+                    // Esegui il batch update
+                    batch.commit()
+                        .addOnSuccessListener {
+                            Log.d("LOGIN_ALARMS", "allarmi disattivati per l'utente: $userEmail")
+                        }
+                        .addOnFailureListener { e ->
+                            Log.e("LOGIN_ALARMS", "Errore disattivazione allarmi: ${e.message}")
+                        }
+                } else {
+                    Log.d("LOGIN_ALARMS", "ℹNessun allarme attivo trovato per: $userEmail")
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e("LOGIN_ALARMS", "Errore ricerca allarmi: ${e.message}")
+            }
     }
 }
