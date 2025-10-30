@@ -59,7 +59,7 @@ class AddActivity : AppCompatActivity() {
                 existing.second.setColorFilter(ContextCompat.getColor(this, R.color.green))
             }
 
-            Toast.makeText(this, "Immagine selezionata per sotto-attività ${currentImageRequestIndex + 1}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.sub_image_selected_toast, currentImageRequestIndex + 1), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -229,13 +229,13 @@ class AddActivity : AppCompatActivity() {
     private fun showValidationErrors() {
         when {
             editTitle.text.toString().trim().isEmpty() ->
-                Toast.makeText(this, "Inserisci un titolo", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_enter_title), Toast.LENGTH_SHORT).show()
             selectedUserId == null ->
-                Toast.makeText(this, "Seleziona un utente", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_select_user), Toast.LENGTH_SHORT).show()
             editDescription.text.toString().trim().isEmpty() ->
-                Toast.makeText(this, "Inserisci una descrizione", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_enter_description), Toast.LENGTH_SHORT).show()
             !hasAtLeastOneSubtask() ->
-                Toast.makeText(this, "Inserisci almeno una sottoattività", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_enter_at_least_one_subtask), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -271,7 +271,6 @@ class AddActivity : AppCompatActivity() {
         // Listener dichiarato come object: possiamo usare "this" dentro per riattaccarlo
         val parallelListener = object : CompoundButton.OnCheckedChangeListener {
             override fun onCheckedChanged(buttonView: CompoundButton?, isChecked: Boolean) {
-                // calcola l'indice corrente della view (evita capture di index obsoleto)
                 val idx = subtaskContainer.indexOfChild(subtaskView)
                 if (idx == -1) return
 
@@ -282,21 +281,19 @@ class AddActivity : AppCompatActivity() {
                         if (!hasNext) {
                             Toast.makeText(
                                 this@AddActivity,
-                                "Aggiungi un'altra sotto-attività dopo questa per formare un gruppo parallelo",
+                                getString(R.string.parallel_group_need_next),
                                 Toast.LENGTH_LONG
                             ).show()
 
-                            // disabilita temporaneamente il listener per evitare loop
                             checkbox.setOnCheckedChangeListener(null)
                             checkbox.isChecked = false
                             checkbox.setOnCheckedChangeListener(this)
                             return
                         }
                     }
-                    Toast.makeText(this@AddActivity, "Questa attività verrà svolta in parallelo", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@AddActivity, getString(R.string.parallel_group_marked), Toast.LENGTH_SHORT).show()
                 }
 
-                // aggiorna i gruppi (solo UI)
                 updateSubtaskGroups()
             }
         }
@@ -319,17 +316,17 @@ class AddActivity : AppCompatActivity() {
             if (idx == -1) return@setOnClickListener
 
             val builder = AlertDialog.Builder(this@AddActivity)
-            builder.setTitle("Richiesta posizione")
-            builder.setMessage("Vuoi richiedere la posizione per questa sotto-attività?")
-            builder.setPositiveButton("Sì") { _, _ ->
+            builder.setTitle(R.string.location_request_title)
+            builder.setMessage(R.string.location_request_message)
+            builder.setPositiveButton(android.R.string.yes) { _, _ ->
                 subtaskRequireLocation[idx] = true
                 locationButton.setColorFilter(ContextCompat.getColor(this@AddActivity, R.color.green))
-                Toast.makeText(this@AddActivity, "La sotto-attività richiederà la posizione", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AddActivity, getString(R.string.location_required_toast), Toast.LENGTH_SHORT).show()
             }
-            builder.setNegativeButton("No") { _, _ ->
+            builder.setNegativeButton(android.R.string.no) { _, _ ->
                 subtaskRequireLocation[idx] = false
                 locationButton.clearColorFilter()
-                Toast.makeText(this@AddActivity, "La sotto-attività non richiederà la posizione", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AddActivity, getString(R.string.location_not_required_toast), Toast.LENGTH_SHORT).show()
             }
             builder.show()
         }
@@ -372,7 +369,7 @@ class AddActivity : AppCompatActivity() {
         val groups = mutableListOf<MutableList<Int>>()
         var currentGroup = mutableListOf<Int>()
 
-        // 🔹 Scansione di tutte le sotto-attività
+        // Scansione di tutte le sotto-attività
         for (i in 0 until subtaskContainer.childCount) {
             val view = subtaskContainer.getChildAt(i)
             val checkbox = view.findViewById<CheckBox>(R.id.checkboxParallelSubtask)
@@ -396,22 +393,22 @@ class AddActivity : AppCompatActivity() {
             }
         }
 
-        // 🔹 Chiudi l’ultimo gruppo se necessario
+        // Chiudi l’ultimo gruppo se necessario
         if (currentGroup.isNotEmpty()) {
             groups.add(currentGroup)
         }
 
-        // 🔹 Aggiorna la UI: solo etichette visive
+        // Aggiorna la UI: solo etichette visive
         for ((groupIndex, group) in groups.withIndex()) {
             for (subtaskIndex in group) {
                 val view = subtaskContainer.getChildAt(subtaskIndex)
                 val groupIndicator = view.findViewById<TextView>(R.id.groupIndicator)
 
                 if (group.size > 1) {
-                    groupIndicator.text = "Gruppo ${groupIndex + 1}"
+                    groupIndicator.text = getString(R.string.group_label, groupIndex + 1)
                     groupIndicator.setTextColor(ContextCompat.getColor(this, R.color.darkBrown))
                 } else {
-                    groupIndicator.text = "Sequenziale"
+                    groupIndicator.setText(R.string.sequential_label)
                     groupIndicator.setTextColor(ContextCompat.getColor(this, R.color.gray))
                 }
             }
@@ -444,14 +441,12 @@ class AddActivity : AppCompatActivity() {
                     .addOnFailureListener {
                         isSaving = false
                         buttonSaveActivity.isEnabled = true
-                        Toast.makeText(this, "Errore ottenendo l'URL dell'immagine", Toast.LENGTH_SHORT).show()
-                    }
+                        Toast.makeText(this, getString(R.string.err_get_image_url), Toast.LENGTH_SHORT).show()                    }
             }
             .addOnFailureListener {
                 isSaving = false
                 buttonSaveActivity.isEnabled = true
-                Toast.makeText(this, "Errore durante l'upload dell'immagine", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(this, getString(R.string.err_upload_image), Toast.LENGTH_SHORT).show()            }
     }
 
     private fun saveActivityData(imageUrl: String?) {
@@ -480,8 +475,7 @@ class AddActivity : AppCompatActivity() {
                     saveSubtasks(activityId)
                 }
                 .addOnFailureListener {
-                    Toast.makeText(this, "Errore nel salvataggio dell'attività", Toast.LENGTH_SHORT).show()
-                }
+                    Toast.makeText(this, getString(R.string.err_save_activity), Toast.LENGTH_SHORT).show()                }
         }
     }
 
@@ -548,15 +542,14 @@ class AddActivity : AppCompatActivity() {
                 batch.commit()
                     .addOnSuccessListener {
                         isSaving = false
-                        Toast.makeText(this, "Attività e sotto-attività salvate", Toast.LENGTH_SHORT).show()
-                        addNotification(activityId,"Ti è stata assegnata una nuova attività: ${editTitle.text.toString().trim()}")
+                        Toast.makeText(this, getString(R.string.activity_and_subtasks_saved), Toast.LENGTH_SHORT).show()
+                        addNotification(activityId, getString(R.string.new_activity_assigned_body, editTitle.text.toString().trim()))
                         startActivity(Intent(this, HomeCaregiver::class.java))
                     }
                     .addOnFailureListener {
                         isSaving = false
                         buttonSaveActivity.isEnabled = true
-                        Toast.makeText(this, "Errore nel salvataggio delle sotto-attività", Toast.LENGTH_SHORT).show()
-                    }
+                        Toast.makeText(this, getString(R.string.err_save_subtasks), Toast.LENGTH_SHORT).show()                    }
             }
     }
 
@@ -591,7 +584,7 @@ class AddActivity : AppCompatActivity() {
     private fun addNotification(activityId: String, body:String){
         val notification = hashMapOf(
             "userId" to selectedUserId,
-            "title" to "Nuova attività assegnata",
+            "title" to getString(R.string.new_activity_assigned_title),
             "body" to body,
             "type" to "new_activity",
             "activityId" to activityId,
