@@ -70,7 +70,7 @@
     <string name="consecutive_days">9 / 15 consecutive days</string>
     <string name="openCalendar">Open calendar</string>
     <string name="dayActivity">Daily activities</string>
-    <string name="nodayActivity">Activity without date</string>
+    <string name="nodayActivity">Activities without date</string>
     <string name="caregiverSelection">Select a caregiver</string>
     <string name="confirm">Confirm choice</string>
     <string name="listUser">Users list</string>
