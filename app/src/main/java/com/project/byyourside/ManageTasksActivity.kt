@@ -44,9 +44,19 @@ class ManageTasksActivity : AppCompatActivity() {
                     .setTitle("Modifica attività")
                     .setView(view)
                     .setPositiveButton("Salva") { _, _ ->
+                        val newTitle = et.text.toString().trim()
                         db.collection("activities").document(act.id)
-                            .update(mapOf("title" to et.text.toString().trim()))
-                            .addOnSuccessListener { loadData() }
+                            .update(mapOf("title" to newTitle))
+                            .addOnSuccessListener {
+                                //  notifica all’utente
+                                notifyUserForActivity(
+                                    activityId = act.id,
+                                    title = "Attività modificata",
+                                    body  = "Titolo aggiornato: $newTitle",
+                                    type  = "activity_updated"
+                                )
+                                loadData()
+                            }
                             .addOnFailureListener { e -> toast("Errore: ${e.message}") }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
@@ -56,7 +66,9 @@ class ManageTasksActivity : AppCompatActivity() {
                 AlertDialog.Builder(this)
                     .setTitle("Eliminare attività?")
                     .setMessage("Verranno eliminate anche le sotto-attività collegate.")
-                    .setPositiveButton("Elimina") { _, _ -> cascadeDeleteActivity(act.id) }
+                    .setPositiveButton("Elimina") { _, _ ->
+                        cascadeDeleteActivity(act.id, act.title) // <-- passo anche il titolo
+                    }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             },
@@ -70,7 +82,16 @@ class ManageTasksActivity : AppCompatActivity() {
                     .setPositiveButton("Salva") { _, _ ->
                         db.collection("subtasks").document(sub.id)
                             .update(mapOf("description" to et.text.toString().trim()))
-                            .addOnSuccessListener { loadData() }
+                            .addOnSuccessListener {
+                                notifyUserForActivity(
+                                    activityId = sub.activityIdRef ?: return@addOnSuccessListener,
+                                    title = "Sotto-attività modificata",
+                                    body  = "Aggiornata: ${et.text.toString().trim()}",
+                                    type  = "subtask_updated",
+                                    subtaskId = sub.id
+                                )
+                                loadData()
+                            }
                             .addOnFailureListener { e -> toast("Errore: ${e.message}") }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
@@ -82,7 +103,16 @@ class ManageTasksActivity : AppCompatActivity() {
                     .setPositiveButton("Elimina") { _, _ ->
                         db.collection("subtasks").document(sub.id)
                             .delete()
-                            .addOnSuccessListener { loadData() }
+                            .addOnSuccessListener {
+                                notifyUserForActivity(
+                                    activityId = sub.activityIdRef ?: return@addOnSuccessListener,
+                                    title = "Sotto-attività eliminata",
+                                    body  = "Rimossa: ${sub.title}",
+                                    type  = "subtask_deleted",
+                                    subtaskId = sub.id
+                                )
+                                loadData()
+                            }
                             .addOnFailureListener { e -> toast("Errore: ${e.message}") }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
@@ -95,6 +125,34 @@ class ManageTasksActivity : AppCompatActivity() {
         b.recycler.adapter = adapter
 
         loadData()
+    }
+
+    private fun notifyUserForActivity(
+        activityId: String,
+        title: String,
+        body: String,
+        type: String,
+        subtaskId: String? = null
+    ) {
+        FirebaseFirestore.getInstance().collection("activities").document(activityId)
+            .get()
+            .addOnSuccessListener { act ->
+                val userId = act.getString("userId") ?: return@addOnSuccessListener
+                val payload = hashMapOf(
+                    "userId" to userId,
+                    "title" to title,
+                    "body" to body,
+                    "type" to type,                      // es: "activity_updated", "activity_deleted", ...
+                    "activityId" to activityId,
+                    "read" to false,
+                    "timestamp" to com.google.firebase.Timestamp.now()
+                ).apply {
+                    if (subtaskId != null) put("subtaskId", subtaskId)
+                }
+
+                FirebaseFirestore.getInstance().collection("notifications")
+                    .add(payload)
+            }
     }
 
     override fun onResume() {
@@ -186,17 +244,48 @@ class ManageTasksActivity : AppCompatActivity() {
                 b.progress.visibility = View.GONE            }
     }
 
-    private fun cascadeDeleteActivity(activityId: String) {
-        db.collection("subtasks").whereEqualTo("activityId", activityId).get()
-            .addOnSuccessListener { qs ->
-                val batch = db.batch()
-                qs.documents.forEach { batch.delete(it.reference) }
-                batch.commit().addOnSuccessListener {
-                    db.collection("activities").document(activityId)
-                        .delete()
-                        .addOnSuccessListener { loadData() }
-                        .addOnFailureListener { e -> toast("Errore: ${e.message}") }
-                }.addOnFailureListener { e -> toast("Errore: ${e.message}") }
+    private fun cascadeDeleteActivity(activityId: String, activityTitle: String) {
+        // 1) leggo l’attività per ricavare userId PRIMA di cancellare
+        db.collection("activities").document(activityId).get()
+            .addOnSuccessListener { snap ->
+                val userId = snap.getString("userId") ?: run {
+                    toast("userId mancante sull'attività.")
+                    return@addOnSuccessListener
+                }
+                val titleForMsg = if (activityTitle.isNotBlank()) activityTitle
+                else snap.getString("title") ?: "Attività"
+
+                // 2) cancello tutte le sotto-attività
+                db.collection("subtasks").whereEqualTo("activityId", activityId).get()
+                    .addOnSuccessListener { qs ->
+                        val batch = db.batch()
+                        qs.documents.forEach { batch.delete(it.reference) }
+                        batch.commit()
+                            .addOnSuccessListener {
+                                // 3) cancello l’attività
+                                db.collection("activities").document(activityId)
+                                    .delete()
+                                    .addOnSuccessListener {
+                                        // 4) scrivo la notifica inline (senza helper)
+                                        val payload = hashMapOf(
+                                            "userId" to userId,
+                                            "title" to "Attività eliminata",
+                                            "body" to "Il caregiver ha rimosso: $titleForMsg",
+                                            "type" to "activity_deleted",
+                                            "activityId" to activityId,
+                                            "read" to false,
+                                            "timestamp" to com.google.firebase.Timestamp.now()
+                                        )
+                                        FirebaseFirestore.getInstance().collection("notifications")
+                                            .add(payload)
+                                            .addOnSuccessListener { loadData() }
+                                            .addOnFailureListener { loadData() } // anche se fallisce la notifica, ricarico
+                                    }
+                                    .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+                            }
+                            .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+                    }
+                    .addOnFailureListener { e -> toast("Errore: ${e.message}") }
             }
             .addOnFailureListener { e -> toast("Errore: ${e.message}") }
     }
