@@ -33,6 +33,8 @@ class UserOverviewActivity : AppCompatActivity() {
 
     private lateinit var tvAssigned: TextView
     private lateinit var tvCompleted: TextView
+    private lateinit var tvToStart: TextView
+    private lateinit var tvLate: TextView
     private lateinit var tvTodaySummary: TextView
     private lateinit var tvTodayMessage: TextView
 
@@ -62,6 +64,8 @@ class UserOverviewActivity : AppCompatActivity() {
 
         tvAssigned = findViewById(R.id.tvAssigned)
         tvCompleted = findViewById(R.id.tvCompleted)
+        tvToStart = findViewById(R.id.tvToStart)
+        tvLate = findViewById(R.id.tvLate)
 
         loader = findViewById(R.id.progress)
 
@@ -185,7 +189,12 @@ class UserOverviewActivity : AppCompatActivity() {
                 lineChart.invalidate()
             }
     }
-    private data class Row(val dateStr: String, val completed: Boolean)
+
+    private data class Row(
+        val id: String,
+        val dateStr: String,
+        val completed: Boolean
+    )
 
     private fun loadRecap() {
         loader.visibility = View.VISIBLE
@@ -196,19 +205,20 @@ class UserOverviewActivity : AppCompatActivity() {
             .addOnSuccessListener { qs ->
                 val rows = qs.documents.map {
                     Row(
+                        id = it.id,
                         dateStr = it.getString("scheduledDate") ?: "",
                         completed = it.getBoolean("isCompleted") ?: false
                     )
                 }
 
-                // Totali (lasciato invariato)
-                val toDo = rows.count { !it.completed }
-                val completed = rows.count { it.completed }
-                tvAssigned.text = toDo.toString()
-                tvCompleted.text = completed.toString()
+                val today = LocalDate.now()
+                val todayStr = today.format(fmt)
 
-                // ---- NUOVO: card "Attività di oggi" ----
-                val todayStr = LocalDate.now().format(fmt) // "dd/MM/yyyy"
+                // -------- COMPLETED (attività segnate complete) --------
+                val completedCount = rows.count { it.completed }
+                tvCompleted.text = completedCount.toString()
+
+                // -------- CARD "ATTIVITÀ DI OGGI" --------
                 val todayAll = rows.filter { it.dateStr == todayStr }
                 val todayCompleted = todayAll.count { it.completed }
                 val todayTotal = todayAll.size
@@ -221,12 +231,86 @@ class UserOverviewActivity : AppCompatActivity() {
                     else            -> "Ancora $todayTodo da completare oggi."
                 }
 
-                loader.visibility = View.GONE
+                // Se non ci sono attività, azzero gli altri contatori e finisco
+                if (rows.isEmpty()) {
+                    tvAssigned.text = "0"   // ongoing
+                    tvToStart.text = "0"
+                    tvLate.text = "0"
+                    loader.visibility = View.GONE
+                    return@addOnSuccessListener
+                }
+
+                // -------- TO START / ONGOING / LATE via SOTTO-ATTIVITÀ --------
+                val activityIds = rows.map { it.id }
+
+                db.collection("subtasks")
+                    .whereIn("activityId", activityIds)
+                    .get()
+                    .addOnSuccessListener { subSnap ->
+                        val totalByActivity = mutableMapOf<String, Int>()
+                        val completedByActivity = mutableMapOf<String, Int>()
+
+                        for (doc in subSnap.documents) {
+                            val actId = doc.getString("activityId") ?: continue
+                            val subCompleted = doc.getBoolean("isCompleted") ?: false
+
+                            totalByActivity[actId] = (totalByActivity[actId] ?: 0) + 1
+                            if (subCompleted) {
+                                completedByActivity[actId] = (completedByActivity[actId] ?: 0) + 1
+                            }
+                        }
+
+                        var toStart = 0
+                        var ongoing = 0
+                        var late = 0
+
+                        for (r in rows) {
+                            // le attività già complete le contiamo solo in "Completed"
+                            if (r.completed) continue
+
+                            val totalSubs = totalByActivity[r.id] ?: 0
+                            val doneSubs = completedByActivity[r.id] ?: 0
+
+                            val date = try {
+                                LocalDate.parse(r.dateStr, fmt)
+                            } catch (e: Exception) {
+                                null
+                            }
+
+                            val noneStarted = (totalSubs == 0 || doneSubs == 0)
+                            val someButNotAll = (doneSubs in 1 until totalSubs)
+
+                            when {
+                                // almeno una sotto-attività fatta ma non tutte → ONGOING
+                                someButNotAll -> ongoing++
+
+                                // nessuna sub completata → TO START / LATE in base alla data
+                                noneStarted && date != null -> {
+                                    when {
+                                        date.isBefore(today) -> late++
+                                        date.isEqual(today) || date.isAfter(today) -> toStart++
+                                    }
+                                }
+
+                                // se non ho data valida, le considero "to start" neutre
+                                noneStarted && date == null -> toStart++
+                            }
+                        }
+
+                        tvAssigned.text = ongoing.toString()   // ongoing
+                        tvToStart.text = toStart.toString()
+                        tvLate.text = late.toString()
+
+                        loader.visibility = View.GONE
+                    }
+                    .addOnFailureListener {
+                        loader.visibility = View.GONE
+                        Toast.makeText(this, "Errore caricamento sotto-attività.", Toast.LENGTH_SHORT).show()
+                    }
             }
             .addOnFailureListener {
                 loader.visibility = View.GONE
                 Toast.makeText(this, "Errore caricamento.", Toast.LENGTH_SHORT).show()
             }
     }
-
 }

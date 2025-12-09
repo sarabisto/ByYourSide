@@ -250,4 +250,6 @@
     <string name="err_delete_alarm">Errore nell\'eliminazione</string>
     <string name="err_select_date">Seleziona una data per l’attività.</string>
     <string name="nodayActivity">Nessuna attività</string>
+    <string name="to_start">Da iniziare</string>
+    <string name="late">Arretrate</string>
 </resources>

@@ -251,4 +251,6 @@
     <string name="err_delete_alarm">Error while deleting</string>
     <string name="err_select_date">Select a date for the activity</string>
     <string name="nodayActivity">No activity</string>
+    <string name="to_start">To start</string>
+    <string name="late">Overdue</string>
 </resources>
