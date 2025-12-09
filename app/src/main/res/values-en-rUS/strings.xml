@@ -157,7 +157,7 @@
     <string name="scheduleAll">Schedule all</string>
     <string name="textAlarm">Pick alarm times for new activities:</string>
     <string name="titleAlarm">Schedule alarms</string>
-    <string name="noActivities">No ongoing activities</string>
+    <string name="noActivities">No activities</string>
     <string name="extras_title">Image icon</string>
     <string name="choose_profile_icon">Pick an image icon</string>
     <string name="saving_error">Error updating profile</string>
