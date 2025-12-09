@@ -26,7 +26,6 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp" />
 
-            <!-- Spazio vuoto per bilanciare il layout -->
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

@@ -175,8 +175,6 @@ class AssignedActivitiesActivity : AppCompatActivity() {
         val updates = hashMapOf<String, Any>(
             "caregiverComment" to comment,
             "caregiverId" to (auth.currentUser?.email ?: ""),
-            "caregiverLastFeedbackAt" to System.currentTimeMillis(),
-            "caregiverLastFeedbackBy" to (auth.currentUser?.email ?: "")
         )
 
         db.collection("activities").document(activityId)
@@ -209,8 +207,6 @@ class AssignedActivitiesActivity : AppCompatActivity() {
                     "caregiverComment" to comment,
                     "caregiverCommentImageUrl" to download.toString(),
                     "caregiverId" to (auth.currentUser?.email ?: ""),
-                    "caregiverLastFeedbackAt" to System.currentTimeMillis(),
-                    "caregiverLastFeedbackBy" to (auth.currentUser?.email ?: "")
                 )
                 db.collection("activities").document(activityId)
                     .update(updates)

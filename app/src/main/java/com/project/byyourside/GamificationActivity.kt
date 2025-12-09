@@ -76,9 +76,9 @@ class GamificationActivity : AppCompatActivity() {
         badgeImage.setImageResource(getBadgeImage(badgeLevel))
 
         // Sblocco icone profilo: UNA al giorno (giorni non consecutivi)
-// - salvo quanti ne ho sbloccati in totale (unlockedIconsCount)
-// - salvo la data dell’ultimo sblocco (lastUnlockDate) in formato ISO (LocalDate.toString())
-// - se oggi non ho ancora sbloccato e ci sono ancora icone, ne sblocco una.
+        // - salvo quanti ne ho sbloccati in totale (unlockedIconsCount)
+        // - salvo la data dell’ultimo sblocco (lastUnlockDate) in formato ISO (LocalDate.toString())
+        // - se oggi non ho ancora sbloccato e ci sono ancora icone, ne sblocco una.
 
         val unlockedCount = ensureDailyUnlock()
 
@@ -131,8 +131,6 @@ class GamificationActivity : AppCompatActivity() {
 
         findViewById<ImageButton>(R.id.btnBackGamification).setOnClickListener { finish() }
 
-        // --- SOLO PER DEBUG UNA TANTUM: chiama e poi commenta ---
-        // resetUserProgress(clearProfileKey = true)
     }
 
     /**

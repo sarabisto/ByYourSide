@@ -58,7 +58,6 @@
             android:textColor="@android:color/white" />
     </LinearLayout>
 
-    <!-- SEZIONE SOLO LETTURA: commento lasciato dall'utente (se presente) -->
     <LinearLayout
         android:id="@+id/layoutUserCommentSection"
         android:layout_width="match_parent"

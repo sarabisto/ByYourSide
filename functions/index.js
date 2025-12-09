@@ -256,8 +256,7 @@ async function sendActivityUpdateNotification(beforeData, afterData, activityId)
       .collection("activities")
       .doc(activityId)
       .update({
-        lastUpdateNotificationSent: true,
-        lastNotificationSentAt: admin.firestore.FieldValue.serverTimestamp()
+        lastUpdateNotificationSent: true
       });
 
     console.log("Attività marcata come notificata");

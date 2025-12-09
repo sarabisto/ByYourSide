@@ -243,8 +243,6 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
     ) {
         val updates = hashMapOf<String, Any>(
             "caregiverComment" to comment,
-            "caregiverLastFeedbackAt" to System.currentTimeMillis(),
-            "caregiverLastFeedbackBy" to (auth.currentUser?.email ?: "")
         )
         if (imageUrl != null) updates["caregiverCommentImageUrl"] = imageUrl
 

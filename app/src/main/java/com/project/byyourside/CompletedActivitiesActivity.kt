@@ -138,8 +138,6 @@ class CompletedActivitiesActivity : AppCompatActivity() {
             val update = mapOf(
                 "caregiverRating" to rating,
                 "caregiverComment" to comment,
-                "caregiverLastFeedbackAt" to System.currentTimeMillis(),
-                "caregiverLastFeedbackBy" to (auth.currentUser?.email ?: "")
             )
 
             db.collection("activities").document(item.id!!)
