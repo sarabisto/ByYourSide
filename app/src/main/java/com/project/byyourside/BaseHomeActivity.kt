@@ -20,51 +20,62 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import android.Manifest
 
-abstract class BaseHomeActivity: AppCompatActivity() {
+abstract class BaseHomeActivity : AppCompatActivity() {
 
+    // View components
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var navigationView: NavigationView
     private lateinit var unreadMessagesBadge: BadgeDrawable
     private lateinit var unreadNotificationsBadge: BadgeDrawable
-    private val activeUnreadListeners = mutableMapOf<String,ListenerRegistration>()
+
+    // Firebase & Data
+    private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
+    private val currentUserEmail get() = auth.currentUser?.email ?: ""
+
+    // Listeners
+    private val activeUnreadListeners = mutableMapOf<String, ListenerRegistration>()
     private var notificationsListener: ListenerRegistration? = null
+    private var revocationListener: ListenerRegistration? = null
+
+    // Data state
     private val unreadMessages = mutableMapOf<String, Int>()
     private var currentUserType: String? = null
     private var currentUserName: String? = null
     private var currentUserSurname: String? = null
-    private val db = FirebaseFirestore.getInstance()
-    private val currentUserEmail = FirebaseAuth.getInstance().currentUser?.email?:""
-    private var revocationListener: ListenerRegistration? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(getLayoutResource())
-        forceTokenRefreshOrLogout()
-        startRevocationListener()
-
-        setupCommonViews()
-        requestNotificationPermission()
-        setupSpecificViews()
-
+    // Constants
+    companion object {
+        private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 1001
+        private const val TAG = "BaseHomeActivity"
     }
 
     abstract fun getLayoutResource(): Int
     abstract fun setupSpecificViews()
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(getLayoutResource())
+
+        initializeSecurity()
+        setupCommonViews()
+        setupSpecificViews()
+
+    }
+
+    private fun initializeSecurity() {
+        forceTokenRefreshOrLogout()
+        startRevocationListener()
+    }
     private fun setupCommonViews(){
-        setupUserData()
         navigationDrawer()
         navigationListener()
         bottomNavigationListener()
         setupGreetingText()
         setupUnreadBadge()
         updateNotificationBadge()
+        requestNotificationPermission()
     }
-
-    private fun setupUserData(){
-        // lasciato vuoto come nel tuo codice originale
-    }
-
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -95,7 +106,6 @@ abstract class BaseHomeActivity: AppCompatActivity() {
             }
         }
     }
-
     private fun navigationDrawer(){
         drawerLayout = findViewById(R.id.drawer_layout)
         navigationView = findViewById(R.id.navigationView)
@@ -107,7 +117,6 @@ abstract class BaseHomeActivity: AppCompatActivity() {
         }
         onBackPressedDispatcher.addCallback(this, callback)
     }
-
     private val callback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             if (::drawerLayout.isInitialized && drawerLayout.isDrawerOpen(GravityCompat.START)) {
@@ -229,7 +238,6 @@ abstract class BaseHomeActivity: AppCompatActivity() {
                     nameSurnameText.text = getString(R.string.full_name_format, currentUserName, currentUserSurname)
                     emailText.text = currentUserEmail
 
-                    // *** NOVITÀ: icona profilo dal DB (profileImageKey) ***
                     val profileKey = document.getString("profileImageKey")
                     profileImageView.setImageResource(ProfileIcons.fromKey(profileKey))
 
