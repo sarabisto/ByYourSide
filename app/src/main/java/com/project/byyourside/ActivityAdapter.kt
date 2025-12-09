@@ -16,7 +16,6 @@ import com.google.firebase.firestore.FirebaseFirestore
 class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
 
     private var activities: List<Activity> = emptyList()
-    private var db = FirebaseFirestore.getInstance()
 
     inner class ActivityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tvTitle)
@@ -53,7 +52,7 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
             holder.imageIcon.visibility = View.GONE
         }
 
-        // Bubble commento: visibile solo se esiste commento o immagine di commento
+        // gestione commenti
         val hasComment = !activity.caregiverComment.isNullOrBlank() ||
                 !activity.caregiverCommentImageUrl.isNullOrBlank()
         holder.commentBubble.visibility = if (hasComment) View.VISIBLE else View.GONE
@@ -66,60 +65,20 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
             )
         }
 
-        // Click sulla card → apre le sotto-attività (come prima)
+
+        holder.completionCheckbox.isEnabled = false
+        holder.completionCheckbox.buttonTintList = ContextCompat.getColorStateList(holder.itemView.context, R.color.checkbox_tint)
+        holder.completionCheckbox.isChecked = activity.isCompleted
+
         holder.itemView.setOnClickListener {
             val dialog = SubtaskDialogFragment(activity.id) {
-                db.collection("subtasks")
-                    .whereEqualTo("activityId", activity.id)
-                    .get()
-                    .addOnSuccessListener { documents ->
-                        val allCompleted = documents.all { it.getBoolean("isCompleted") == true }
-                        holder.completionCheckbox.isChecked = allCompleted
-                    }
+
             }
             dialog.show(
                 (holder.itemView.context as AppCompatActivity).supportFragmentManager,
                 "SubtaskDialogFragment"
             )
         }
-
-        // Checkbox: sola lettura + tinta personalizzata (verde)
-        holder.completionCheckbox.isEnabled = false
-        holder.completionCheckbox.buttonTintList = ContextCompat.getColorStateList(
-            holder.itemView.context,
-            R.color.checkbox_tint
-        )
-
-        // Stato macro-attività = tutte le sub completate
-        db.collection("subtasks")
-            .whereEqualTo("activityId", activity.id)
-            .get()
-            .addOnSuccessListener { documents ->
-
-                val allCompleted = documents.all { it.getBoolean("isCompleted") == true }
-                val wasCompleted = holder.completionCheckbox.isChecked
-
-                holder.completionCheckbox.isChecked = allCompleted
-
-                // Se tutte le sotto-attività sono completate e prima non lo era
-                if (allCompleted && !wasCompleted) {
-                    val updates = hashMapOf<String, Any>(
-                        "isCompleted" to true,
-                        "endTime" to com.google.firebase.Timestamp.now()
-                    )
-
-                    db.collection("activities")
-                        .document(activity.id)
-                        .update(updates)
-                        .addOnSuccessListener {
-                            // Log per debug
-                            println("Attività $activity.id segnata come completata")
-                        }
-                        .addOnFailureListener { e ->
-                            println("Errore nell'aggiornare l'attività: ${e.message}")
-                        }
-                }
-            }
     }
 
     override fun getItemCount(): Int = activities.size

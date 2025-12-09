@@ -1,6 +1,5 @@
 package com.project.byyourside
 
-import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.view.View
@@ -14,8 +13,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import androidx.core.content.edit
-
+import com.google.firebase.firestore.ListenerRegistration
 class HomeUser : BaseHomeActivity() {
 
     private lateinit var activityAdapter: ActivityAdapter
@@ -24,6 +22,7 @@ class HomeUser : BaseHomeActivity() {
     private val db = FirebaseFirestore.getInstance()
 
     override fun getLayoutResource(): Int = R.layout.activity_home_user
+    private var activityListener: ListenerRegistration? = null
 
     override fun setupSpecificViews() {
         setupActivitiesRecyclerView()
@@ -78,9 +77,9 @@ class HomeUser : BaseHomeActivity() {
 
     private fun updateActivitiesForDay(schedulateDate: String) {
 
-        val currentUser = FirebaseAuth.getInstance().currentUser?.email
+        activityListener?.remove()
 
-        db.collection("activities")
+        activityListener = db.collection("activities")
             .whereEqualTo("scheduledDate", schedulateDate)
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
             .addSnapshotListener  { snapshot, error ->
@@ -179,5 +178,10 @@ class HomeUser : BaseHomeActivity() {
         }
 
         return days
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        activityListener?.remove()
     }
 }
