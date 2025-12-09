@@ -64,13 +64,12 @@
     <string name="activity_badge">Activity badge</string>
     <string name="activity_achievement">120/150 attività completate</string>
     <string name="rewards_tab_title">Trophies</string>
-    <string name="extras_tab_title">120/150 completed activities</string>
+    <string name="extras_tab_title">Extra</string>
     <string name="description_badge_gamification">Every activity counts to reach the next badge</string>
     <string name="profile_icon">Unlockable profile icons</string>
     <string name="consecutive_days">9 / 15 consecutive days</string>
     <string name="openCalendar">Open calendar</string>
     <string name="dayActivity">Daily activities</string>
-    <string name="nodayActivity">Activities without date</string>
     <string name="caregiverSelection">Select a caregiver</string>
     <string name="confirm">Confirm choice</string>
     <string name="listUser">Users list</string>
@@ -129,8 +128,7 @@
     <string name="subtask_image">Sub-activity image</string>
     <string name="view_comment">Show comment</string>
     <string name="add_comment">Comment</string>
-    <string name="date_text">Activity date (Optional)</string>
-    <string name="date_text2">If you don\'t pick a date, the activity will be available now</string>
+    <string name="date_text">Activity date</string>
     <string name="allarm_text">Alarm (Optional)</string>
     <string name="allarm_text2">Select time for alarm:</string>
     <string name="select_hour">Time not set (Default: 9:00)</string>
@@ -175,7 +173,7 @@
     <string name="select_activity">Select activity</string>
     <string name="alarm_title_hint">Alarm title</string>
     <string name="alarm_body_label">Alarm text</string>
-    <string name="date_time_section">Date and tim</string>
+    <string name="date_time_section">Date and time</string>
     <string name="date_label">Date</string>
     <string name="time_label">Time</string>
     <string name="repeat_label">Repeat</string>
@@ -251,4 +249,6 @@
     <string name="delete_alarm_message">Are you sure you want to delete %1$s?</string>
     <string name="alarm_deleted">Alarm deleted</string>
     <string name="err_delete_alarm">Error while deleting</string>
+    <string name="err_select_date">Select a date for the activity</string>
+    <string name="nodayActivity">No activity</string>
 </resources>

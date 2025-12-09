@@ -67,7 +67,6 @@
     <string name="consecutive_days">9 / 15 giorni consecutivi</string>
     <string name="openCalendar">Apri calendario</string>
     <string name="dayActivity">Attività del giorno</string>
-    <string name="nodayActivity">Attività senza data</string>
     <string name="caregiverSelection">Seleziona un caregiver</string>
     <string name="confirm">Conferma scelta</string>
     <string name="listUser">Lista utenti</string>
@@ -126,8 +125,7 @@
     <string name="subtask_image">Immagine della sotto-attività</string>
     <string name="view_comment">Visualizza commento</string>
     <string name="add_comment">Commenta</string>
-    <string name="date_text">Data attività (Facoltativo)</string>
-    <string name="date_text2">Se non selezioni una data, l\'attività sarà disponibile immediatamente</string>
+    <string name="date_text">Data attività</string>
     <string name="allarm_text">Allarme (Facoltativo)</string>
     <string name="allarm_text2">Seleziona l\'orario per l\'allarme:</string>
     <string name="select_hour">Orario non impostato (Default: 9:00)</string>
@@ -250,4 +248,6 @@
     <string name="delete_alarm_message">Sei sicuro di voler eliminare "%1$s"?</string>
     <string name="alarm_deleted">Allarme eliminato</string>
     <string name="err_delete_alarm">Errore nell\'eliminazione</string>
+    <string name="err_select_date">Seleziona una data per l’attività.</string>
+    <string name="nodayActivity">Nessuna attività</string>
 </resources>
