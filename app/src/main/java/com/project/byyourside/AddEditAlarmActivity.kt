@@ -104,11 +104,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
         switchRepeat.setOnCheckedChangeListener { _, isChecked ->
             layoutDays.visibility = if (isChecked) View.VISIBLE else View.GONE
             if (isChecked) {
-                // Se attivi la ripetizione, disabilita visivamente la data
                 textViewDate.alpha = 0.5f
-                textViewDate.text = "Data non utilizzata"
+                textViewDate.setText(R.string.date_not_used)
             } else {
-                // Se disattivi la ripetizione, riabilita la data
                 textViewDate.alpha = 1.0f
                 val calendar = Calendar.getInstance()
                 textViewDate.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(calendar.time)
@@ -178,13 +176,13 @@ class AddEditAlarmActivity : AppCompatActivity() {
                     setupActivitiesSpinner()
                 }
                 .addOnFailureListener {
-                    Toast.makeText(this, "Errore nel caricamento delle attività", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.err_load_activities), Toast.LENGTH_SHORT).show()
                 }
         }
     }
 
     private fun setupActivitiesSpinner() {
-        val activityTitles = mutableListOf("Seleziona un'attività")
+        val activityTitles = mutableListOf(getString(R.string.select_activity))
         activityTitles.addAll(activitiesList.map { it.title })
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, activityTitles)
@@ -195,7 +193,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
     private fun updateTitleAndBody() {
         selectedActivity?.let { activity ->
             editTextTitle.setText(activity.title)
-            textViewBody.text = "È ora di iniziare la tua attività: ${activity.title}"
+            textViewBody.text = getString(R.string.alarm_body_start, activity.title)
         }
     }
 
@@ -224,7 +222,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
                         }
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Errore nel caricamento dell'allarme", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.err_load_alarm), Toast.LENGTH_SHORT).show()
                         finish()
                     }
             }
@@ -266,7 +264,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
                 setDayButtonsSelection(alarm.repeatDays)
                 layoutDays.visibility = View.VISIBLE
                 // Non mostrare la data per gli allarmi ripetitivi
-                textViewDate.text = "Data non utilizzata "
+                textViewDate.setText(R.string.date_not_used)
             } else {
                 // Allarme one-time: mostra la data
                 textViewDate.text = alarm.scheduledDate
@@ -356,16 +354,16 @@ class AddEditAlarmActivity : AppCompatActivity() {
     private fun saveAlarm() {
         val title = editTextTitle.text.toString().trim()
         if (title.isEmpty()) {
-            Toast.makeText(this, "Inserisci un titolo", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.err_enter_title), Toast.LENGTH_SHORT).show()
             return
         }
 
         if (selectedActivity == null) {
-            Toast.makeText(this, "Seleziona un'attività", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.err_select_activity), Toast.LENGTH_SHORT).show()
             return
         }
 
-        val body = "È ora di iniziare la tua attività: $title"
+        val body = getString(R.string.alarm_body_start, title)
         val useSingleDate = selectedDays.isEmpty()
         val scheduledDate = if (useSingleDate) textViewDate.text.toString() else ""
 
@@ -414,12 +412,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
                             triggerTime
                         )
                     }
-                    Toast.makeText(this, "Allarme aggiornato", Toast.LENGTH_SHORT).show()
-                    finish()
+                    Toast.makeText(this, getString(R.string.alarm_updated), Toast.LENGTH_SHORT).show()
                 }
-                .addOnFailureListener {
-                    Toast.makeText(this, "Errore nell'aggiornamento", Toast.LENGTH_SHORT).show()
-                }
+            Toast.makeText(this, getString(R.string.err_update_alarm), Toast.LENGTH_SHORT).show()
         } else {
             // Crea nuovo allarme
             db.collection("alarms")
@@ -451,12 +446,10 @@ class AddEditAlarmActivity : AppCompatActivity() {
                             triggerTime
                         )
                     }
-                    Toast.makeText(this, "Allarme creato", Toast.LENGTH_SHORT).show()
-                    finish()
+                    Toast.makeText(this, getString(R.string.alarm_created), Toast.LENGTH_SHORT).show()
                 }
                 .addOnFailureListener {
-                    Toast.makeText(this, "Errore nella creazione", Toast.LENGTH_SHORT).show()
-                }
+                    Toast.makeText(this, getString(R.string.err_create_alarm), Toast.LENGTH_SHORT).show()                }
         }
     }
 
@@ -527,9 +520,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
     private fun deleteAlarm() {
         existingAlarm?.let { alarm ->
             AlertDialog.Builder(this)
-                .setTitle("Elimina Allarme")
-                .setMessage("Sei sicuro di voler eliminare \"${alarm.title}\"?")
-                .setPositiveButton("Elimina") { _, _ ->
+                .setTitle(R.string.delete_alarm_title)
+                .setMessage(getString(R.string.delete_alarm_message, alarm.title))
+                .setPositiveButton(R.string.delete) { _, _ ->
                     // Cancella l'allarme dal sistema di notifiche
                     alarmScheduler.cancelAlarm(alarm.id)
 
@@ -537,14 +530,14 @@ class AddEditAlarmActivity : AppCompatActivity() {
                     db.collection("alarms").document(alarm.id)
                         .delete()
                         .addOnSuccessListener {
-                            Toast.makeText(this, "Allarme eliminato", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.alarm_deleted), Toast.LENGTH_SHORT).show()
                             finish()
                         }
                         .addOnFailureListener {
-                            Toast.makeText(this, "Errore nell'eliminazione", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.err_delete_alarm), Toast.LENGTH_SHORT).show()
                         }
                 }
-                .setNegativeButton("Annulla", null)
+                .setNegativeButton(R.string.annulla, null)
                 .show()
         }
     }
