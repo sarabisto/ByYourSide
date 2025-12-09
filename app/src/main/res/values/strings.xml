@@ -249,5 +249,9 @@
     <string name="alarm_deleted">Allarme eliminato</string>
     <string name="err_delete_alarm">Errore nell\'eliminazione</string>
     <string name="err_select_date">Seleziona una data per l’attività.</string>
+    <string name="err_select_time">Seleziona un orario per l’inizio della attività.</string>
     <string name="nodayActivity">Nessuna attività</string>
+    <string name="timeSelection">Scegli ora</string>
+    <string name="err_select_date_first">Seleziona prima una data</string>
+    <string name="activity_time_format">Ore: %1$s</string>
 </resources>

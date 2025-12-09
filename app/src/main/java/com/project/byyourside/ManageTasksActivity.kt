@@ -177,7 +177,7 @@ class ManageTasksActivity : AppCompatActivity() {
                         description = d.getString("description") ?: "",
                         imageUrl = d.getString("imageUrl"),
                         isCompleted = d.getBoolean("isCompleted") ?: false,
-                        startTime = d.get("startTime") as? com.google.firebase.Timestamp,
+                        startTime = (d.get("startTime") ?: "") as String?,
                         endTime   = d.get("endTime")   as? com.google.firebase.Timestamp,
                         durationMs = d.getLong("durationMs"),
                         caregiverComment = d.getString("caregiverComment"),

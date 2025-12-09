@@ -250,5 +250,9 @@
     <string name="alarm_deleted">Alarm deleted</string>
     <string name="err_delete_alarm">Error while deleting</string>
     <string name="err_select_date">Select a date for the activity</string>
+    <string name="err_select_time">Select the activity starting time</string>
     <string name="nodayActivity">No activity</string>
+    <string name="timeSelection">Choose time</string>
+    <string name="err_select_date_first">Select the date first</string>
+    <string name="activity_time_format">Time: %1$s</string>
 </resources>

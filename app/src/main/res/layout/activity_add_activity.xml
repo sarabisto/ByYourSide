@@ -93,45 +93,56 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp">
-
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/edit_text_border"
+                android:padding="4dp">
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/date_text"
-                    android:textSize="18sp"
+                    android:text="@string/date_time_section"
+                    android:textSize="14sp"
                     android:textStyle="bold"
+                    android:textAllCaps="true"
                     android:textColor="@color/black"
-                    android:layout_marginBottom="16dp" />
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="4dp" />
 
-                <!-- Data -->
-                <LinearLayout
+                <TextView
+                    android:id="@+id/textViewDate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="8dp">
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="16dp"
+                    android:text="@string/dateSelection"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    app:drawableEndCompat="@drawable/ic_calendar"
+                    android:gravity="center_vertical" />
 
-                    <TextView
-                        android:id="@+id/textSelectedDate"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/dateSelection2"
-                        android:textSize="16sp"
-                        android:padding="12dp"
-                        android:background="@drawable/edit_text_border"
-                        android:textColor="@color/black" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#E0E0E0"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp" />
 
-                    <Button
-                        android:id="@+id/buttonSelectDate"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/white"
-                        android:backgroundTint="@color/darkBrown"
-                        android:text="@string/dateSelection"
-                        android:layout_marginStart="8dp"/>
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/textViewTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="16dp"
+                    android:text="@string/timeSelection"
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    app:drawableEndCompat="@drawable/ic_clock"
+                    android:gravity="center_vertical" />
+
             </LinearLayout>
+
+
             <!-- Titolo + FAB Sotto-attività -->
             <LinearLayout
                 android:layout_width="match_parent"

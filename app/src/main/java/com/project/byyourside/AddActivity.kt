@@ -18,6 +18,7 @@ import android.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
 import com.google.firebase.Timestamp
+import java.text.SimpleDateFormat
 
 class AddActivity : AppCompatActivity() {
 
@@ -29,8 +30,9 @@ class AddActivity : AppCompatActivity() {
     private lateinit var buttonSaveActivity: Button
     private lateinit var buttonAddSubtask: ImageButton
     private lateinit var autoCompleteUser: AutoCompleteTextView
-    private lateinit var buttonSelectDate: Button
-    private lateinit var textSelectedDate: TextView
+    private lateinit var textViewDate: TextView
+    private lateinit var textViewTime: TextView
+    private var selectedTime: String? = null
     private var selectedDate: String? = null
 
     private var selectedImageUri: Uri? = null
@@ -90,8 +92,8 @@ class AddActivity : AppCompatActivity() {
         buttonSaveActivity = findViewById(R.id.buttonSaveActivity)
         buttonAddSubtask = findViewById(R.id.buttonAddSubtask)
         autoCompleteUser = findViewById(R.id.autoCompleteUser)
-        buttonSelectDate = findViewById(R.id.buttonSelectDate)
-        textSelectedDate = findViewById(R.id.textSelectedDate)
+        textViewDate = findViewById(R.id.textViewDate)
+        textViewTime = findViewById(R.id.textViewTime)
     }
 
     private fun loadAssiciatedUsers() {
@@ -167,22 +169,53 @@ class AddActivity : AppCompatActivity() {
             }
         }
 
-        buttonSelectDate.setOnClickListener {
+        textViewDate.setOnClickListener {
             val calendar = Calendar.getInstance()
             val year = calendar.get(Calendar.YEAR)
             val month = calendar.get(Calendar.MONTH)
             val day = calendar.get(Calendar.DAY_OF_MONTH)
 
             val datePickerDialog = DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
-                selectedDate = getString(R.string.date_format, selectedDay, selectedMonth + 1, selectedYear)
-                textSelectedDate.text = getString(R.string.date_string, selectedDate)
+                // Formattazione: 20/05/2024
+                selectedDate = String.format(Locale.getDefault(), "%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
+
+                // Aggiorna il testo della TextView
+                textViewDate.text = selectedDate
+                textViewDate.setTextColor(ContextCompat.getColor(this, R.color.black))
+
+                selectedTime = null
+                textViewTime.text = getString(R.string.timeSelection) // O il testo di default che preferisci
+                textViewTime.setTextColor(ContextCompat.getColor(this, R.color.gray)) // O il colore di hint
+
                 checkSaveButtonState()
             }, year, month, day)
 
-            // Imposta la data minima selezionabile: oggi
-            datePickerDialog.datePicker.minDate = calendar.timeInMillis
-
+            datePickerDialog.datePicker.minDate = System.currentTimeMillis() - 1000
             datePickerDialog.show()
+        }
+
+        textViewTime.setOnClickListener {
+            if (selectedDate == null) {
+                Toast.makeText(this, getString(R.string.err_select_date_first), Toast.LENGTH_SHORT).show()
+                // O usa un toast semplice: Toast.makeText(this, "Seleziona prima una data", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val calendar = Calendar.getInstance()
+            val hour = calendar.get(Calendar.HOUR_OF_DAY)
+            val minute = calendar.get(Calendar.MINUTE)
+
+            val timePickerDialog = android.app.TimePickerDialog(this, { _, selectedHour, selectedMinute ->
+                if (isTimeValid(selectedHour, selectedMinute)) {
+                    selectedTime = String.format(Locale.getDefault(), "%02d:%02d", selectedHour, selectedMinute)
+                    textViewTime.text = selectedTime
+                    textViewTime.setTextColor(ContextCompat.getColor(this, R.color.black))
+                    checkSaveButtonState()
+                } else {
+                    Toast.makeText(this, "L'orario selezionato non può essere nel passato", Toast.LENGTH_SHORT).show()
+                }
+            }, hour, minute, true)
+
+            timePickerDialog.show()
         }
 
         setupTextWatchers()
@@ -225,7 +258,8 @@ class AddActivity : AppCompatActivity() {
                 selectedUserId != null &&
                 editDescription.text.toString().trim().isNotEmpty() &&
                 hasAtLeastOneSubtask() &&
-                selectedDate != null
+                selectedDate != null &&
+                selectedTime != null
 
     }
 
@@ -241,6 +275,8 @@ class AddActivity : AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.err_enter_at_least_one_subtask), Toast.LENGTH_SHORT).show()
             selectedDate == null ->
                 Toast.makeText(this, getString(R.string.err_select_date), Toast.LENGTH_SHORT).show()
+            selectedTime == null ->
+                Toast.makeText(this, getString(R.string.err_select_time), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -468,7 +504,7 @@ class AddActivity : AppCompatActivity() {
                 "scheduledDate" to selectedDate!!,
                 "isCompleted" to false,
                 "imageUrl" to imageUrl,
-                "startTime" to Timestamp.now(),
+                "startTime" to selectedTime,
                 "endTime" to "",
                 "deadlineNotificationSent" to false
             )
@@ -604,5 +640,28 @@ class AddActivity : AppCompatActivity() {
             .addOnFailureListener{
                 Log.e("Notifications", "Errore durante l'aggiunta della notifica: ${it.message}")
             }
+    }
+
+    private fun isTimeValid(hour: Int, minute: Int): Boolean {
+        if (selectedDate == null) return false
+
+        // 1. Creiamo un calendario con la data e l'ora correnti
+        val currentCalendar = Calendar.getInstance()
+
+        // 2. Creiamo un calendario per la selezione dell'utente
+        val targetCalendar = Calendar.getInstance()
+
+        // Parsiamo la stringa della data (es. "20/05/2024")
+        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val dateObj = sdf.parse(selectedDate!!)
+
+        if (dateObj != null) {
+            targetCalendar.time = dateObj
+            targetCalendar.set(Calendar.HOUR_OF_DAY, hour)
+            targetCalendar.set(Calendar.MINUTE, minute)
+            targetCalendar.set(Calendar.SECOND, 0)
+            targetCalendar.set(Calendar.MILLISECOND, 0)
+        }
+        return targetCalendar.timeInMillis >= (currentCalendar.timeInMillis - 60000)
     }
 }

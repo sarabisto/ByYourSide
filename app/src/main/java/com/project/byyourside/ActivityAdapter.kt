@@ -20,10 +20,11 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
     inner class ActivityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tvTitle)
         val description: TextView = view.findViewById(R.id.tvDescription)
+        val time: TextView = view.findViewById(R.id.tvStartTime)
         val separator: View = view.findViewById(R.id.separator)
         val completionCheckbox: CheckBox = view.findViewById(R.id.activityCompletionCheckbox)
         val imageIcon: ImageView = view.findViewById(R.id.activityImageIcon)
-        val commentBubble: ImageView = view.findViewById(R.id.commentBubbleIcon) // <-- usa quella del layout
+        val commentBubble: ImageView = view.findViewById(R.id.commentBubbleIcon)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActivityViewHolder {
@@ -34,10 +35,12 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
 
     override fun onBindViewHolder(holder: ActivityViewHolder, position: Int) {
         val activity = activities[position]
+        val context = holder.itemView.context
 
         // Titolo e descrizione
         holder.title.text = activity.title
         holder.description.text = activity.description
+        holder.time.text = context.getString(R.string.activity_time_format, activity.startTime)
         holder.separator.visibility = if (position == activities.size - 1) View.GONE else View.VISIBLE
 
         // Icona immagine attività (se presente)

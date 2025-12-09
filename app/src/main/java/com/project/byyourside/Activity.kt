@@ -8,7 +8,7 @@ data class Activity(
     val id: String,
     val imageUrl: String? = null,
     val isCompleted: Boolean = false,
-    val startTime: Timestamp? = null,
+    val startTime: String? = null,
     val endTime: Timestamp? = null,
     val durationMs: Long? = null,
     val caregiverComment: String? = null,

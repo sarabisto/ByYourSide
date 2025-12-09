@@ -92,6 +92,7 @@ class HomeUser : BaseHomeActivity() {
                         title = doc.getString("title") ?: "",
                         description = doc.getString("description") ?: "",
                         id = doc.id,
+                        startTime = doc.getString("startTime"),
                         imageUrl = doc.getString("imageUrl"),
                         isCompleted = doc.getBoolean("isCompleted") ?: false,
                         caregiverComment = doc.getString("caregiverComment"),
