@@ -95,8 +95,30 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
             .whereEqualTo("activityId", activity.id)
             .get()
             .addOnSuccessListener { documents ->
+
                 val allCompleted = documents.all { it.getBoolean("isCompleted") == true }
+                val wasCompleted = holder.completionCheckbox.isChecked
+
                 holder.completionCheckbox.isChecked = allCompleted
+
+                // Se tutte le sotto-attività sono completate e prima non lo era
+                if (allCompleted && !wasCompleted) {
+                    val updates = hashMapOf<String, Any>(
+                        "isCompleted" to true,
+                        "endTime" to com.google.firebase.Timestamp.now()
+                    )
+
+                    db.collection("activities")
+                        .document(activity.id)
+                        .update(updates)
+                        .addOnSuccessListener {
+                            // Log per debug
+                            println("Attività $activity.id segnata come completata")
+                        }
+                        .addOnFailureListener { e ->
+                            println("Errore nell'aggiornare l'attività: ${e.message}")
+                        }
+                }
             }
     }
 

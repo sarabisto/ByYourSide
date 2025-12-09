@@ -69,10 +69,6 @@ class CompletedActivitiesActivity : AppCompatActivity() {
                     // Utente (o caregiver diverso) ma c'è già un feedback: sola lettura
                     showReadOnlyDialog(item)
                 }
-                else -> {
-                    // Utente (o caregiver diverso) e non c'è feedback: non fare nulla
-                    // (volutamente nessun dialog / toast)
-                }
             }
         })
         recycler.layoutManager = LinearLayoutManager(this)

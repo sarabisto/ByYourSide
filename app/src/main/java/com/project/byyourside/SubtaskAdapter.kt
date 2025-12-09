@@ -68,7 +68,6 @@ class SubtaskAdapter(
             holder.itemView.alpha = if (isEnabled) 1.0f else 0.5f
         }
 
-        // --- 👇 BUBBLE COMMENTO: calcolo e visibilità in bind (NON nel listener) ---
         val hasCaregiverComment =
             !subtask.caregiverComment.isNullOrBlank() ||
                     !subtask.caregiverCommentImageUrl.isNullOrBlank()
@@ -82,9 +81,7 @@ class SubtaskAdapter(
                 imageUrl = subtask.caregiverCommentImageUrl
             )
         }
-        // --- ↑↑↑ ---
 
-        // Listener checkbox (invariato, ma SENZA bubble dentro)
         holder.checkbox?.setOnCheckedChangeListener { buttonView, isChecked ->
             if (subtask.isCompleted) {
                 holder.checkbox.isChecked = true
