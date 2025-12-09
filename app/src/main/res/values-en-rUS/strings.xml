@@ -253,4 +253,7 @@
     <string name="nodayActivity">No activity</string>
     <string name="to_start">To start</string>
     <string name="late">Overdue</string>
+    <string name="activities">Activities</string>
+    <string name="ongoing_activities_title">Ongoing activities</string>
+    <string name="to_start_activities_title">Activity to start</string>
 </resources>

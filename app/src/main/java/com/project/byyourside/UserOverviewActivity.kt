@@ -86,20 +86,24 @@ class UserOverviewActivity : AppCompatActivity() {
         // back
         findViewById<ImageButton>(R.id.btnBackUserOverview).setOnClickListener { finish() }
 
-        // ------- click: Completate -------
-        findViewById<View>(R.id.containerCompleted).setOnClickListener {
-            startActivity(
-                Intent(this, CompletedActivitiesActivity::class.java)
-                    .putExtra("targetEmail", email)
-            )
+        // Ongoing
+        findViewById<View>(R.id.containerAssigned).setOnClickListener {
+            openStatusPage("ongoing")
         }
 
-        // ------- click: In corso -------
-        findViewById<View>(R.id.containerAssigned).setOnClickListener {
-            startActivity(
-                Intent(this, AssignedActivitiesActivity::class.java)
-                    .putExtra("targetEmail", email)
-            )
+        // Completed
+        findViewById<View>(R.id.containerCompleted).setOnClickListener {
+            openStatusPage("completed")
+        }
+
+        // To start
+        findViewById<View>(R.id.containerToStart).setOnClickListener {
+            openStatusPage("to_start")
+        }
+
+        // Overdue
+        findViewById<View>(R.id.containerLate).setOnClickListener {
+            openStatusPage("overdue")
         }
 
         // Unico pulsante: "Gestione tasks"
@@ -195,6 +199,13 @@ class UserOverviewActivity : AppCompatActivity() {
         val dateStr: String,
         val completed: Boolean
     )
+
+    private fun openStatusPage(status: String) {
+        val intent = Intent(this, UserStatusActivitiesActivity::class.java)
+        intent.putExtra("email", email)   // l’utente che stai guardando
+        intent.putExtra("status", status) // "ongoing", "completed", "to_start", "overdue"
+        startActivity(intent)
+    }
 
     private fun loadRecap() {
         loader.visibility = View.VISIBLE

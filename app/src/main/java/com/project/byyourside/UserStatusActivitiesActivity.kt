@@ -1,0 +1,173 @@
+package com.project.byyourside
+
+import android.os.Bundle
+import android.view.View
+import android.widget.ImageButton
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.firestore.FirebaseFirestore
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+class UserStatusActivitiesActivity : AppCompatActivity() {
+
+    private val db = FirebaseFirestore.getInstance()
+    private val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+    private lateinit var email: String
+    private lateinit var status: String
+
+    private lateinit var tvTitleStatus: TextView
+    private lateinit var tvEmptyStatus: TextView
+    private lateinit var recyclerStatus: RecyclerView
+    private lateinit var adapter: ActivityAdapter
+
+    data class Row(
+        val id: String,
+        val dateStr: String,
+        val completed: Boolean
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_user_status_activities)
+
+        // ----- extras -----
+        email = intent.getStringExtra("email") ?: ""
+        status = intent.getStringExtra("status") ?: "ongoing"
+
+        // ----- view refs -----
+        tvTitleStatus = findViewById(R.id.tvTitleStatus)
+        tvEmptyStatus = findViewById(R.id.tvEmptyStatus)
+        recyclerStatus = findViewById(R.id.recyclerStatus)
+
+        adapter = ActivityAdapter()
+        recyclerStatus.layoutManager = LinearLayoutManager(this)
+        recyclerStatus.adapter = adapter
+
+        // back
+        findViewById<ImageButton>(R.id.btnBackStatus).setOnClickListener { finish() }
+
+        // titolo dinamico
+        tvTitleStatus.text = when (status) {
+            "ongoing"   -> getString(R.string.ongoing_activities_title)
+            "completed" -> getString(R.string.completed_activities_title)
+            "to_start"  -> getString(R.string.to_start_activities_title)
+            "overdue"   -> getString(R.string.overdue_activities_title)
+            else        -> getString(R.string.activities)
+        }
+
+        loadDataForStatus()
+    }
+
+    private fun loadDataForStatus() {
+        if (email.isEmpty()) {
+            Toast.makeText(this, "Nessun utente selezionato.", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+
+        db.collection("activities")
+            .whereEqualTo("userId", email)
+            .get()
+            .addOnSuccessListener { qs ->
+                val rows = qs.documents.map { doc ->
+                    Row(
+                        id = doc.id,
+                        dateStr = doc.getString("scheduledDate") ?: "",
+                        completed = doc.getBoolean("isCompleted") ?: false
+                    )
+                }
+
+                // se non ci sono attività, svuoto
+                if (rows.isEmpty()) {
+                    showEmpty()
+                    return@addOnSuccessListener
+                }
+
+                val activityIds = rows.map { it.id }
+
+                db.collection("subtasks")
+                    .whereIn("activityId", activityIds)
+                    .get()
+                    .addOnSuccessListener { subtasksSnap ->
+                        // mappa activityId -> (totSub, completedSub)
+                        val mapCounts = mutableMapOf<String, Pair<Int, Int>>()
+                        subtasksSnap.documents.forEach { sDoc ->
+                            val aId = sDoc.getString("activityId") ?: return@forEach
+                            val isCompleted = sDoc.getBoolean("isCompleted") ?: false
+
+                            val (tot, done) = mapCounts[aId] ?: (0 to 0)
+                            mapCounts[aId] = if (isCompleted) (tot + 1 to done + 1) else (tot + 1 to done)
+                        }
+
+                        val today = LocalDate.now()
+
+                        // costruisco la lista di Activity in base allo status richiesto
+                        val filteredDocs = qs.documents.filter { doc ->
+                            val row = rows.first { it.id == doc.id }
+                            val (totSub, doneSub) = mapCounts[row.id] ?: (0 to 0)
+
+                            val date = row.dateStr.takeIf { it.isNotEmpty() }?.let {
+                                LocalDate.parse(it, fmt)
+                            }
+
+                            val isCompletedActivity =
+                                row.completed || (totSub > 0 && doneSub == totSub)
+
+                            val hasStarted = totSub > 0 && doneSub > 0
+                            val hasNotStarted = totSub == 0 || doneSub == 0 && !hasStarted
+
+                            val isOverdueDate = date != null && date.isBefore(today)
+                            val isTodayOrFuture = date != null && !date.isBefore(today)
+
+                            when (status) {
+                                "completed" -> isCompletedActivity
+
+                                "ongoing" ->
+                                    !isCompletedActivity && hasStarted
+
+                                "to_start" ->
+                                    !isCompletedActivity && !hasStarted && isTodayOrFuture
+
+                                "overdue" ->
+                                    !isCompletedActivity && isOverdueDate
+
+                                else -> false
+                            }
+                        }
+
+                        if (filteredDocs.isEmpty()) {
+                            showEmpty()
+                        } else {
+                            val activities = filteredDocs.map { doc ->
+                                Activity(
+                                    title = doc.getString("title") ?: "",
+                                    description = doc.getString("description") ?: "",
+                                    id = doc.id,
+                                    imageUrl = doc.getString("imageUrl"),
+                                    isCompleted = doc.getBoolean("isCompleted") ?: false,
+                                    caregiverComment = doc.getString("caregiverComment"),
+                                    caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
+                                )
+                            }
+                            tvEmptyStatus.visibility = View.GONE
+                            recyclerStatus.visibility = View.VISIBLE
+                            adapter.submitList(activities)
+                        }
+                    }
+            }
+            .addOnFailureListener {
+                Toast.makeText(this, "Errore caricamento attività.", Toast.LENGTH_SHORT).show()
+                showEmpty()
+            }
+    }
+
+    private fun showEmpty() {
+        recyclerStatus.visibility = View.GONE
+        tvEmptyStatus.visibility = View.VISIBLE
+    }
+}

@@ -252,4 +252,7 @@
     <string name="nodayActivity">Nessuna attività</string>
     <string name="to_start">Da iniziare</string>
     <string name="late">Arretrate</string>
+    <string name="activities">Attività</string>
+    <string name="ongoing_activities_title">Attività in corso</string>
+    <string name="to_start_activities_title">Attività da iniziare</string>
 </resources>
