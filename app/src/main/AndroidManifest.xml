@@ -57,6 +57,8 @@
         <activity android:name=".OngoingActivitiesActivity" />
         <activity android:name=".CaregiverExtrasActivity" />
         <activity android:name=".ManageTasksActivity" />
+        <activity android:name=".UserStatusActivitiesActivity" />
+
 
         <service
             android:name=".MyFirebaseMessagingService"

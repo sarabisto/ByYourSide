@@ -99,71 +99,162 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:gravity="center"
                 android:paddingStart="24dp"
                 android:paddingEnd="24dp"
                 android:paddingTop="18dp"
                 android:paddingBottom="18dp">
 
-                <!-- IN CORSO -->
+                <!-- RIGA 1: ONGOING + COMPLETED -->
                 <LinearLayout
-                    android:id="@+id/containerAssigned"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground">
+                    android:orientation="horizontal"
+                    android:gravity="center">
 
-                    <TextView
-                        android:text="@string/assigned"
-                        android:textStyle="bold"
-                        android:textSize="16dp"
-                        android:textColor="@color/darkBrown"
-                        android:layout_width="wrap_content"
+                    <!-- IN CORSO -->
+                    <LinearLayout
+                        android:id="@+id/containerAssigned"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:paddingBottom="8dp"/>
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
 
-                    <TextView
-                        android:id="@+id/tvAssigned"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/black"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+                        <TextView
+                            android:text="@string/assigned"
+                            android:textStyle="bold"
+                            android:textSize="16dp"
+                            android:textColor="@color/darkBrown"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingBottom="8dp"/>
+
+                        <TextView
+                            android:id="@+id/tvAssigned"
+                            android:textSize="20sp"
+                            android:textColor="@color/black"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"/>
+                    </LinearLayout>
+
+                    <!-- LINEA VERTICALE CENTRALE -->
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/lightBrown"
+                        android:alpha="0.4" />
+
+                    <!-- COMPLETATE -->
+                    <LinearLayout
+                        android:id="@+id/containerCompleted"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <TextView
+                            android:text="@string/completed"
+                            android:textStyle="bold"
+                            android:textSize="16dp"
+                            android:textColor="@color/darkBrown"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingBottom="8dp"/>
+
+                        <TextView
+                            android:id="@+id/tvCompleted"
+                            android:textSize="20sp"
+                            android:textColor="@color/black"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"/>
+                    </LinearLayout>
+
                 </LinearLayout>
 
-                <!-- COMPLETATE -->
+                <!-- LINEA ORIZZONTALE TRA LE DUE RIGHE -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@color/lightBrown"
+                    android:alpha="0.4" />
+
+                <!-- RIGA 2: TO START + LATE -->
                 <LinearLayout
-                    android:id="@+id/containerCompleted"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground">
+                    android:orientation="horizontal"
+                    android:gravity="center">
 
-                    <TextView
-                        android:text="@string/completed"
-                        android:textStyle="bold"
-                        android:textSize="16dp"
-                        android:textColor="@color/darkBrown"
-                        android:layout_width="wrap_content"
+                    <!-- TO START -->
+                    <LinearLayout
+                        android:id="@+id/containerToStart"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:paddingBottom="8dp"/>
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tvCompleted"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/black"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+                        <TextView
+                            android:text="@string/to_start"
+                            android:textStyle="bold"
+                            android:textSize="16dp"
+                            android:textColor="@color/darkBrown"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingBottom="8dp"/>
+
+                        <TextView
+                            android:id="@+id/tvToStart"
+                            android:textSize="20sp"
+                            android:textColor="@color/black"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"/>
+                    </LinearLayout>
+
+                    <!-- LINEA VERTICALE CENTRALE -->
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/lightBrown"
+                        android:alpha="0.4" />
+
+                    <!-- LATE -->
+                    <LinearLayout
+                        android:id="@+id/containerLate"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:text="@string/late"
+                            android:textStyle="bold"
+                            android:textSize="16dp"
+                            android:textColor="@color/darkBrown"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingBottom="8dp"/>
+
+                        <TextView
+                            android:id="@+id/tvLate"
+                            android:textSize="20sp"
+                            android:textColor="@color/black"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"/>
+                    </LinearLayout>
+
                 </LinearLayout>
 
             </LinearLayout>
