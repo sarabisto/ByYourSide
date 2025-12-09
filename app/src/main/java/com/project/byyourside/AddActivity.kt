@@ -176,6 +176,7 @@ class AddActivity : AppCompatActivity() {
             val datePickerDialog = DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
                 selectedDate = getString(R.string.date_format, selectedDay, selectedMonth + 1, selectedYear)
                 textSelectedDate.text = getString(R.string.date_string, selectedDate)
+                checkSaveButtonState()
             }, year, month, day)
 
             // Imposta la data minima selezionabile: oggi
@@ -223,7 +224,9 @@ class AddActivity : AppCompatActivity() {
         return editTitle.text.toString().trim().isNotEmpty() &&
                 selectedUserId != null &&
                 editDescription.text.toString().trim().isNotEmpty() &&
-                hasAtLeastOneSubtask()
+                hasAtLeastOneSubtask() &&
+                selectedDate != null
+
     }
 
     private fun showValidationErrors() {
@@ -236,6 +239,8 @@ class AddActivity : AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.err_enter_description), Toast.LENGTH_SHORT).show()
             !hasAtLeastOneSubtask() ->
                 Toast.makeText(this, getString(R.string.err_enter_at_least_one_subtask), Toast.LENGTH_SHORT).show()
+            selectedDate == null ->
+                Toast.makeText(this, getString(R.string.err_select_date), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -450,7 +455,7 @@ class AddActivity : AppCompatActivity() {
     }
 
     private fun saveActivityData(imageUrl: String?) {
-        if(validateForm()){
+        if (validateForm()) {
             val activityDocRef = db.collection("activities").document()
             val activityId = activityDocRef.id
 
@@ -460,22 +465,22 @@ class AddActivity : AppCompatActivity() {
                 "description" to editDescription.text.toString().trim(),
                 "caregiverId" to currentUser?.email,
                 "userId" to selectedUserId,
-                "scheduledDate" to selectedDate,
+                "scheduledDate" to selectedDate!!,
                 "isCompleted" to false,
                 "imageUrl" to imageUrl,
                 "startTime" to Timestamp.now(),
                 "endTime" to "",
+                "deadlineNotificationSent" to false
             )
-            if(activityData["scheduledDate"] != null){
-                activityData["deadlineNotificationSent"] = false
-            }
+
             activityDocRef
                 .set(activityData)
                 .addOnSuccessListener {
                     saveSubtasks(activityId)
                 }
                 .addOnFailureListener {
-                    Toast.makeText(this, getString(R.string.err_save_activity), Toast.LENGTH_SHORT).show()                }
+                    Toast.makeText(this, getString(R.string.err_save_activity), Toast.LENGTH_SHORT).show()
+                }
         }
     }
 

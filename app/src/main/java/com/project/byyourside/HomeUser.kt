@@ -27,7 +27,6 @@ class HomeUser : BaseHomeActivity() {
 
     override fun setupSpecificViews() {
         setupActivitiesRecyclerView()
-        setupUndatedActivitiesRecyclerView()
         setupDaysRecyclerView()
         setupCalendar()
         showSetAlarmsMenuItem(true)
@@ -52,37 +51,6 @@ class HomeUser : BaseHomeActivity() {
             adapter = activityAdapter
             setHasFixedSize(true)
         }
-    }
-
-    private fun setupUndatedActivitiesRecyclerView() {
-        val recyclerViewUndated = findViewById<RecyclerView>(R.id.recyclerViewUndated)
-        val undatedAdapter = ActivityAdapter()
-
-        recyclerViewUndated.layoutManager = LinearLayoutManager(this)
-        recyclerViewUndated.adapter = undatedAdapter
-
-        db.collection("activities")
-            .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
-            .whereEqualTo("isCompleted", false)
-            .whereEqualTo("scheduledDate", null)
-            .addSnapshotListener { snapshot,error ->
-                if(error!=null){
-                    Toast.makeText(this, "Errore nel caricamento delle attività senza data", Toast.LENGTH_SHORT).show()
-                    return@addSnapshotListener
-                }
-
-                val activities = snapshot?.map { doc ->
-                    Activity(
-                        title = doc.getString("title") ?: "",
-                        description = doc.getString("description") ?: "",
-                        id = doc.id,
-                        imageUrl = doc.getString("imageUrl"),
-                        caregiverComment = doc.getString("caregiverComment"),
-                        caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
-                    )
-                } ?: emptyList()
-                undatedAdapter.submitList(activities)
-            }
     }
 
     private fun setupDaysRecyclerView() {
