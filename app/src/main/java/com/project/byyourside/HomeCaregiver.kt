@@ -8,12 +8,16 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 class HomeCaregiver: BaseHomeActivity(){
 
     override fun getLayoutResource(): Int = R.layout.activity_home_caregiver
     private lateinit var recyclerView: RecyclerView
     private lateinit var utentiAdapter: UserCardAdapter
+
+    private var activitiesListener: ListenerRegistration? = null
+    private val listaUtentiBase = mutableListOf<User>()
 
     override fun setupSpecificViews() {
         showSetAlarmsMenuItem(false)
@@ -34,13 +38,12 @@ class HomeCaregiver: BaseHomeActivity(){
         recyclerView.layoutManager = LinearLayoutManager(this)
         val caregiverEmail = FirebaseAuth.getInstance().currentUser?.email
         if (caregiverEmail != null) {
-            caricaUtentiAssociati(caregiverEmail)
+            loadUsers(caregiverEmail)
         }
     }
 
-    private fun caricaUtentiAssociati(caregiverEmail: String) {
+    private fun loadUsers(caregiverEmail: String) {
         val db = FirebaseFirestore.getInstance()
-        val utenti = mutableListOf<User>()
 
         db.collection("relazioni")
             .whereEqualTo("caregiverId", caregiverEmail)
@@ -48,41 +51,56 @@ class HomeCaregiver: BaseHomeActivity(){
             .addOnSuccessListener { relazioniSnapshot ->
                 val userIds = relazioniSnapshot.mapNotNull { it.getString("userId") }
 
-                if (userIds.isEmpty()) {
-                    utentiAdapter = UserCardAdapter(emptyList())
-                    recyclerView.adapter = utentiAdapter
-                    return@addOnSuccessListener
-                }
+                if (userIds.isEmpty()) return@addOnSuccessListener
 
+                listaUtentiBase.clear()
                 var caricati = 0
                 for (userId in userIds) {
                     db.collection("users").whereEqualTo("email", userId).get()
                         .addOnSuccessListener { userDoc ->
                             val doc = userDoc.documents.firstOrNull()
                             if(doc!=null){
-                            val nome = doc.getString("name") ?: ""
-                            val cognome = doc.getString("surname") ?: ""
-                            val email = doc.getString("email") ?: ""
-                            val imageUrl = doc.getString("imageUrl")
-                            Log.d("HOMECAREGIVERDEBUG","nome: $nome, cognome: $cognome, email: $email, imageUrl: $imageUrl")
+                                val user = User(
+                                    doc.getString("name") ?: "",
+                                    doc.getString("surname") ?: "",
+                                    doc.getString("email") ?: "",
+                                    doc.getString("imageUrl"),
+                                    0, 0
+                                )
+                                listaUtentiBase.add(user)
+                                caricati++
+                                if (caricati == userIds.size) {
+                                    val db = FirebaseFirestore.getInstance()
 
-                            db.collection("activities")
-                                .whereEqualTo("userId", userId)
-                                .whereEqualTo("caregiverId", caregiverEmail)
-                                .get()
-                                .addOnSuccessListener { attivitaDocs ->
-                                    val attivitaAssegnate = attivitaDocs.size()
-                                    val attivitaCompletate = attivitaDocs.count { it.getBoolean("isCompleted") == true }
+                                    activitiesListener?.remove()
 
-                                    val utente = User(nome, cognome, email, imageUrl, attivitaAssegnate, attivitaCompletate)
-                                    utenti.add(utente)
+                                    activitiesListener = db.collection("activities")
+                                        .whereEqualTo("caregiverId", caregiverEmail)
+                                        .addSnapshotListener { snapshot, e ->
 
-                                    caricati++
-                                    if (caricati == userIds.size) {
-                                        // Tutti gli utenti caricati: aggiorna adapter
-                                        utentiAdapter = UserCardAdapter(utenti)
-                                        recyclerView.adapter = utentiAdapter
-                                    }
+                                            if (e != null || snapshot == null) return@addSnapshotListener
+
+                                            val utentiAggiornati = mutableListOf<User>()
+
+                                            val mapAttivita = snapshot.documents.groupBy { it.getString("userId") }
+
+                                            for (userBase in listaUtentiBase) {
+                                                val attivitaDellUtente = mapAttivita[userBase.email] ?: emptyList()
+
+                                                val totale = attivitaDellUtente.size
+                                                // Conta quelle con isCompleted == true
+                                                val completate = attivitaDellUtente.count { it.getBoolean("isCompleted") == true }
+
+                                                // Ricrea l'utente con i dati aggiornati
+                                                utentiAggiornati.add(
+                                                    User(userBase.name, userBase.surname, userBase.email, userBase.imageUrl, totale, completate)
+                                                )
+                                            }
+
+                                            // Aggiorna la lista a video
+                                            utentiAdapter = UserCardAdapter(utentiAggiornati)
+                                            recyclerView.adapter = utentiAdapter
+                                        }
                                 }
                             }
                         }

@@ -754,6 +754,81 @@ exports.revokeTokens = onCall(
   }
 );
 
+//FUNZIONE PER CONTEGGIO GIORNI COMPLETATI
+exports.updateDailyStreaks = onSchedule(
+  {
+    schedule: "59 23 * * *", // Esegue ogni giorno alle 23:59
+    timeZone: "Europe/Rome",
+  },
+  async () => {
+    console.log("=== CALCOLO COMPLETAMENTO GIORNALIERO ===");
+    
+    try {
+      const now = new Date();
+      const todayStr = formatDate(now); 
+      
+      console.log(`Analisi attività per la data: ${todayStr}`);
+
+      // TUTTE le attività previste per oggi
+      const activitiesSnapshot = await db.collection("activities")
+        .where("scheduledDate", "==", todayStr)
+        .get();
+
+      if (activitiesSnapshot.empty) {
+        console.log("Nessuna attività programmata per oggi.");
+        return;
+      }
+
+      // Struttura: { userId: { total: 0, completed: 0 } }
+      const userStats = {};
+
+      activitiesSnapshot.docs.forEach(doc => {
+        const data = doc.data();
+        const userId = data.userId;
+
+        if (!userId) return;
+
+        if (!userStats[userId]) {
+          userStats[userId] = { total: 0, completed: 0 };
+        }
+
+        userStats[userId].total += 1;
+        
+        // Controlla se è completata
+        if (data.isCompleted === true) {
+          userStats[userId].completed += 1;
+        }
+      });
+
+      // Aggiorna gli utenti che hanno completato tutto
+      const batch = db.batch();
+
+      for (const [userId, stats] of Object.entries(userStats)) {
+        if (stats.total > 0 && stats.total === stats.completed) {
+          console.log(`Utente ${userId}: COMPLETATO (${stats.completed}/${stats.total}) -> Incremento day_count`);
+          
+          const userSnapshot = await db.collection("users")
+            .where("email", "==", userId)
+            .limit(1)
+            .get();
+
+          if (!userSnapshot.empty) {
+            const userDocRef = userSnapshot.docs[0].ref;
+            batch.update(userDocRef, {
+              day_count: admin.firestore.FieldValue.increment(1),
+            });
+          }
+        } else {
+          console.log(`Utente ${userId}: NON COMPLETATO (${stats.completed}/${stats.total})`);
+        }
+      }
+
+    } catch (error) {
+      console.error("❌ Errore nel calcolo streak giornaliero:", error);
+    }
+  }
+);
+
 // FUNZIONI HELPER
 function checkRelevantActivityChanges(beforeData, afterData) {
   const changes = {
@@ -761,9 +836,7 @@ function checkRelevantActivityChanges(beforeData, afterData) {
     fields: []
   };
 
-  const relevantFields = [
-    'title', 'description', 'scheduledDate', 'priority', 'isCompleted'
-  ];
+  const relevantFields = ['title'];
 
   relevantFields.forEach(field => {
     if (beforeData[field] !== afterData[field]) {
@@ -805,7 +878,7 @@ function checkRelevantSubtaskChanges(beforeData, afterData) {
     fields: []
   };
 
-  const relevantFields = ['description', 'isCompleted', 'assignedTo'];
+  const relevantFields = ['description'];
 
   relevantFields.forEach(field => {
     if (beforeData[field] !== afterData[field]) {
