@@ -1,12 +1,14 @@
 package com.project.byyourside
 
 import android.app.DatePickerDialog
+import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.view.View
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.edit
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
@@ -21,15 +23,19 @@ class HomeUser : BaseHomeActivity() {
     private lateinit var days: List<Day>
     private lateinit var dayAdapter: DayAdapter
     private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
+    private val PREFS_NAME = "UserProgress"
 
     override fun getLayoutResource(): Int = R.layout.activity_home_user
     private var activityListener: ListenerRegistration? = null
+
 
     override fun setupSpecificViews() {
         setupActivitiesRecyclerView()
         setupDaysRecyclerView()
         setupCalendar()
         showSetAlarmsMenuItem(true)
+        syncUserDataToPreferences()
 
         // Apertura schermata "Completate"
         findViewById<View>(R.id.btnOpenCompleted).setOnClickListener {
@@ -186,5 +192,31 @@ class HomeUser : BaseHomeActivity() {
     override fun onDestroy() {
         super.onDestroy()
         activityListener?.remove()
+    }
+
+    private fun syncUserDataToPreferences() {
+        val currentEmail = auth.currentUser?.email ?: return
+
+        db.collection("users")
+            .whereEqualTo("email", currentEmail)
+            .limit(1)
+            .get()
+            .addOnSuccessListener { qs ->
+                val doc = qs.documents.firstOrNull()
+                if (doc != null) {
+                    val completedActivities = doc.getLong("completedActivities")?.toInt() ?: 0
+                    val dayCount = doc.getLong("day_count")?.toInt() ?: 0
+
+                    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
+                        putInt("completedActivities", completedActivities)
+                        putInt("day_count", dayCount)
+                    }
+
+                    Log.d("HomeUser", "Dati gamification aggiornati: Attività=$completedActivities, Giorni=$dayCount")
+                }
+            }
+            .addOnFailureListener {
+                Log.e("HomeUser", "Errore sync gamification", it)
+            }
     }
 }

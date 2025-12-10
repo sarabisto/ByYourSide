@@ -22,6 +22,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
+import com.google.firebase.firestore.FieldValue
 
 class SubtaskDialogFragment(
     private val activityId: String,
@@ -394,6 +395,7 @@ class SubtaskDialogFragment(
                         db.collection("activities").document(activityId)
                             .update(updates)
                             .addOnSuccessListener {
+                                incrementUserActivityCount()
                                 if (isAdded) {
                                     Toast.makeText(
                                         requireContext(),
@@ -412,5 +414,23 @@ class SubtaskDialogFragment(
                     Log.e("SubtaskDialog", "Errore nel completare l'attività", it)
                 }
         }
+    }
+
+    private fun incrementUserActivityCount() {
+        val currentUserEmail = auth.currentUser?.email ?: return
+
+        db.collection("users")
+            .whereEqualTo("email", currentUserEmail)
+            .limit(1)
+            .get()
+            .addOnSuccessListener { documents ->
+                val userDoc = documents.firstOrNull()
+                userDoc?.reference?.update("completedActivities", FieldValue.increment(1))
+                    ?.addOnSuccessListener {
+                        Log.d("Gamification", "Contatore attività incrementato")
+                    }?.addOnFailureListener { e ->
+                        Log.e("Gamification", "Errore incremento contatore", e)
+                    }
+            }
     }
 }

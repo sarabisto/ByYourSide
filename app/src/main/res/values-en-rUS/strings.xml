@@ -67,7 +67,7 @@
     <string name="extras_tab_title">Extra</string>
     <string name="description_badge_gamification">Every activity counts to reach the next badge</string>
     <string name="profile_icon">Unlockable profile icons</string>
-    <string name="consecutive_days">9 / 15 consecutive days</string>
+    <string name="consecutive_days">Completed days:2\\nNext image: 10 days</string>
     <string name="openCalendar">Open calendar</string>
     <string name="dayActivity">Daily activities</string>
     <string name="caregiverSelection">Select a caregiver</string>
@@ -105,7 +105,7 @@
     <string name="no_completed">No completed activities</string>
     <string name="no_assigned">No ongoing activities</string>
     <string name="user_details">User details</string>
-    <string name="description_activity_gamification">Every three days in which all activities are completed unlocks a new icon</string>
+    <string name="description_activity_gamification">After completing all tasks daily, the day count will increase by 1</string>
     <string name="overdue">Overdue</string>
     <string name="overdue_activities_title">Overdue activities</string>
     <string name="no_overdue">No overdue activities</string>
@@ -261,4 +261,5 @@
     <string name="ongoing_activities_title">Ongoing activities</string>
     <string name="to_start_activities_title">Activity to start</string>
     <string name="activity_date_format">Date: %1$s</string>
+    <string name="days_progress_format">Completed days: %1$d\\nNext Image: %2$d days</string>
 </resources>
