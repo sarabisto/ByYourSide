@@ -22,7 +22,6 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.storage.FirebaseStorage
 import java.util.UUID
-import androidx.core.content.edit
 
 class SubtaskDialogFragment(
     private val activityId: String,
@@ -84,25 +83,22 @@ class SubtaskDialogFragment(
         val recyclerView = view.findViewById<RecyclerView>(R.id.subtaskRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        // CORREZIONE: Rimossa la lambda con parametri non necessari
         adapter = SubtaskAdapter(
             requireContext(),
-            onSubtaskStatusChanged = {
-                onSubtasksUpdated()
-            },
+            onSubtaskStatusChanged = { onSubtasksUpdated() },
             requestLocationPermission = { requestLocationPermissions() },
             locationConfirmLauncher = locationConfirmLauncher
         )
         recyclerView.adapter = adapter
         recyclerView.itemAnimator = null
 
-        // Bottone "Commenta" nel footer del dialog
+        // Bottone "Commenta" nel footer del dialog (vale sia per user che per caregiver)
         view.findViewById<View>(R.id.btnUserComment).setOnClickListener {
             showUserCommentDialog()
         }
 
-        // Carica sottotask con listener in tempo reale
-        setupSubtasksListener(progressBar)
+        // PRIMA carico il ruolo dell'utente e imposto readOnly, POI ascolto le sottotask
+        applyUserRoleAndStartListener(progressBar)
 
         builder.setView(view)
             .setTitle("Sotto-attività")
@@ -126,6 +122,37 @@ class SubtaskDialogFragment(
     private fun cleanupListeners() {
         subtasksListener?.remove()
         subtasksListener = null
+    }
+
+    /**
+     * Legge da Firestore il documento dell'utente corrente
+     * (collection "users", campo "userType").
+     * Se è "Caregiver" → adapter in sola lettura.
+     */
+    private fun applyUserRoleAndStartListener(progressBar: ProgressBar) {
+        val email = auth.currentUser?.email
+        if (email == null) {
+            // nessun utente loggato → default: non caregiver
+            setupSubtasksListener(progressBar)
+            return
+        }
+
+        db.collection("users")
+            .whereEqualTo("email", email)
+            .limit(1)
+            .get()
+            .addOnSuccessListener { qs ->
+                val doc = qs.documents.firstOrNull()
+                val role = doc?.getString("userType") ?: "User"
+                val isCaregiver = role.equals("Caregiver", ignoreCase = true)
+
+                adapter.setReadOnly(isCaregiver)
+                setupSubtasksListener(progressBar)
+            }
+            .addOnFailureListener {
+                // in caso di errore non blocco niente: considero utente normale
+                setupSubtasksListener(progressBar)
+            }
     }
 
     private fun setupSubtasksListener(progressBar: ProgressBar) {
@@ -182,9 +209,9 @@ class SubtaskDialogFragment(
         previewRef = iv
         iv.visibility = View.GONE
 
-        // Popola lo spinner con i titoli delle sotto-attività correnti
         val titles = currentSubtasks.map { it.title }
-        sp.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, titles)
+        sp.adapter =
+            ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, titles)
 
         btnPick.setOnClickListener { imagePicker.launch("image/*") }
 
@@ -197,7 +224,8 @@ class SubtaskDialogFragment(
         btnSend.setOnClickListener {
             val pos = sp.selectedItemPosition
             if (pos !in currentSubtasks.indices) {
-                Toast.makeText(requireContext(), "Seleziona una sotto-attività.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Seleziona una sotto-attività.", Toast.LENGTH_SHORT)
+                    .show()
                 return@setOnClickListener
             }
             val subtask = currentSubtasks[pos]
@@ -220,10 +248,20 @@ class SubtaskDialogFragment(
                         ref.downloadUrl
                     }
                     .addOnSuccessListener { url ->
-                        saveUserComment(activityId, subtaskId, subtaskTitle, comment, url.toString()) { dialog.dismiss() }
+                        saveUserComment(
+                            activityId,
+                            subtaskId,
+                            subtaskTitle,
+                            comment,
+                            url.toString()
+                        ) { dialog.dismiss() }
                     }
                     .addOnFailureListener {
-                        Toast.makeText(requireContext(), "Upload immagine fallito.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            requireContext(),
+                            "Upload immagine fallito.",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
             }
         }
@@ -301,7 +339,12 @@ class SubtaskDialogFragment(
                 requireContext(),
                 Manifest.permission.ACCESS_FINE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED -> Unit
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED -> Unit
+
+            ContextCompat.checkSelfPermission(
+                ctx,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED -> Unit
+
             shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> {
                 AlertDialog.Builder(requireContext())
                     .setTitle("Permesso di localizzazione")
@@ -339,7 +382,7 @@ class SubtaskDialogFragment(
         if (allGroupsCompleted && currentSubtasks.isNotEmpty()) {
             db.collection("activities").document(activityId)
                 .get()
-                .addOnSuccessListener {doc ->
+                .addOnSuccessListener { doc ->
                     val isAlreadyCompleted = doc.getBoolean("isCompleted") ?: false
 
                     if (!isAlreadyCompleted) {
@@ -352,7 +395,11 @@ class SubtaskDialogFragment(
                             .update(updates)
                             .addOnSuccessListener {
                                 if (isAdded) {
-                                    Toast.makeText(requireContext(), "Attività completata!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "Attività completata!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                     onSubtasksUpdated()
                                 }
                             }

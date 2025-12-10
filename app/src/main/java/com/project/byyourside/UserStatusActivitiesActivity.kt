@@ -111,30 +111,33 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                             val row = rows.first { it.id == doc.id }
                             val (totSub, doneSub) = mapCounts[row.id] ?: (0 to 0)
 
+                            // data dell'attività (se valida)
                             val date = row.dateStr.takeIf { it.isNotEmpty() }?.let {
-                                LocalDate.parse(it, fmt)
+                                runCatching { LocalDate.parse(it, fmt) }.getOrNull()
                             }
 
-                            val isCompletedActivity =
-                                row.completed || (totSub > 0 && doneSub == totSub)
+                            val noneStarted = (totSub == 0 || doneSub == 0)
+                            val someButNotAll = (doneSub in 1 until totSub)
 
-                            val hasStarted = totSub > 0 && doneSub > 0
-                            val hasNotStarted = totSub == 0 || doneSub == 0 && !hasStarted
-
-                            val isOverdueDate = date != null && date.isBefore(today)
-                            val isTodayOrFuture = date != null && !date.isBefore(today)
+                            val isPast = date?.isBefore(today) == true
+                            // per coerenza con i contatori: se la data è null la consideriamo "to start"
+                            val isTodayOrFuture = date == null || !date.isBefore(today)
 
                             when (status) {
-                                "completed" -> isCompletedActivity
+                                // COMPLETED: come nei contatori, solo se isCompleted == true
+                                "completed" -> row.completed
 
+                                // ONGOING: almeno una sub completata ma non tutte, attività non completata
                                 "ongoing" ->
-                                    !isCompletedActivity && hasStarted
+                                    !row.completed && someButNotAll
 
+                                // TO START: nessuna sub iniziata, data oggi o futura (o nulla)
                                 "to_start" ->
-                                    !isCompletedActivity && !hasStarted && isTodayOrFuture
+                                    !row.completed && noneStarted && isTodayOrFuture
 
+                                // OVERDUE: nessuna sub iniziata, data nel passato
                                 "overdue" ->
-                                    !isCompletedActivity && isOverdueDate
+                                    !row.completed && noneStarted && isPast
 
                                 else -> false
                             }
