@@ -158,7 +158,20 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                                     caregiverComment = doc.getString("caregiverComment"),
                                     caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                                 )
-                            }
+                            }.sortedWith(compareByDescending<Activity> { activity ->
+                                // Ordina per DATA
+                                try {
+                                    if (activity.scheduledDate != null) {
+                                        LocalDate.parse(activity.scheduledDate, fmt)
+                                    } else {
+                                        LocalDate.MIN
+                                    }
+                                } catch (e: Exception) {
+                                    LocalDate.MIN
+                                }
+                            }.thenByDescending { activity ->
+                                activity.startTime ?: ""
+                            })
                             tvEmptyStatus.visibility = View.GONE
                             recyclerStatus.visibility = View.VISIBLE
                             adapter.submitList(activities)

@@ -77,10 +77,14 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
             )
         }
 
-
-        holder.completionCheckbox.isEnabled = false
-        holder.completionCheckbox.buttonTintList = ContextCompat.getColorStateList(holder.itemView.context, R.color.checkbox_tint)
-        holder.completionCheckbox.isChecked = activity.isCompleted
+        if(isUser) {
+            holder.completionCheckbox.isEnabled = false
+            holder.completionCheckbox.buttonTintList =
+                ContextCompat.getColorStateList(holder.itemView.context, R.color.checkbox_tint)
+            holder.completionCheckbox.isChecked = activity.isCompleted
+        }else{
+            holder.completionCheckbox.visibility = View.GONE
+        }
 
         val canOpen = if(isUser){
             isActivityUnlockable(activity.scheduledDate, activity.startTime)
