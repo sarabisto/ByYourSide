@@ -260,4 +260,9 @@
     <string name="ongoing_activities_title">Attività in corso</string>
     <string name="to_start_activities_title">Attività da iniziare</string>
     <string name="activity_date_format">Data: %1$s</string>
+    <string name="avg_completion_title">Tempo medio di completamento attività</string>
+    <string name="avg_completion_placeholder">Nessuna attività completata</string>
+    <string name="avg_completion_format_hm">%1$d h %2$d min</string>
+    <string name="avg_completion_format_m">%1$d min</string>
 </resources>
+

@@ -311,6 +311,49 @@
                     android:text=""/>
             </LinearLayout>
 
+
+
+        </androidx.cardview.widget.CardView>
+        <!-- TEMPO MEDIO COMPLETAMENTO -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cardAvgTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="18dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="6dp">
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:paddingTop="18dp"
+                android:paddingBottom="18dp">
+
+                <TextView
+                    android:id="@+id/tvAvgTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/avg_completion_title"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:textColor="@color/darkBrown"
+                    android:paddingBottom="12dp"/>
+
+                <TextView
+                    android:id="@+id/tvAvgTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/avg_completion_placeholder"
+                    android:textSize="16sp"
+                    android:textColor="@color/black" />
+            </LinearLayout>
+
         </androidx.cardview.widget.CardView>
         <androidx.cardview.widget.CardView
             android:id="@+id/cardWeeklyChart"

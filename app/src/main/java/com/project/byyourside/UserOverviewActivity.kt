@@ -17,6 +17,9 @@ import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
+import kotlin.math.roundToInt
+import java.time.LocalTime
+import java.time.ZoneId
 
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.formatter.ValueFormatter
@@ -37,6 +40,7 @@ class UserOverviewActivity : AppCompatActivity() {
     private lateinit var tvLate: TextView
     private lateinit var tvTodaySummary: TextView
     private lateinit var tvTodayMessage: TextView
+    private lateinit var tvAvgTime: TextView
 
     private lateinit var loader: ProgressBar
 
@@ -72,6 +76,10 @@ class UserOverviewActivity : AppCompatActivity() {
         lineChart = findViewById(R.id.lineChart)
         setupChartAppearance()
         startRealtimeChart()
+
+        tvTodaySummary = findViewById(R.id.tvTodaySummary)
+        tvTodayMessage = findViewById(R.id.tvTodayMessage)
+        tvAvgTime = findViewById(R.id.tvAvgTime)
 
         // ------- header -------
         tvHeaderName.text = NameFormatter.fullName(name, surname)
@@ -229,6 +237,60 @@ class UserOverviewActivity : AppCompatActivity() {
                         dateStr = it.getString("scheduledDate") ?: "",
                         completed = it.getBoolean("isCompleted") ?: false
                     )
+                }
+
+                // -------- TEMPO MEDIO COMPLETAMENTO ATTIVITÀ --------
+                val completedDocs = qs.documents.filter { it.getBoolean("isCompleted") == true }
+
+                val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+
+                val durationsMinutes = completedDocs.mapNotNull { doc ->
+                    val startStr = doc.getString("startTime") ?: return@mapNotNull null
+                    val schedStr = doc.getString("scheduledDate") ?: return@mapNotNull null
+                    val endTs = doc.getTimestamp("endTime") ?: return@mapNotNull null
+
+                    // orario di start (solo HH:mm)
+                    val startLocalTime = try {
+                        LocalTime.parse(startStr, timeFmt)
+                    } catch (e: Exception) {
+                        return@mapNotNull null
+                    }
+
+                    // data di riferimento: scheduledDate (10/12/2025 ecc.)
+                    val schedDate = try {
+                        LocalDate.parse(schedStr, fmt)   // fmt = "dd/MM/yyyy"
+                    } catch (e: Exception) {
+                        return@mapNotNull null
+                    }
+
+                    // start = scheduledDate + startTime
+                    val zone = ZoneId.systemDefault()
+                    val startDateTime = schedDate.atTime(startLocalTime)
+                    val startMillis = startDateTime.atZone(zone).toInstant().toEpochMilli()
+
+                    // end = endTime (timestamp reale)
+                    val endInstant = endTs.toDate().toInstant()
+                    val endMillis = endInstant.toEpochMilli()
+
+                    val diffMillis = endMillis - startMillis
+                    if (diffMillis <= 0L) return@mapNotNull null  // scarta casi strani
+
+                    diffMillis / 60000.0   // minuti (Double)
+                }
+
+                if (durationsMinutes.isEmpty()) {
+                    tvAvgTime.text = getString(R.string.avg_completion_placeholder)
+                } else {
+                    val avgMinutes = durationsMinutes.average()
+                    val hours = (avgMinutes / 60).toInt()
+                    val minutes = avgMinutes.roundToInt() % 60
+
+                    tvAvgTime.text = when {
+                        hours > 0 ->
+                            getString(R.string.avg_completion_format_hm, hours, minutes)
+                        else ->
+                            getString(R.string.avg_completion_format_m, minutes)
+                    }
                 }
 
                 val today = LocalDate.now()
