@@ -105,7 +105,7 @@
     <string name="no_completed">No completed activities</string>
     <string name="no_assigned">No ongoing activities</string>
     <string name="user_details">User details</string>
-    <string name="description_activity_gamification">After completing all tasks daily, the day count will increase by 1</string>
+    <string name="description_activity_gamification">Every three days in which all activities are completed unlocks a new icon</string>
     <string name="overdue">Overdue</string>
     <string name="overdue_activities_title">Overdue activities</string>
     <string name="no_overdue">No overdue activities</string>
@@ -262,4 +262,8 @@
     <string name="to_start_activities_title">Activity to start</string>
     <string name="activity_date_format">Date: %1$s</string>
     <string name="days_progress_format">Completed days: %1$d\\nNext Image: %2$d days</string>
+    <string name="avg_completion_title">"Average activity completion time "</string>
+    <string name="avg_completion_placeholder">No activities completed yet.</string>
+    <string name="avg_completion_format_hm">%1$d h %2$d min</string>
+    <string name="avg_completion_format_m">%1$d min</string>
 </resources>

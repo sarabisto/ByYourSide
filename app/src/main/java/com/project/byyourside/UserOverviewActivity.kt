@@ -17,6 +17,9 @@ import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
+import kotlin.math.roundToInt
+import java.time.LocalTime
+import java.time.ZoneId
 
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.formatter.ValueFormatter
@@ -37,6 +40,7 @@ class UserOverviewActivity : AppCompatActivity() {
     private lateinit var tvLate: TextView
     private lateinit var tvTodaySummary: TextView
     private lateinit var tvTodayMessage: TextView
+    private lateinit var tvAvgTime: TextView
 
     private lateinit var loader: ProgressBar
 
@@ -72,6 +76,10 @@ class UserOverviewActivity : AppCompatActivity() {
         lineChart = findViewById(R.id.lineChart)
         setupChartAppearance()
         startRealtimeChart()
+
+        tvTodaySummary = findViewById(R.id.tvTodaySummary)
+        tvTodayMessage = findViewById(R.id.tvTodayMessage)
+        tvAvgTime = findViewById(R.id.tvAvgTime)
 
         // ------- header -------
         tvHeaderName.text = NameFormatter.fullName(name, surname)
@@ -135,26 +143,35 @@ class UserOverviewActivity : AppCompatActivity() {
         val today = LocalDate.now()
         val start = today.minusDays(13) // 14 giorni inclusi
 
-        // Preparo l’asse X: etichette gg/MM
+        // 14 giorni da start a today
         val days = (0..13).map { start.plusDays(it.toLong()) }
-        val dayLabels = days.map { it.format(fmt) }  // "dd/MM/yyyy" (stesso formato del DB)
+        // mappa LocalDate -> indice nell’array
+        val dayIndex = days.withIndex().associate { it.value to it.index }
 
-        // Listener in tempo reale
         db.collection("activities")
             .whereEqualTo("userId", email)
-            .whereGreaterThanOrEqualTo("scheduledDate", dayLabels.first())
-            .whereLessThanOrEqualTo("scheduledDate", dayLabels.last())
             .addSnapshotListener { qs, _ ->
                 if (qs == null) return@addSnapshotListener
 
                 // Conta quante COMPLETATE per ciascun giorno
                 val counts = MutableList(days.size) { 0 }
+
                 for (d in qs.documents) {
                     val dateStr = d.getString("scheduledDate") ?: continue
                     val done = d.getBoolean("isCompleted") ?: false
                     if (!done) continue
-                    val idx = dayLabels.indexOf(dateStr)
-                    if (idx >= 0) counts[idx] = counts[idx] + 1
+
+                    val date = try {
+                        LocalDate.parse(dateStr, fmt)   // fmt = "dd/MM/yyyy"
+                    } catch (e: Exception) {
+                        null
+                    } ?: continue
+
+                    // Considera solo le date nell’intervallo [start, today]
+                    if (date.isBefore(start) || date.isAfter(today)) continue
+
+                    val idx = dayIndex[date] ?: continue
+                    counts[idx] = counts[idx] + 1
                 }
 
                 // Converto in Entry per la linea
@@ -163,31 +180,31 @@ class UserOverviewActivity : AppCompatActivity() {
                     setDrawCircles(true)
                     setDrawValues(false)
                     lineWidth = 2f
-                    // niente colori specifici se vuoi restare sul tema; altrimenti:
                     color = ContextCompat.getColor(this@UserOverviewActivity, R.color.lightBrown)
                     setCircleColor(color)
                     mode = LineDataSet.Mode.CUBIC_BEZIER
                 }
 
-                // Asse Y dinamico: 0..max con step 1
                 // Asse Y: almeno 0..5, ma cresce se servono più valori
-                val maxCount = (counts.maxOrNull() ?: 0)
-                val top = maxOf(5, maxCount + 1)   // minimo 5 -> etichette 0..5
+                val maxCount = counts.maxOrNull() ?: 0
+                val top = maxOf(5, maxCount + 1)
 
                 lineChart.axisLeft.apply {
                     axisMinimum = 0f
                     axisMaximum = top.toFloat()
                     granularity = 1f
-                    setLabelCount(top + 1, true)   // stampa 0..top
+                    setLabelCount(top + 1, true)
                     valueFormatter = object : ValueFormatter() {
                         override fun getFormattedValue(value: Float) = value.toInt().toString()
                     }
                 }
                 lineChart.axisRight.isEnabled = false
 
-                lineChart.xAxis.valueFormatter = com.github.mikephil.charting.formatter.IndexAxisValueFormatter(
-                    days.map { it.dayOfMonth.toString() } // etichette brevi: solo giorno del mese
-                )
+                // etichette X: solo giorno del mese (27, 28, 29, 30, 1, 2, …)
+                lineChart.xAxis.valueFormatter =
+                    com.github.mikephil.charting.formatter.IndexAxisValueFormatter(
+                        days.map { it.dayOfMonth.toString() }
+                    )
 
                 lineChart.data = LineData(set)
                 lineChart.invalidate()
@@ -220,6 +237,60 @@ class UserOverviewActivity : AppCompatActivity() {
                         dateStr = it.getString("scheduledDate") ?: "",
                         completed = it.getBoolean("isCompleted") ?: false
                     )
+                }
+
+                // -------- TEMPO MEDIO COMPLETAMENTO ATTIVITÀ --------
+                val completedDocs = qs.documents.filter { it.getBoolean("isCompleted") == true }
+
+                val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+
+                val durationsMinutes = completedDocs.mapNotNull { doc ->
+                    val startStr = doc.getString("startTime") ?: return@mapNotNull null
+                    val schedStr = doc.getString("scheduledDate") ?: return@mapNotNull null
+                    val endTs = doc.getTimestamp("endTime") ?: return@mapNotNull null
+
+                    // orario di start (solo HH:mm)
+                    val startLocalTime = try {
+                        LocalTime.parse(startStr, timeFmt)
+                    } catch (e: Exception) {
+                        return@mapNotNull null
+                    }
+
+                    // data di riferimento: scheduledDate (10/12/2025 ecc.)
+                    val schedDate = try {
+                        LocalDate.parse(schedStr, fmt)   // fmt = "dd/MM/yyyy"
+                    } catch (e: Exception) {
+                        return@mapNotNull null
+                    }
+
+                    // start = scheduledDate + startTime
+                    val zone = ZoneId.systemDefault()
+                    val startDateTime = schedDate.atTime(startLocalTime)
+                    val startMillis = startDateTime.atZone(zone).toInstant().toEpochMilli()
+
+                    // end = endTime (timestamp reale)
+                    val endInstant = endTs.toDate().toInstant()
+                    val endMillis = endInstant.toEpochMilli()
+
+                    val diffMillis = endMillis - startMillis
+                    if (diffMillis <= 0L) return@mapNotNull null  // scarta casi strani
+
+                    diffMillis / 60000.0   // minuti (Double)
+                }
+
+                if (durationsMinutes.isEmpty()) {
+                    tvAvgTime.text = getString(R.string.avg_completion_placeholder)
+                } else {
+                    val avgMinutes = durationsMinutes.average()
+                    val hours = (avgMinutes / 60).toInt()
+                    val minutes = avgMinutes.roundToInt() % 60
+
+                    tvAvgTime.text = when {
+                        hours > 0 ->
+                            getString(R.string.avg_completion_format_hm, hours, minutes)
+                        else ->
+                            getString(R.string.avg_completion_format_m, minutes)
+                    }
                 }
 
                 val today = LocalDate.now()
