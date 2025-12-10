@@ -44,7 +44,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
         tvEmptyStatus = findViewById(R.id.tvEmptyStatus)
         recyclerStatus = findViewById(R.id.recyclerStatus)
 
-        adapter = ActivityAdapter()
+        adapter = ActivityAdapter(isUser = false)
         recyclerStatus.layoutManager = LinearLayoutManager(this)
         recyclerStatus.adapter = adapter
 
@@ -150,6 +150,8 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                                     id = doc.id,
                                     imageUrl = doc.getString("imageUrl"),
                                     isCompleted = doc.getBoolean("isCompleted") ?: false,
+                                    startTime =  doc.getString("startTime"),
+                                    scheduledDate = doc.getString("scheduledDate"),
                                     caregiverComment = doc.getString("caregiverComment"),
                                     caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                                 )

@@ -2,6 +2,7 @@ package com.project.byyourside
 
 import android.app.DatePickerDialog
 import android.content.Intent
+import android.util.Log
 import android.view.View
 import android.widget.ImageButton
 import android.widget.TextView
@@ -43,7 +44,7 @@ class HomeUser : BaseHomeActivity() {
 
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
-        activityAdapter = ActivityAdapter()
+        activityAdapter = ActivityAdapter(isUser=true)
 
         activitiesRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@HomeUser)
@@ -93,12 +94,13 @@ class HomeUser : BaseHomeActivity() {
                         description = doc.getString("description") ?: "",
                         id = doc.id,
                         startTime = doc.getString("startTime"),
+                        scheduledDate = doc.getString("scheduledDate"),
                         imageUrl = doc.getString("imageUrl"),
                         isCompleted = doc.getBoolean("isCompleted") ?: false,
                         caregiverComment = doc.getString("caregiverComment"),
                         caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                     )
-                }?: emptyList()
+                }?.sortedBy { it.startTime } ?: emptyList()
 
                 activityAdapter.submitList(activities)
             }

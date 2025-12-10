@@ -7,13 +7,17 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
-class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
+class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
 
     private var activities: List<Activity> = emptyList()
 
@@ -21,6 +25,7 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
         val title: TextView = view.findViewById(R.id.tvTitle)
         val description: TextView = view.findViewById(R.id.tvDescription)
         val time: TextView = view.findViewById(R.id.tvStartTime)
+        val scheduledDate: TextView = view.findViewById(R.id.tvScheduledDate)
         val separator: View = view.findViewById(R.id.separator)
         val completionCheckbox: CheckBox = view.findViewById(R.id.activityCompletionCheckbox)
         val imageIcon: ImageView = view.findViewById(R.id.activityImageIcon)
@@ -40,7 +45,11 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
         // Titolo e descrizione
         holder.title.text = activity.title
         holder.description.text = activity.description
-        holder.time.text = context.getString(R.string.activity_time_format, activity.startTime)
+        holder.time.text = context.getString(R.string.activity_time_format,activity.startTime)
+        if(!isUser){
+            holder.scheduledDate.visibility = View.VISIBLE
+            holder.scheduledDate.text = context.getString(R.string.activity_date_format,activity.scheduledDate)
+        }
         holder.separator.visibility = if (position == activities.size - 1) View.GONE else View.VISIBLE
 
         // Icona immagine attività (se presente)
@@ -73,14 +82,22 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
         holder.completionCheckbox.buttonTintList = ContextCompat.getColorStateList(holder.itemView.context, R.color.checkbox_tint)
         holder.completionCheckbox.isChecked = activity.isCompleted
 
+        val canOpen = if(isUser){
+            isActivityUnlockable(activity.scheduledDate, activity.startTime)
+        }else {
+            true
+        }
+        holder.itemView.alpha = if (canOpen) 1.0f else 0.5f
         holder.itemView.setOnClickListener {
-            val dialog = SubtaskDialogFragment(activity.id) {
-
+            if (canOpen) {
+                val dialog = SubtaskDialogFragment(activity.id) { }
+                dialog.show(
+                    (holder.itemView.context as AppCompatActivity).supportFragmentManager,
+                    "SubtaskDialogFragment"
+                )
+            } else {
+                Toast.makeText(context, "Attività non ancora disponibile.", Toast.LENGTH_SHORT).show()
             }
-            dialog.show(
-                (holder.itemView.context as AppCompatActivity).supportFragmentManager,
-                "SubtaskDialogFragment"
-            )
         }
     }
 
@@ -89,6 +106,25 @@ class ActivityAdapter : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>
     fun submitList(newActivities: List<Activity>) {
         activities = newActivities
         notifyDataSetChanged()
+    }
+
+    private fun isActivityUnlockable(scheduledDate: String?, startTime: String?): Boolean {
+        if (scheduledDate.isNullOrEmpty() || startTime.isNullOrEmpty()) return false
+
+        return try {
+            // Formato combinato: "20/05/2024 14:30"
+            val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+            val dateString = "$scheduledDate $startTime"
+
+            val activityTime = sdf.parse(dateString)
+            val currentTime = Calendar.getInstance().time
+
+            activityTime != null && (activityTime.before(currentTime) || activityTime == currentTime)
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
     }
 
     private fun showCommentDialog(
