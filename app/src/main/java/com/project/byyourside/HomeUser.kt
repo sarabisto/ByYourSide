@@ -90,8 +90,8 @@ class HomeUser : BaseHomeActivity() {
             .whereEqualTo("scheduledDate", schedulateDate)
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
             .addSnapshotListener  { snapshot, error ->
-                if(error != null){
-                    Toast.makeText(this, "Errore durante il recupero delle attività", Toast.LENGTH_SHORT).show()
+                if (error != null) {
+                    Toast.makeText(this, getString(R.string.err_load_activities), Toast.LENGTH_SHORT).show()
                     return@addSnapshotListener
                 }
                 val activities = snapshot?.map { doc ->

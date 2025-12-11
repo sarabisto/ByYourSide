@@ -60,7 +60,7 @@ class FullscreenImageActivity : AppCompatActivity() {
     }
 
     private fun showError() {
-        Toast.makeText(this, "Errore nel caricamento immagine", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.err_load_image), Toast.LENGTH_SHORT).show()
         finish()
     }
 }

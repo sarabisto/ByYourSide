@@ -77,7 +77,7 @@ class OngoingActivitiesActivity : AppCompatActivity() {
                 val items = snap?.documents?.map { d ->
                     OngoingActivityUi(
                         id = d.id,
-                        title = d.getString("title") ?: "(Senza titolo)",
+                        title = d.getString("title") ?: getString(R.string.completed_title_placeholder),
                         deadline = d.getString("scheduledDate") // "dd/MM/yyyy" o null
                     )
                 }.orEmpty()

@@ -105,7 +105,7 @@ class AssignedActivitiesActivity : AppCompatActivity() {
                 val list = qs.documents.map { d ->
                     AssignedActivityUI(
                         id = d.id,
-                        title = d.getString("title") ?: "(Senza titolo)",
+                        title = d.getString("title") ?: this@AssignedActivitiesActivity.getString(R.string.untitled_activity),
                         description = d.getString("description"),
                         start = d.readDateSmartSafe("startTime"),
                         caregiverComment = d.getString("caregiverComment"),
@@ -142,7 +142,7 @@ class AssignedActivitiesActivity : AppCompatActivity() {
         btnSubmit.setOnClickListener {
             val comment = etComment.text?.toString()?.trim().orEmpty()
             if (comment.isEmpty()) {
-                Toast.makeText(this, "Inserisci un commento.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_empty_comment), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -180,12 +180,12 @@ class AssignedActivitiesActivity : AppCompatActivity() {
         db.collection("activities").document(activityId)
             .update(updates)
             .addOnSuccessListener {
-                Toast.makeText(this, "Commento salvato.", Toast.LENGTH_SHORT).show()
-                notifyActivityCommentToUser(activityId, comment)   // <— AGGIUNTO
+                Toast.makeText(this, getString(R.string.comment_saved), Toast.LENGTH_SHORT).show()
+                notifyActivityCommentToUser(activityId, comment)
                 onDone(true)
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Errore salvataggio commento.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_save_comment), Toast.LENGTH_SHORT).show()
                 onDone(false)
             }
     }
@@ -211,17 +211,17 @@ class AssignedActivitiesActivity : AppCompatActivity() {
                 db.collection("activities").document(activityId)
                     .update(updates)
                     .addOnSuccessListener {
-                        Toast.makeText(this, "Commento salvato.", Toast.LENGTH_SHORT).show()
-                        notifyActivityCommentToUser(activityId, comment)   // <— AGGIUNTO
+                        Toast.makeText(this, getString(R.string.comment_saved), Toast.LENGTH_SHORT).show()
+                        notifyActivityCommentToUser(activityId, comment)
                         onDone(true)
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Errore salvataggio.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.err_save_comment), Toast.LENGTH_SHORT).show()
                         onDone(false)
                     }
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Upload immagine fallito.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_upload_comment_image), Toast.LENGTH_SHORT).show()
                 onDone(false)
             }
     }
@@ -233,7 +233,7 @@ class AssignedActivitiesActivity : AppCompatActivity() {
             .addOnSuccessListener { act ->
                 val caregiverId = act.getString("caregiverId")
                 val userId = act.getString("userId") ?: return@addOnSuccessListener
-                val title = act.getString("title") ?: "Attività"
+                val title = act.getString("title") ?: getString(R.string.activity_fallback_title)
 
                 // Notifica solo se chi sta scrivendo è il caregiver assegnato a quell’attività
                 if (me == caregiverId) {
@@ -242,8 +242,8 @@ class AssignedActivitiesActivity : AppCompatActivity() {
 
                     val notification = hashMapOf(
                         "userId" to userId,
-                        "title" to "Nuovo commento del caregiver",
-                        "body"  to "Attività: $title\n$preview",
+                        "title" to getString(R.string.notification_caregiver_comment_title),
+                        "body"  to getString(R.string.notification_caregiver_comment_body, title, preview),
                         "type"  to "activity_comment_from_caregiver",
                         "activityId" to activityId,
                         "read" to false,

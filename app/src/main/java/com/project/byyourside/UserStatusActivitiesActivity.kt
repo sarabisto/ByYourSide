@@ -65,7 +65,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
 
     private fun loadDataForStatus() {
         if (email.isEmpty()) {
-            Toast.makeText(this, "Nessun utente selezionato.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.err_no_user_selected), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -179,7 +179,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                     }
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Errore caricamento attività.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_loading_user_activities), Toast.LENGTH_SHORT).show()
                 showEmpty()
             }
     }

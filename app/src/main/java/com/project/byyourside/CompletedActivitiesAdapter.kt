@@ -56,9 +56,13 @@ class CompletedActivitiesAdapter(
             holder.tvDesc.text = item.description
         }
 
-        holder.tvStart.text = "Inizio: ${formatDateTime(item.start)}"
-        holder.tvEnd.text   = "Fine: ${formatDateTime(item.end)}"
-        holder.tvDuration.text = "Durata: ${formatDuration(item.durationMillis)}"
+        val ctx = holder.itemView.context
+
+        holder.tvStart.text = ctx.getString(R.string.start_time_label) + " " + formatDateTime(item.start)
+
+        holder.tvEnd.text = ctx.getString(R.string.end_time_label) + " " + formatDateTime(item.end)
+
+        holder.tvDuration.text = ctx.getString(R.string.duration_label) + " " + formatDuration(item.durationMillis)
 
         // Mostra l’icona solo se rating e commento sono presenti
         val hasFeedback = !item.caregiverComment.isNullOrBlank() &&

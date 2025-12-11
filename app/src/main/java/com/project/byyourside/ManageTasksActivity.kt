@@ -32,9 +32,9 @@ class ManageTasksActivity : AppCompatActivity() {
 
         b.btnBack.setOnClickListener { finish() }
         b.tvTitle.text = when (mode) {
-            "delete" -> "Elimina task"
-            "edit"   -> "Modifica task"
-            else     -> "Gestione tasks"
+            "delete" -> getString(R.string.delete_task_title)
+            "edit"   -> getString(R.string.edit_task_title)
+            else     -> getString(R.string.manage_tasks)
         }
 
         adapter = ManageTasksAdapter(
@@ -43,33 +43,34 @@ class ManageTasksActivity : AppCompatActivity() {
                 val et = view.findViewById<EditText>(R.id.etValue)
                 et.setText(act.title)
                 AlertDialog.Builder(this)
-                    .setTitle("Modifica attività")
+                    .setTitle(getString(R.string.edit_activity_dialog_title))
                     .setView(view)
-                    .setPositiveButton("Salva") { _, _ ->
+                    .setPositiveButton(R.string.save) { _, _ ->
                         val newTitle = et.text.toString().trim()
                         db.collection("activities").document(act.id)
                             .update(mapOf("title" to newTitle))
                             .addOnSuccessListener {
-                                //  notifica all’utente
                                 notifyUserForActivity(
                                     activityId = act.id,
-                                    title = "Attività modificata",
-                                    body  = "Titolo aggiornato: $newTitle",
+                                    title = getString(R.string.notification_activity_updated_title),
+                                    body  = getString(R.string.notification_activity_updated_body, newTitle),
                                     type  = "activity_updated"
                                 )
                                 loadData()
                             }
-                            .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+                            .addOnFailureListener { e ->
+                                toast(getString(R.string.err_generic, e.message ?: ""))
+                            }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             },
             onDeleteActivity = { act ->
                 AlertDialog.Builder(this)
-                    .setTitle("Eliminare attività?")
-                    .setMessage("Verranno eliminate anche le sotto-attività collegate.")
-                    .setPositiveButton("Elimina") { _, _ ->
-                        cascadeDeleteActivity(act.id, act.title) // <-- passo anche il titolo
+                    .setTitle(R.string.delete_activity_title)
+                    .setMessage(R.string.delete_activity_message)
+                    .setPositiveButton(R.string.delete) { _, _ ->
+                        cascadeDeleteActivity(act.id, act.title)
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
@@ -79,43 +80,48 @@ class ManageTasksActivity : AppCompatActivity() {
                 val et = view.findViewById<EditText>(R.id.etValue)
                 et.setText(sub.title)
                 AlertDialog.Builder(this)
-                    .setTitle("Modifica sotto-attività")
+                    .setTitle(getString(R.string.edit_subtask_dialog_title))
                     .setView(view)
-                    .setPositiveButton("Salva") { _, _ ->
+                    .setPositiveButton(R.string.save) { _, _ ->
+                        val newDesc = et.text.toString().trim()
                         db.collection("subtasks").document(sub.id)
-                            .update(mapOf("description" to et.text.toString().trim()))
+                            .update(mapOf("description" to newDesc))
                             .addOnSuccessListener {
                                 notifyUserForActivity(
                                     activityId = sub.activityIdRef ?: return@addOnSuccessListener,
-                                    title = "Sotto-attività modificata",
-                                    body  = "Aggiornata: ${et.text.toString().trim()}",
+                                    title = getString(R.string.notification_subtask_updated_title),
+                                    body  = getString(R.string.notification_subtask_updated_body, newDesc),
                                     type  = "subtask_updated",
                                     subtaskId = sub.id
                                 )
                                 loadData()
                             }
-                            .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+                            .addOnFailureListener { e ->
+                                toast(getString(R.string.err_generic, e.message ?: ""))
+                            }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             },
             onDeleteSubtask = { sub ->
                 AlertDialog.Builder(this)
-                    .setTitle("Eliminare sotto-attività?")
-                    .setPositiveButton("Elimina") { _, _ ->
+                    .setTitle(R.string.delete_subtask_title)
+                    .setPositiveButton(R.string.delete) { _, _ ->
                         db.collection("subtasks").document(sub.id)
                             .delete()
                             .addOnSuccessListener {
                                 notifyUserForActivity(
                                     activityId = sub.activityIdRef ?: return@addOnSuccessListener,
-                                    title = "Sotto-attività eliminata",
-                                    body  = "Rimossa: ${sub.title}",
+                                    title = getString(R.string.notification_subtask_deleted_title),
+                                    body  = getString(R.string.notification_subtask_deleted_body, sub.title),
                                     type  = "subtask_deleted",
                                     subtaskId = sub.id
                                 )
                                 loadData()
                             }
-                            .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+                            .addOnFailureListener { e ->
+                                toast(getString(R.string.err_generic, e.message ?: ""))
+                            }
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
@@ -236,14 +242,16 @@ class ManageTasksActivity : AppCompatActivity() {
                             fetchChunk(i + 1)
                         }
                         .addOnFailureListener { e ->
-                            toast("Errore subtasks: ${e.message}")
-                            b.progress.visibility = View.GONE                        }
+                            toast(getString(R.string.err_subtasks, e.message ?: ""))
+                            b.progress.visibility = View.GONE
+                        }
                 }
                 fetchChunk(0)
             }
             .addOnFailureListener { e ->
-                toast("Errore attività: ${e.message}")
-                b.progress.visibility = View.GONE            }
+                toast(getString(R.string.err_activities, e.message ?: ""))
+                b.progress.visibility = View.GONE
+            }
     }
 
     private fun cascadeDeleteActivity(activityId: String, activityTitle: String) {
@@ -251,7 +259,7 @@ class ManageTasksActivity : AppCompatActivity() {
         db.collection("activities").document(activityId).get()
             .addOnSuccessListener { snap ->
                 val userId = snap.getString("userId") ?: run {
-                    toast("userId mancante sull'attività.")
+                    toast(getString(R.string.err_missing_userid))
                     return@addOnSuccessListener
                 }
                 val titleForMsg = if (activityTitle.isNotBlank()) activityTitle
@@ -284,13 +292,13 @@ class ManageTasksActivity : AppCompatActivity() {
                                             .addOnSuccessListener { loadData() }
                                             .addOnFailureListener { loadData() } // anche se fallisce la notifica, ricarico
                                     }
-                                    .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+                                    .addOnFailureListener { e -> toast(getString(R.string.err_generic, e.message ?: "")) }
                             }
-                            .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+                            .addOnFailureListener { e -> toast(getString(R.string.err_generic, e.message ?: "")) }
                     }
-                    .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+                    .addOnFailureListener { e -> toast(getString(R.string.err_generic, e.message ?: "")) }
             }
-            .addOnFailureListener { e -> toast("Errore: ${e.message}") }
+            .addOnFailureListener { e -> toast(getString(R.string.err_generic, e.message ?: "")) }
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

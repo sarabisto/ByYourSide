@@ -119,8 +119,8 @@ class AddActivity : AppCompatActivity() {
                                 setupUserDropdown()
                             }
                     }
-                    else{
-                        Toast.makeText(this, "Nessun utente associato trovato", Toast.LENGTH_SHORT).show()
+                    else {
+                        Toast.makeText(this, getString(R.string.err_no_associated_users), Toast.LENGTH_SHORT).show()
                     }
                 }
         }
@@ -210,8 +210,7 @@ class AddActivity : AppCompatActivity() {
                     textViewTime.text = selectedTime
                     textViewTime.setTextColor(ContextCompat.getColor(this, R.color.black))
                     checkSaveButtonState()
-                } else {
-                    Toast.makeText(this, "L'orario selezionato non può essere nel passato", Toast.LENGTH_SHORT).show()
+                } else { Toast.makeText(this, getString(R.string.err_time_in_past), Toast.LENGTH_SHORT).show()
                 }
             }, hour, minute, true)
 

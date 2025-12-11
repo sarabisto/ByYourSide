@@ -74,8 +74,7 @@ class ChatActivity : AppCompatActivity() {
                             sendButton.setOnClickListener { sendMessage() }
                         }
                     } else {
-                        Toast.makeText(this, "Nessuna relazione trovata", Toast.LENGTH_SHORT).show()
-                    }
+                        Toast.makeText(this, getString(R.string.err_no_relationship_found), Toast.LENGTH_SHORT).show()                    }
                 }
             } else{
                 otherUserId = intent.getStringExtra(DESTINATARIO)
@@ -124,8 +123,7 @@ class ChatActivity : AppCompatActivity() {
                 inputMessage.text.clear()
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Errore nell'invio", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(this, getString(R.string.err_send_message), Toast.LENGTH_SHORT).show()            }
     }
     private fun listenForMessages() {
         if (chatId == null) return
@@ -191,7 +189,7 @@ class ChatActivity : AppCompatActivity() {
             }
             .addOnFailureListener {
                 Log.e("Chat", "Errore caricamento nome caregiver", it)
-                currentUserName = "Utente"
+                currentUserName = getString(R.string.default_user_name)
                 onComplete()
             }
     }

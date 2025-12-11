@@ -123,8 +123,7 @@ class GamificationActivity : AppCompatActivity() {
             if (position < unlockedCount) {
                 saveProfileIconSelection(position)
             } else {
-                Toast.makeText(this, "Raggiungi $nextGoal giorni per sbloccare!", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(this, "${getString(R.string.unlock_icon_toast_prefix)} $nextGoal ${getString(R.string.unlock_icon_toast_suffix)}", Toast.LENGTH_SHORT).show()            }
         }
 
         unlockedIconsGrid.adapter = adapter
@@ -144,8 +143,7 @@ class GamificationActivity : AppCompatActivity() {
                 qs.documents.firstOrNull()?.reference
                     ?.set(mapOf("profileImageKey" to iconKeys.getOrElse(position) { "user_icon1" }), SetOptions.merge())
                     ?.addOnSuccessListener {
-                        Toast.makeText(this, "Icona profilo aggiornata!", Toast.LENGTH_SHORT).show()
-                    }
+                        Toast.makeText(this, getString(R.string.saving_ok), Toast.LENGTH_SHORT).show()                    }
             }
     }
 

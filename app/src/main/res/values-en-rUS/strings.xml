@@ -266,4 +266,113 @@
     <string name="avg_completion_placeholder">No activities completed yet.</string>
     <string name="avg_completion_format_hm">%1$d h %2$d min</string>
     <string name="avg_completion_format_m">%1$d min</string>
+    <string name="activity_not_available">Activity not yet available.</string>
+    <string name="err_no_associated_users">No associated users found</string>
+    <string name="err_time_in_past">The selected time cannot be in the past</string>
+    <string name="alarm_repeats_format">Repeats: %1$s</string>
+    <string-array name="alarm_repeat_days_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string name="alarm_channel_name">Activity alarms</string>
+    <string name="alarm_channel_description">Notifications for activity alarms</string>
+    <string name="alarm_notification_title">ByYourSide - Reminder</string>
+    <string name="err_load_alarms">Error loading alarms</string>
+    <string name="untitled_activity">(Untitled)</string>
+    <string name="err_empty_comment">Please enter a comment.</string>
+    <string name="comment_saved">Comment saved.</string>
+    <string name="err_save_comment">Error saving comment.</string>
+    <string name="err_upload_comment_image">Failed to upload image.</string>
+    <string name="activity_fallback_title">Activity</string>
+    <string name="notification_caregiver_comment_title">New caregiver comment</string>
+    <string name="notification_caregiver_comment_body">Activity: %1$s\n%2$s</string>
+    <string name="label_start">Start:</string>
+    <string name="notification_permission_title">Notifications permission</string>
+    <string name="notification_permission_message">To receive important updates, we recommend enabling notifications.</string>
+    <string name="notification_permission_allow">Allow</string>
+    <string name="logout_confirm_message">Are you sure you want to log out?</string>
+    <string name="dialog_yes">Yes</string>
+    <string name="dialog_no">No</string>
+    <string name="search_caregiver">Search Caregiver</string>
+    <string name="search_user">Search User</string>
+    <string name="subtasks_default_title">Subtasks</string>
+    <string name="err_load_subtasks">Error loading subtasks</string>
+    <string name="subtask_comment_saved">Comment saved</string>
+    <string name="notification_subtask_comment_title">New caregiver comment</string>
+    <string name="notification_subtask_comment_body">Subtask: %1$s</string>
+    <string name="err_no_logged_user">No user logged in.</string>
+    <string name="err_fill_all_fields">Please fill in all fields.</string>
+    <string name="err_new_password_short">The new password must be at least 6 characters long.</string>
+    <string name="err_passwords_not_match">Passwords do not match.</string>
+    <string name="err_not_email_account">Account is not email/password based.</string>
+    <string name="err_wrong_current_password">Current password is incorrect.</string>
+    <string name="msg_password_updated_relogin">Password updated. Please log in again.</string>
+    <string name="err_password_update_generic">Error: %1$s</string>
+    <string name="err_subtask_comment_save">Error saving.</string>
+    <string name="err_no_relationship_found">No relationship found</string>
+    <string name="err_send_message">Error sending message</string>
+    <string name="default_user_name">User</string>
+    <string name="err_load_image">Error loading image</string>
+    <string name="unlock_icon_toast_prefix">Reach</string>
+    <string name="unlock_icon_toast_suffix">days to unlock!</string>
+    <string name="err_load_users">Error loading users</string>
+    <string name="current_location_title">Your current location</string>
+    <string name="subtask_location_confirmed">Location confirmed - subtask completed</string>
+    <string name="err_subtask_complete">Error completing subtask: %1$s</string>
+    <string name="delete_task_title">Delete task</string>
+    <string name="edit_activity_dialog_title">Edit activity</string>
+    <string name="edit_subtask_dialog_title">Edit subtask</string>
+    <string name="delete_activity_title">Delete activity?</string>
+    <string name="delete_activity_message">All related subtasks will also be removed.</string>
+    <string name="delete_subtask_title">Delete subtask?</string>
+    <string name="err_generic">Error: %1$s</string>
+    <string name="err_subtasks">Error loading subtasks: %1$s</string>
+    <string name="err_activities">Error loading activities: %1$s</string>
+    <string name="err_missing_userid">Missing userId field in this activity.</string>
+    <string name="notification_activity_updated_title">Activity updated</string>
+    <string name="notification_activity_updated_body">Title updated: %1$s</string>
+    <string name="notification_subtask_updated_title">Subtask updated</string>
+    <string name="notification_subtask_updated_body">Updated: %1$s</string>
+    <string name="notification_subtask_deleted_title">Subtask deleted</string>
+    <string name="notification_subtask_deleted_body">Removed: %1$s</string>
+    <string name="notification_activity_deleted_title">Activity deleted</string>
+    <string name="notification_activity_deleted_body">The caregiver removed: %1$s</string>
+    <string name="overdue_date_label">Date:</string>
+    <string name="notification_new_generic_title">New notification</string>
+    <string name="notification_new_assigned_user_body">You have been assigned a new user: %1$s</string>
+    <string name="notification_new_assigned_caregiver_body">You have been assigned your caregiver: %1$s</string>
+    <string name="err_save_relation">Error while saving.</string>
+    <string name="err_load_messages">Error loading messages.</string>
+    <string name="err_complete_previous_group">Please complete all tasks in the previous group first</string>
+    <string name="err_location_permission_required">Location permission required</string>
+    <string name="err_location_unavailable">Unable to get your location. Please try again.</string>
+    <string name="err_location_getting">Error getting location: %1$s</string>
+    <string name="err_location_permission_denied">Location permission denied: %1$s</string>
+    <string name="err_generic_with_message">Error: %1$s</string>
+    <string name="location_permission_required_title">Permission required</string>
+    <string name="location_permission_required_message">Location permission is required to complete this subtask.</string>
+    <string name="subtasks_dialog_title">Subtasks</string>
+    <string name="err_select_subtask">Select a subtask.</string>
+    <string name="err_write_comment">Write a comment.</string>
+    <string name="comment_sent">Comment sent</string>
+    <string name="notification_user_comment_title">New user comment</string>
+    <string name="notification_user_comment_body">User %1$s commented: &quot;%2$s&quot;</string>
+    <string name="location_permission_dialog_title">Location permission</string>
+    <string name="location_permission_dialog_message">This subtask requires your location to be completed.</string>
+    <string name="location_permission_allow">Allow</string>
+    <string name="activity_completed_message">Activity completed!</string>
+    <string name="today_no_tasks">No tasks scheduled for today.</string>
+    <string name="today_all_completed">All of today\'s tasks are completed!</string>
+    <string name="today_still_to_do">Still %1$d to complete today.</string>
+    <string name="err_loading_subtasks">Error loading subtasks.</string>
+    <string name="err_loading_generic">Error while loading.</string>
+    <string name="err_no_user_selected">No user selected.</string>
+    <string name="err_loading_user_activities">Error loading activities.</string>
+
+
 </resources>

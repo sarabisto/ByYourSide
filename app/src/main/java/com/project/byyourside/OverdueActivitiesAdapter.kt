@@ -46,7 +46,7 @@ class OverdueActivitiesAdapter :
             h.tvDesc.text = it.description
         }
 
-        h.tvStart.text = "Data: ${it.scheduledDay?.let(dayFmt::format) ?: "-"}"
+        h.tvStart.text = "${h.itemView.context.getString(R.string.overdue_date_label)} ${it.scheduledDay?.let(dayFmt::format) ?: "-"}"
         h.tvEnd.visibility = View.GONE
         h.tvDuration.visibility = View.GONE
     }

@@ -87,7 +87,7 @@ class CompletedActivitiesActivity : AppCompatActivity() {
             .addOnSuccessListener { qs ->
                 val list = qs.documents.map { doc ->
                     CompletedActivityUI(
-                        title = doc.getString("title") ?: "(Senza titolo)",
+                        title = doc.getString("title") ?: getString(R.string.untitled_activity),
                         description = doc.getString("description"),
                         start = doc.readDateSmartSafe("startTime"),
                         end = doc.readDateSmartSafe("endTime"),

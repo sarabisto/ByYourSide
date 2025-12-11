@@ -58,7 +58,7 @@ class LocationConfirmActivity : AppCompatActivity() {
             overlays.add(Marker(this).apply {
                 position = currentLocation
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                title = "La tua posizione attuale"
+                title = getString(R.string.current_location_title)
                 snippet = "Lat: ${"%.6f".format(currentLocation.latitude)}\nLon: ${"%.6f".format(currentLocation.longitude)}"
             })
         }
@@ -89,12 +89,12 @@ class LocationConfirmActivity : AppCompatActivity() {
             .document(subtaskId)
             .update(updates)
             .addOnSuccessListener {
-                Toast.makeText(this, "Posizione confermata - Sottoattività completata", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.subtask_location_confirmed), Toast.LENGTH_SHORT).show()
                 setResult(Activity.RESULT_OK)
                 finish()
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, "Errore nel completamento: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.subtask_location_confirmed), Toast.LENGTH_SHORT).show()
                 setResult(Activity.RESULT_CANCELED)
                 finish()
             }

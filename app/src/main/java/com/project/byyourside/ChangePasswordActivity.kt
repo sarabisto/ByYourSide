@@ -31,25 +31,25 @@ class ChangePasswordActivity : AppCompatActivity() {
             val confirm = etConfirm.text?.toString()?.trim().orEmpty()
 
             if (user == null) {
-                Toast.makeText(this, "Nessun utente loggato.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_no_logged_user), Toast.LENGTH_SHORT).show()
                 return
             }
             if (current.isEmpty() || newPass.isEmpty() || confirm.isEmpty()) {
-                Toast.makeText(this, "Compila tutti i campi.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_fill_all_fields), Toast.LENGTH_SHORT).show()
                 return
             }
             if (newPass.length < 6) {
-                Toast.makeText(this, "La nuova password deve avere almeno 6 caratteri.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_new_password_short), Toast.LENGTH_SHORT).show()
                 return
             }
             if (newPass != confirm) {
-                Toast.makeText(this, "Le password non coincidono.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_passwords_not_match), Toast.LENGTH_SHORT).show()
                 return
             }
 
             val email = user.email
             if (email.isNullOrEmpty()) {
-                Toast.makeText(this, "Account non email/password.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_not_email_account), Toast.LENGTH_SHORT).show()
                 return
             }
 
@@ -57,7 +57,7 @@ class ChangePasswordActivity : AppCompatActivity() {
             val credential = EmailAuthProvider.getCredential(email, current)
             user.reauthenticate(credential).addOnCompleteListener { reauth ->
                 if (!reauth.isSuccessful) {
-                    Toast.makeText(this, "Password attuale errata.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.err_wrong_current_password), Toast.LENGTH_SHORT).show()
                     return@addOnCompleteListener
                 }
                 user.updatePassword(newPass).addOnCompleteListener { upd ->
@@ -65,7 +65,7 @@ class ChangePasswordActivity : AppCompatActivity() {
                         val userNow = FirebaseAuth.getInstance().currentUser
                         val uid = userNow?.uid ?: run {
                             FirebaseAuth.getInstance().signOut()
-                            Toast.makeText(this, "Password aggiornata. Accedi di nuovo.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.msg_password_updated_relogin), Toast.LENGTH_SHORT).show()
                             startActivity(Intent(this, Login::class.java).apply {
                                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
                             })
@@ -78,14 +78,14 @@ class ChangePasswordActivity : AppCompatActivity() {
                             .call(hashMapOf("uid" to uid))
                             .addOnCompleteListener {
                                 FirebaseAuth.getInstance().signOut()
-                                Toast.makeText(this, "Password aggiornata. Accedi di nuovo.", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this, getString(R.string.msg_password_updated_relogin), Toast.LENGTH_SHORT).show()
                                 startActivity(Intent(this, Login::class.java).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
                                 })
                                 finish()
                             }
                     } else {
-                        Toast.makeText(this, "Errore: ${upd.exception?.localizedMessage}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, getString(R.string.err_password_update_generic, upd.exception?.localizedMessage ?: ""), Toast.LENGTH_LONG).show()
                     }
                 }
             }

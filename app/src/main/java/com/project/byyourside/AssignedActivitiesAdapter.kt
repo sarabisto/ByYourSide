@@ -55,7 +55,7 @@ class AssignedActivitiesAdapter(
             holder.tvDesc.text = desc
         }
 
-        holder.tvStart.text = "Inizio: ${formatDateTime(item.start)}"
+        holder.tvStart.text = holder.itemView.context.getString(R.string.label_start) + " " + formatDateTime(item.start)
 
         val hasComment = !item.caregiverComment.isNullOrBlank() ||
                 !item.caregiverCommentImageUrl.isNullOrBlank()
