@@ -12,7 +12,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -100,8 +99,7 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
                     "SubtaskDialogFragment"
                 )
             } else {
-                Toast.makeText(context, "Attività non ancora disponibile.", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(context, context.getString(R.string.activity_not_available), Toast.LENGTH_SHORT).show()            }
         }
     }
 

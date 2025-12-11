@@ -50,7 +50,7 @@ class SelezionaUtenteActivity : AppCompatActivity() {
                 val emails = relazioni.documents.mapNotNull { it.getString("userId") }
 
                 if (emails.isEmpty()) {
-                    Toast.makeText(this, "Nessun utente associato", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.err_no_associated_users), Toast.LENGTH_SHORT).show()
                     return@addOnSuccessListener
                 }
 
@@ -69,7 +69,7 @@ class SelezionaUtenteActivity : AppCompatActivity() {
                                 .whereEqualTo("senderId", email)
                                 .addSnapshotListener{ messages,error ->
                                     if(error!=null){
-                                        Toast.makeText(this, "Errore nel caricamento messaggi", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(this, getString(R.string.err_load_messages), Toast.LENGTH_SHORT).show()
                                         return@addSnapshotListener
                                     }
                                     val unreadCount = messages?.size() ?:0
@@ -80,7 +80,7 @@ class SelezionaUtenteActivity : AppCompatActivity() {
                     }
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Errore nel caricamento utenti", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_load_users), Toast.LENGTH_SHORT).show()
             }
     }
 }

@@ -89,18 +89,17 @@ class SearchUserActivity : AppCompatActivity() {
                 val fullname = getString(R.string.full_name_format, intent.getStringExtra("name"), intent.getStringExtra("surname"))
                 addNotification(
                     user.email,
-                    "Ti è stato assegnato il tuo Caregiver: $fullname"
+                    getString(R.string.notification_new_assigned_caregiver_body, fullname)
                 )
                 finish()
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Errore nel salvataggio", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(this, getString(R.string.err_save_relation), Toast.LENGTH_SHORT).show()            }
     }
     private fun addNotification(userId:String?,body:String){
         val notification = hashMapOf(
             "userId" to userId,
-            "title" to "Nuova notifica",
+            "title" to getString(R.string.notification_new_generic_title),
             "body" to body,
             "read" to false,
             "timestamp" to com.google.firebase.Timestamp.now()

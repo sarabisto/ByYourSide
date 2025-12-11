@@ -80,7 +80,7 @@ class AlarmScheduler : AppCompatActivity() {
                 .addSnapshotListener { snapshots, error ->
                     if (error != null) {
                         Log.e("AlarmScheduler", "Errore caricamento allarmi: ${error.message}")
-                        Toast.makeText(this, "Errore caricamento allarmi", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.err_load_alarms), Toast.LENGTH_SHORT).show()
                         return@addSnapshotListener
                     }
 
@@ -149,7 +149,7 @@ class AlarmScheduler : AppCompatActivity() {
                 }
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Errore nell'aggiornamento", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.err_update_alarm), Toast.LENGTH_SHORT).show()
                 // Ricarica per ripristinare lo stato corretto
                 loadAlarms()
             }
@@ -163,21 +163,21 @@ class AlarmScheduler : AppCompatActivity() {
 
     private fun deleteAlarm(alarm: Alarm) {
         AlertDialog.Builder(this)
-            .setTitle("Elimina Allarme")
-            .setMessage("Sei sicuro di voler eliminare \"${alarm.title}\"?")
-            .setPositiveButton("Elimina") { _, _ ->
+            .setTitle(getString(R.string.delete_alarm_title))
+            .setMessage(getString(R.string.delete_alarm_message, alarm.title))
+            .setPositiveButton(getString(R.string.delete)) { _, _ ->
                 // Cancella l'allarme
                 alarmScheduler.cancelAlarm(alarm.id)
                 db.collection("alarms").document(alarm.id)
                     .delete()
                     .addOnSuccessListener {
-                        Toast.makeText(this, "Allarme eliminato", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.alarm_deleted), Toast.LENGTH_SHORT).show()
                     }
                     .addOnFailureListener {
-                        Toast.makeText(this, "Errore nell'eliminazione", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.err_delete_alarm), Toast.LENGTH_SHORT).show()
                     }
             }
-            .setNegativeButton("Annulla", null)
+            .setNegativeButton(getString(R.string.annulla), null)
             .show()
     }
 

@@ -17,7 +17,7 @@ class CaregiverSubtasksActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_caregiver_subtasks)
 
-        val title = intent.getStringExtra("activityTitle") ?: "Sotto-attività"
+        val title = intent.getStringExtra("activityTitle") ?: getString(R.string.subtasks_default_title)
         val activityId = intent.getStringExtra("activityId") ?: return
 
         findViewById<TextView>(R.id.tvToolbarTitle).text = title

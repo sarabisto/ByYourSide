@@ -92,11 +92,7 @@ class SubtaskAdapter(
                 }
                 if (!isEnabled) {
                     holder.checkbox?.isChecked = false
-                    Toast.makeText(
-                        context,
-                        "Completa prima tutte le attività del gruppo precedente",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(context, context.getString(R.string.err_complete_previous_group), Toast.LENGTH_SHORT).show()
                     return@setOnCheckedChangeListener
                 }
                 if (isChecked && subtask.requireLocation) {
@@ -105,11 +101,7 @@ class SubtaskAdapter(
                     } else {
                         holder.checkbox?.isChecked = false
                         requestLocationPermission()
-                        Toast.makeText(
-                            context,
-                            "Permesso di localizzazione richiesto",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        Toast.makeText(context, context.getString(R.string.err_location_permission_required), Toast.LENGTH_SHORT).show()
                     }
                 } else if (isChecked) {
                     completeSubtask(subtask.id)
@@ -222,28 +214,16 @@ class SubtaskAdapter(
                         showLocationConfirmDialog(subtask, location)
                     } else {
                         holder.checkbox?.isChecked = false
-                        Toast.makeText(
-                            context,
-                            "Impossibile ottenere la posizione. Riprova.",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        Toast.makeText(context, context.getString(R.string.err_location_unavailable), Toast.LENGTH_LONG).show()
                     }
                 }
                 .addOnFailureListener { e ->
                     holder.checkbox?.isChecked = false
-                    Toast.makeText(
-                        context,
-                        "Errore nell'ottenere la posizione: ${e.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    Toast.makeText(context, context.getString(R.string.err_location_getting, e.message ?: ""), Toast.LENGTH_LONG).show()
                 }
         } catch (e: SecurityException) {
             holder.checkbox?.isChecked = false
-            Toast.makeText(
-                context,
-                "Permesso di localizzazione negato: $e",
-                Toast.LENGTH_SHORT
-            ).show()
+            Toast.makeText(context, context.getString(R.string.err_location_permission_denied, e.message ?: ""), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -263,6 +243,7 @@ class SubtaskAdapter(
             "isCompleted" to true,
             "endTime" to com.google.firebase.Timestamp.now()
         )
+
         ref.update(updates)
             .addOnSuccessListener {
                 val updated =
@@ -270,8 +251,12 @@ class SubtaskAdapter(
                 submitList(updated)
                 onSubtaskStatusChanged()
             }
-            .addOnFailureListener { e ->
-                Toast.makeText(context, "Errore: ${e.message}", Toast.LENGTH_SHORT).show()
+            .addOnFailureListener { error ->
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.err_generic_with_message, error.message ?: ""),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
     }
 

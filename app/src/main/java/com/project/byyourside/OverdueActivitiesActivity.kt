@@ -67,7 +67,7 @@ class OverdueActivitiesActivity : AppCompatActivity() {
                     // Consideriamo solo le attività con data schedulata precedente a oggi
                     if (scheduled != null && scheduled.before(todayZero)) {
                         OverdueUI(
-                            title = d.getString("title") ?: "(Senza titolo)",
+                            title = d.getString("title") ?: getString(R.string.untitled_activity),
                             description = d.getString("description"),
                             scheduledDay = scheduled
                         )

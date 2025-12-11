@@ -265,5 +265,112 @@
     <string name="avg_completion_placeholder">Nessuna attività completata</string>
     <string name="avg_completion_format_hm">%1$d h %2$d min</string>
     <string name="avg_completion_format_m">%1$d min</string>
+    <string name="activity_not_available">Attività non ancora disponibile.</string>
+    <string name="err_no_associated_users">Nessun utente associato trovato</string>
+    <string name="err_time_in_past">L\'orario selezionato non può essere nel passato</string>
+    <string name="alarm_repeats_format">Ripete: %1$s</string>
+    <string-array name="alarm_repeat_days_short">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mer</item>
+        <item>Gio</item>
+        <item>Ven</item>
+        <item>Sab</item>
+        <item>Dom</item>
+    </string-array>
+    <string name="alarm_channel_name">Allarmi attività</string>
+    <string name="alarm_channel_description">Notifiche per gli allarmi delle attività</string>
+    <string name="alarm_notification_title">ByYourSide - Promemoria</string>
+    <string name="err_load_alarms">Errore caricamento allarmi</string>
+    <string name="untitled_activity">(Senza titolo)</string>
+    <string name="err_empty_comment">Inserisci un commento.</string>
+    <string name="comment_saved">Commento salvato.</string>
+    <string name="err_save_comment">Errore salvataggio commento.</string>
+    <string name="err_upload_comment_image">Upload immagine fallito.</string>
+    <string name="activity_fallback_title">Attività</string>
+    <string name="notification_caregiver_comment_title">Nuovo commento del caregiver</string>
+    <string name="notification_caregiver_comment_body">Attività: %1$s\n%2$s</string>
+    <string name="label_start">Inizio:</string>
+    <string name="notification_permission_title">Permesso notifiche</string>
+    <string name="notification_permission_message">Per ricevere aggiornamenti importanti, ti consigliamo di abilitare le notifiche.</string>
+    <string name="notification_permission_allow">Consenti</string>
+    <string name="logout_confirm_message">Sei sicuro di voler uscire?</string>
+    <string name="dialog_yes">Sì</string>
+    <string name="dialog_no">No</string>
+    <string name="search_caregiver">Cerca Caregiver</string>
+    <string name="search_user">Cerca Utente</string>
+    <string name="subtasks_default_title">Sotto-attività</string>
+    <string name="err_load_subtasks">Errore nel caricamento delle sotto-attività</string>
+    <string name="subtask_comment_saved">Commento salvato</string>
+    <string name="notification_subtask_comment_title">Nuovo commento del caregiver</string>
+    <string name="notification_subtask_comment_body">Sotto-attività: %1$s</string>
+    <string name="err_no_logged_user">Nessun utente loggato.</string>
+    <string name="err_fill_all_fields">Compila tutti i campi.</string>
+    <string name="err_new_password_short">La nuova password deve avere almeno 6 caratteri.</string>
+    <string name="err_passwords_not_match">Le password non coincidono.</string>
+    <string name="err_not_email_account">Account non email/password.</string>
+    <string name="err_wrong_current_password">Password attuale errata.</string>
+    <string name="msg_password_updated_relogin">Password aggiornata. Accedi di nuovo.</string>
+    <string name="err_password_update_generic">Errore: %1$s</string>
+    <string name="err_subtask_comment_save">Errore salvataggio.</string>
+    <string name="err_no_relationship_found">Nessuna relazione trovata</string>
+    <string name="err_send_message">Errore nell\'invio</string>
+    <string name="default_user_name">Utente</string>
+    <string name="err_load_image">Errore nel caricamento immagine</string>
+    <string name="unlock_icon_toast_prefix">Raggiungi</string>
+    <string name="unlock_icon_toast_suffix">giorni per sbloccare!</string>
+    <string name="err_load_users">Errore nel caricamento utenti</string>
+    <string name="current_location_title">La tua posizione attuale</string>
+    <string name="subtask_location_confirmed">Posizione confermata - sotto-attività completata</string>
+    <string name="err_subtask_complete">Errore nel completamento: %1$s</string>
+    <string name="delete_task_title">Elimina task</string>
+    <string name="edit_activity_dialog_title">Modifica attività</string>
+    <string name="edit_subtask_dialog_title">Modifica sotto-attività</string>
+    <string name="delete_activity_title">Eliminare attività?</string>
+    <string name="delete_activity_message">Verranno eliminate anche le sotto-attività collegate.</string>
+    <string name="delete_subtask_title">Eliminare sotto-attività?</string>
+    <string name="err_generic">Errore: %1$s</string>
+    <string name="err_subtasks">Errore subtasks: %1$s</string>
+    <string name="err_activities">Errore attività: %1$s</string>
+    <string name="err_missing_userid">userId mancante sull\'attività.</string>
+    <string name="notification_activity_updated_title">Attività modificata</string>
+    <string name="notification_activity_updated_body">Titolo aggiornato: %1$s</string>
+    <string name="notification_subtask_updated_title">Sotto-attività modificata</string>
+    <string name="notification_subtask_updated_body">Aggiornata: %1$s</string>
+    <string name="notification_subtask_deleted_title">Sotto-attività eliminata</string>
+    <string name="notification_subtask_deleted_body">Rimossa: %1$s</string>
+    <string name="notification_activity_deleted_title">Attività eliminata</string>
+    <string name="notification_activity_deleted_body">Il caregiver ha rimosso: %1$s</string>
+    <string name="overdue_date_label">Data:</string>
+    <string name="notification_new_generic_title">Nuova notifica</string>
+    <string name="notification_new_assigned_user_body">Ti è stato assegnato un nuovo utente: %1$s</string>
+    <string name="notification_new_assigned_caregiver_body">Ti è stato assegnato il tuo caregiver: %1$s</string>
+    <string name="err_save_relation">Errore nel salvataggio.</string>
+    <string name="err_load_messages">Errore nel caricamento dei messaggi.</string>
+    <string name="err_complete_previous_group">Completa prima tutte le attività del gruppo precedente</string>
+    <string name="err_location_permission_required">Permesso di localizzazione richiesto</string>
+    <string name="err_location_unavailable">Impossibile ottenere la posizione. Riprova.</string>
+    <string name="err_location_getting">Errore nell\'ottenere la posizione: %1$s</string>
+    <string name="err_location_permission_denied">Permesso di localizzazione negato: %1$s</string>
+    <string name="err_generic_with_message">Errore: %1$s</string>
+    <string name="location_permission_required_title">Permesso richiesto</string>
+    <string name="location_permission_required_message">Il permesso di localizzazione è necessario per completare questa sottoattività.</string>
+    <string name="subtasks_dialog_title">Sotto-attività</string>
+    <string name="err_select_subtask">Seleziona una sotto-attività.</string>
+    <string name="err_write_comment">Scrivi un commento.</string>
+    <string name="comment_sent">Commento inviato</string>
+    <string name="notification_user_comment_title">Nuovo commento utente</string>
+    <string name="notification_user_comment_body">L\'utente %1$s ha commentato: &quot;%2$s&quot;</string>
+    <string name="location_permission_dialog_title">Permesso di localizzazione</string>
+    <string name="location_permission_dialog_message">Questa sotto-attività richiede la tua posizione per essere completata.</string>
+    <string name="location_permission_allow">Concedi</string>
+    <string name="activity_completed_message">Attività completata!</string>
+    <string name="today_no_tasks">Nessuna attività pianificata per oggi.</string>
+    <string name="today_all_completed">Tutte le attività di oggi sono state completate!</string>
+    <string name="today_still_to_do">Ancora %1$d da completare oggi.</string>
+    <string name="err_loading_subtasks">Errore nel caricamento delle sotto-attività.</string>
+    <string name="err_loading_generic">Errore durante il caricamento.</string>
+    <string name="err_no_user_selected">Nessun utente selezionato.</string>
+    <string name="err_loading_user_activities">Errore caricamento attività.</string>
 </resources>
 

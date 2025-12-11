@@ -43,7 +43,7 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             finish()
             return
         }
-        val activityTitle = intent.getStringExtra("activityTitle") ?: "Sotto-attività"
+        val activityTitle = intent.getStringExtra("activityTitle") ?: getString(R.string.subtasks_default_title)
 
         findViewById<TextView>(R.id.tvToolbarTitle).text = activityTitle
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
@@ -75,7 +75,7 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             .whereEqualTo("activityId", activityId)
             .addSnapshotListener  { snapshot,error ->
                 if (error != null) {
-                    Toast.makeText(this, "Errore nel caricamento delle sotto-attività", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.err_load_subtasks), Toast.LENGTH_SHORT).show()
                     return@addSnapshotListener
                 }
                 val list = snapshot?.documents?.map { d ->
@@ -156,13 +156,12 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             if (uri == null) {
                 saveSubtaskComment(sub.id, comment, null) {
                     addNotificationToUser(activityId, sub.id, sub.title)
-                    Toast.makeText(this, "Commento salvato", Toast.LENGTH_SHORT).show()
-                }
+                    Toast.makeText(this, getString(R.string.subtask_comment_saved), Toast.LENGTH_SHORT).show()                }
             } else {
                 uploadCommentImage(uri) { url ->
                     saveSubtaskComment(sub.id, comment, url) {
                         addNotificationToUser(activityId, sub.id, sub.title)
-                        Toast.makeText(this, "Commento salvato", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.subtask_comment_saved), Toast.LENGTH_SHORT).show()
                         pendingUri = null
                         ivPreview.visibility = View.GONE
                     }
@@ -231,8 +230,7 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
             ref.downloadUrl
         }.addOnSuccessListener { onOk(it.toString()) }
             .addOnFailureListener {
-                Toast.makeText(this, "Upload immagine fallito", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(this, getString(R.string.err_upload_comment_image), Toast.LENGTH_SHORT).show()            }
     }
 
     private fun saveSubtaskComment(
@@ -249,12 +247,11 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
         db.collection("subtasks").document(subtaskId)
             .update(updates)
             .addOnSuccessListener {
-                Toast.makeText(this, "Commento salvato", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.subtask_comment_saved), Toast.LENGTH_SHORT).show()
                 onOk()
             }
             .addOnFailureListener {
-                Toast.makeText(this, "Errore salvataggio", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(this, getString(R.string.err_save_comment), Toast.LENGTH_SHORT).show()            }
     }
 
     /** Crea una notifica per l’UTENTE (destinatario) quando il caregiver commenta una sotto-attività */
@@ -269,8 +266,8 @@ class CaregiverSubtasksCommentsActivity : AppCompatActivity() {
 
                 val notification = hashMapOf(
                     "userId" to userId,
-                    "title" to "Nuovo commento del caregiver",
-                    "body" to "Sotto-attività: $subtaskTitle",
+                    "title" to getString(R.string.notification_subtask_comment_title),
+                    "body" to getString(R.string.notification_subtask_comment_body, subtaskTitle),
                     "type" to "subtask_comment_from_caregiver",
                     "activityId" to activityId,
                     "subtaskId" to subtaskId,

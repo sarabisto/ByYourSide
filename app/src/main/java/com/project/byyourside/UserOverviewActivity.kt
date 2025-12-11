@@ -306,11 +306,15 @@ class UserOverviewActivity : AppCompatActivity() {
                 val todayTotal = todayAll.size
                 val todayTodo = todayAll.count { !it.completed }
 
-                tvTodaySummary.text = "$todayCompleted / $todayTotal   completate"
+                tvTodaySummary.text = getString(
+                    R.string.today_summary_format,
+                    todayCompleted,
+                    todayTotal
+                )
                 tvTodayMessage.text = when {
-                    todayTotal == 0 -> "Nessuna attività pianificata per oggi."
-                    todayTodo == 0  -> "Tutte le attività di oggi sono completate!"
-                    else            -> "Ancora $todayTodo da completare oggi."
+                    todayTotal == 0 -> getString(R.string.today_no_tasks)
+                    todayTodo == 0  -> getString(R.string.today_all_completed)
+                    else            -> getString(R.string.today_still_to_do, todayTodo)
                 }
 
                 // Se non ci sono attività, azzero gli altri contatori e finisco
@@ -387,12 +391,10 @@ class UserOverviewActivity : AppCompatActivity() {
                     }
                     .addOnFailureListener {
                         loader.visibility = View.GONE
-                        Toast.makeText(this, "Errore caricamento sotto-attività.", Toast.LENGTH_SHORT).show()
-                    }
+                        Toast.makeText(this, getString(R.string.err_loading_subtasks), Toast.LENGTH_SHORT).show()                    }
             }
             .addOnFailureListener {
                 loader.visibility = View.GONE
-                Toast.makeText(this, "Errore caricamento.", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(this, getString(R.string.err_loading_generic), Toast.LENGTH_SHORT).show()            }
     }
 }

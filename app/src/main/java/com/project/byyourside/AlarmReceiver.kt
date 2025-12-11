@@ -32,19 +32,24 @@ class AlarmReceiver : BroadcastReceiver() {
     private fun showNotification(context: Context, title: String, body: String, activityId: String) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        // Crea il channel per le notifiche
+        // Prendi i testi tradotti
+        val channelName = context.getString(R.string.alarm_channel_name)
+        val channelDescription = context.getString(R.string.alarm_channel_description)
+        val notificationTitle = context.getString(R.string.alarm_notification_title)
+
+        // Crea il canale di notifica
         val channel = NotificationChannel(
             "ALARM_CHANNEL",
-            "Allarmi Attività",
+            channelName,
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Notifiche per gli allarmi delle attività"
+            description = channelDescription
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 500, 200, 500)
         }
         notificationManager.createNotificationChannel(channel)
 
-        // Intent per aprire l'app quando si clicca la notifica
+        // Intent per aprire l'app al click
         val mainIntent = Intent(context, HomeUser::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
@@ -55,9 +60,9 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Crea la notifica
+        // Notifica
         val notification = NotificationCompat.Builder(context, "ALARM_CHANNEL")
-            .setContentTitle("ByYourSide - Promemoria")
+            .setContentTitle(notificationTitle)   // <-- Tradotto
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setSmallIcon(R.drawable.ic_notifications)

@@ -108,8 +108,7 @@ class HomeCaregiver: BaseHomeActivity(){
             }
             .addOnFailureListener { e ->
                 e.printStackTrace()
-                Toast.makeText(this, "Errore nel caricamento utenti", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(this, getString(R.string.err_load_users), Toast.LENGTH_SHORT).show()            }
     }
 
 }

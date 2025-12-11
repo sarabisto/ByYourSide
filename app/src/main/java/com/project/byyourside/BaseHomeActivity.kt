@@ -81,12 +81,12 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
                     AlertDialog.Builder(this)
-                        .setTitle("Permesso notifiche")
-                        .setMessage("Per ricevere aggiornamenti importanti, ti consigliamo di abilitare le notifiche.")
-                        .setPositiveButton("Consenti") { _, _ ->
-                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+                        .setTitle(R.string.notification_permission_title)
+                        .setMessage(R.string.notification_permission_message)
+                        .setPositiveButton(R.string.notification_permission_allow) { _, _ ->
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_PERMISSION_REQUEST_CODE)
                         }
-                        .setNegativeButton("Annulla", null)
+                        .setNegativeButton(R.string.annulla, null)
                         .show()
                 } else {
                     requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
@@ -142,13 +142,12 @@ abstract class BaseHomeActivity : AppCompatActivity() {
                     true
                 }
                 R.id.action_search -> {
-                    val menuItemTitle = menuItem.title.toString()
-                    if (menuItemTitle == "Cerca Caregiver") {
+                    if (currentUserType == "User") {
                         startActivity(Intent(this, SearchCaregiverActivity::class.java).apply {
                             putExtra("name", currentUserName)
                             putExtra("surname", currentUserSurname)
                         })
-                    } else if (menuItemTitle == "Cerca Utente") {
+                    } else {
                         startActivity(Intent(this, SearchUserActivity::class.java).apply {
                             putExtra("name", currentUserName)
                             putExtra("surname", currentUserSurname)
@@ -173,14 +172,14 @@ abstract class BaseHomeActivity : AppCompatActivity() {
 
     private fun logoutUser() {
         AlertDialog.Builder(this)
-            .setTitle("Logout")
-            .setMessage("Sei sicuro di voler uscire?")
-            .setPositiveButton("Sì") { _, _ ->
+            .setTitle(R.string.logout)
+            .setMessage(R.string.logout_confirm_message)
+            .setPositiveButton(R.string.dialog_yes) { _, _ ->
                 FirebaseAuth.getInstance().signOut()
                 startActivity(Intent(this, Login::class.java))
                 finish()
             }
-            .setNegativeButton("No", null)
+            .setNegativeButton(R.string.dialog_no, null)
             .show()
     }
 
@@ -233,7 +232,11 @@ abstract class BaseHomeActivity : AppCompatActivity() {
                     currentUserType = document.getString("userType") ?: "user"
                     // Mostra "Attività in corso" solo agli utenti (non ai caregiver)
                     navigationView.menu.findItem(R.id.action_ongoing_activities)?.isVisible = (currentUserType == "User")
-                    searchMenuItem?.title = if (currentUserType == "User") "Cerca Caregiver" else "Cerca Utente"
+                    searchMenuItem?.title = if (currentUserType == "User") {
+                        getString(R.string.search_caregiver)
+                    } else {
+                        getString(R.string.search_user)
+                    }
 
                     nameSurnameText.text = getString(R.string.full_name_format, currentUserName, currentUserSurname)
                     emailText.text = currentUserEmail

@@ -56,9 +56,9 @@ class SubtaskDialogFragment(
         val coarseLocationGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
         if (!fineLocationGranted && !coarseLocationGranted) {
             AlertDialog.Builder(requireContext())
-                .setTitle("Permesso richiesto")
-                .setMessage("Il permesso di localizzazione è necessario per completare questa sottoattività.")
-                .setPositiveButton("OK", null)
+                .setTitle(getString(R.string.location_permission_required_title))
+                .setMessage(getString(R.string.location_permission_required_message))
+                .setPositiveButton(android.R.string.ok, null)
                 .show()
         }
     }
@@ -102,8 +102,8 @@ class SubtaskDialogFragment(
         applyUserRoleAndStartListener(progressBar)
 
         builder.setView(view)
-            .setTitle("Sotto-attività")
-            .setPositiveButton("Chiudi") { dialog, _ ->
+            .setTitle(getString(R.string.subtasks_dialog_title))
+            .setPositiveButton(getString(R.string.close)) { dialog, _ ->
                 dialog.dismiss()
             }
 
@@ -164,7 +164,7 @@ class SubtaskDialogFragment(
 
                 if (error != null) {
                     Log.e("SubtaskDialog", "Errore nel caricamento sottotask", error)
-                    Toast.makeText(requireContext(), "Errore nel caricamento", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.err_load_subtasks), Toast.LENGTH_SHORT).show()
                     return@addSnapshotListener
                 }
 
@@ -225,8 +225,7 @@ class SubtaskDialogFragment(
         btnSend.setOnClickListener {
             val pos = sp.selectedItemPosition
             if (pos !in currentSubtasks.indices) {
-                Toast.makeText(requireContext(), "Seleziona una sotto-attività.", Toast.LENGTH_SHORT)
-                    .show()
+                Toast.makeText(requireContext(), getString(R.string.err_select_subtask), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val subtask = currentSubtasks[pos]
@@ -234,7 +233,7 @@ class SubtaskDialogFragment(
             val subtaskTitle = subtask.title
             val comment = et.text?.toString()?.trim().orEmpty()
             if (comment.isEmpty()) {
-                Toast.makeText(requireContext(), "Scrivi un commento.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.err_write_comment), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -258,11 +257,7 @@ class SubtaskDialogFragment(
                         ) { dialog.dismiss() }
                     }
                     .addOnFailureListener {
-                        Toast.makeText(
-                            requireContext(),
-                            "Upload immagine fallito.",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        Toast.makeText(requireContext(), getString(R.string.err_upload_comment_image), Toast.LENGTH_SHORT).show()
                     }
             }
         }
@@ -289,12 +284,11 @@ class SubtaskDialogFragment(
             .update(updates)
             .addOnSuccessListener {
                 addNotificationToCaregiver(activityId, subtaskTitle)
-                Toast.makeText(requireContext(), "Commento inviato", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.comment_sent), Toast.LENGTH_SHORT).show()
                 onDone()
             }
             .addOnFailureListener {
-                Toast.makeText(requireContext(), "Errore salvataggio", Toast.LENGTH_SHORT).show()
-            }
+                Toast.makeText(requireContext(), getString(R.string.err_save_comment), Toast.LENGTH_SHORT).show()            }
     }
 
     private fun addNotificationToCaregiver(activityId: String, subtaskTitle: String) {
@@ -311,8 +305,12 @@ class SubtaskDialogFragment(
 
                 val notification = hashMapOf(
                     "userId" to caregiverEmail,
-                    "title" to "Nuovo commento utente",
-                    "body" to "L'utente $userEmail ha commentato: \"$subtaskTitle\"",
+                    "title" to getString(R.string.notification_user_comment_title),
+                    "body"  to getString(
+                        R.string.notification_user_comment_body,
+                        userEmail,
+                        subtaskTitle
+                    ),
                     "type" to "user_subtask_comment",
                     "activityId" to activityId,
                     "read" to false,
@@ -348,9 +346,9 @@ class SubtaskDialogFragment(
 
             shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> {
                 AlertDialog.Builder(requireContext())
-                    .setTitle("Permesso di localizzazione")
-                    .setMessage("Questa sottoattività richiede la tua posizione per essere completata.")
-                    .setPositiveButton("Concedi") { _, _ ->
+                    .setTitle(getString(R.string.location_permission_dialog_title))
+                    .setMessage(getString(R.string.location_permission_dialog_message))
+                    .setPositiveButton(getString(R.string.location_permission_allow)) { _, _ ->
                         locationPermissionLauncher.launch(
                             arrayOf(
                                 Manifest.permission.ACCESS_FINE_LOCATION,
@@ -358,7 +356,7 @@ class SubtaskDialogFragment(
                             )
                         )
                     }
-                    .setNegativeButton("Annulla", null)
+                    .setNegativeButton(getString(R.string.annulla), null)
                     .show()
             }
 
@@ -399,7 +397,7 @@ class SubtaskDialogFragment(
                                 if (isAdded) {
                                     Toast.makeText(
                                         requireContext(),
-                                        "Attività completata!",
+                                        getString(R.string.activity_completed_message),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                     onSubtasksUpdated()
