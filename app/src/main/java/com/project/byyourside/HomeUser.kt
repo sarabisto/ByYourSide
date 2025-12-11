@@ -206,10 +206,14 @@ class HomeUser : BaseHomeActivity() {
                 if (doc != null) {
                     val completedActivities = doc.getLong("completedActivities")?.toInt() ?: 0
                     val dayCount = doc.getLong("day_count")?.toInt() ?: 0
+                    val name = doc.getString("name") ?: ""
+                    val surname = doc.getString("surname") ?: ""
+                    val completeName = getString(R.string.full_name_format,name,surname)
 
-                    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
+                    getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit {
                         putInt("completedActivities", completedActivities)
                         putInt("day_count", dayCount)
+                        putString("completeName",completeName)
                     }
 
                     Log.d("HomeUser", "Dati gamification aggiornati: Attività=$completedActivities, Giorni=$dayCount")

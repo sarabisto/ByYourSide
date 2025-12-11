@@ -93,13 +93,13 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private fun setupChat(){
+
         val chatTitle = findViewById<TextView>(R.id.chatTitle)
         if(intent.getStringExtra(TYPE) == "User") {
             chatTitle.text = getString(R.string.chatCaregiver)
         }
         else {
             chatTitle.text = getString(R.string.chatUser)
-
         }
     }
 

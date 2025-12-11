@@ -131,12 +131,10 @@ class GamificationActivity : AppCompatActivity() {
     }
 
     private fun saveProfileIconSelection(position: Int) {
-        // 1. Salva selezione locale
         sharedPreferences.edit {
             putInt("selectedProfileImage", iconImages[position])
         }
 
-        // 2. Salva selezione su Firestore
         val currentEmail = auth.currentUser?.email ?: return
         db.collection("users")
             .whereEqualTo("email", currentEmail)

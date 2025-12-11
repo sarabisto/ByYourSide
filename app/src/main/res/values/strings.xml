@@ -44,7 +44,7 @@
     <string name="dateSelection">Scegli data</string>
     <string name="dateSelection2">Data: non selezionata</string>
     <string name="chatCaregiver">Chat con il caregiver</string>
-    <string name="chatUser">Chat con utente</string>
+    <string name="chatUser">Chat con Utente</string>
     <string name="textMessage">Scrivi un messaggio&#8230;</string>
     <string name="chatSend">Invia</string>
     <string name="chatBack">Torna indietro</string>

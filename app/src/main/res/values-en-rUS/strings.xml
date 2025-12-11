@@ -45,7 +45,7 @@
     <string name="dateSelection">Pick date</string>
     <string name="dateSelection2">Date: not selected</string>
     <string name="chatCaregiver">Chat with caregiver</string>
-    <string name="chatUser">Chat with user</string>
+    <string name="chatUser">Chat with User</string>
     <string name="textMessage">Write a text&#8230;</string>
     <string name="chatSend">Send</string>
     <string name="chatBack">Go back</string>
@@ -67,7 +67,7 @@
     <string name="extras_tab_title">Extra</string>
     <string name="description_badge_gamification">Every activity counts to reach the next badge</string>
     <string name="profile_icon">Unlockable profile icons</string>
-    <string name="consecutive_days">Completed days:2\\nNext image: 10 days</string>
+    <string name="consecutive_days">Completed days:2\nNext image: 10 days</string>
     <string name="openCalendar">Open calendar</string>
     <string name="dayActivity">Daily activities</string>
     <string name="caregiverSelection">Select a caregiver</string>

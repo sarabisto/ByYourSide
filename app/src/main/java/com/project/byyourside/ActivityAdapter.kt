@@ -94,7 +94,7 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
         holder.itemView.alpha = if (canOpen) 1.0f else 0.5f
         holder.itemView.setOnClickListener {
             if (canOpen) {
-                val dialog = SubtaskDialogFragment(activity.id) { }
+                val dialog = SubtaskDialogFragment(activity.id, isUser) { }
                 dialog.show(
                     (holder.itemView.context as AppCompatActivity).supportFragmentManager,
                     "SubtaskDialogFragment"

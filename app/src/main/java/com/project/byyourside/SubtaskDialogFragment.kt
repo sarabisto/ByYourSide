@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
+import android.content.Context
 import android.content.DialogInterface
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -26,6 +27,7 @@ import com.google.firebase.firestore.FieldValue
 
 class SubtaskDialogFragment(
     private val activityId: String,
+    private val isUser: Boolean,
     private val onSubtasksUpdated: () -> Unit
 ) : DialogFragment() {
 
@@ -125,36 +127,12 @@ class SubtaskDialogFragment(
         subtasksListener = null
     }
 
-    /**
-     * Legge da Firestore il documento dell'utente corrente
-     * (collection "users", campo "userType").
-     * Se è "Caregiver" → adapter in sola lettura.
-     */
     private fun applyUserRoleAndStartListener(progressBar: ProgressBar) {
-        val email = auth.currentUser?.email
-        if (email == null) {
-            // nessun utente loggato → default: non caregiver
-            setupSubtasksListener(progressBar)
-            return
-        }
-
-        db.collection("users")
-            .whereEqualTo("email", email)
-            .limit(1)
-            .get()
-            .addOnSuccessListener { qs ->
-                val doc = qs.documents.firstOrNull()
-                val role = doc?.getString("userType") ?: "User"
-                val isCaregiver = role.equals("Caregiver", ignoreCase = true)
-
-                adapter.setReadOnly(isCaregiver)
-                setupSubtasksListener(progressBar)
-            }
-            .addOnFailureListener {
-                // in caso di errore non blocco niente: considero utente normale
-                setupSubtasksListener(progressBar)
-            }
+        if (!isUser)
+            adapter.setReadOnly(true)
+        setupSubtasksListener(progressBar)
     }
+
 
     private fun setupSubtasksListener(progressBar: ProgressBar) {
         subtasksListener = db.collection("subtasks")
@@ -278,12 +256,19 @@ class SubtaskDialogFragment(
         imageUrl: String?,
         onDone: () -> Unit
     ) {
-        val updates = hashMapOf<String, Any>(
-            "userComment" to comment,
-            "userCommentBy" to (auth.currentUser?.email ?: ""),
-            "userCommentAt" to System.currentTimeMillis()
-        )
-        if (imageUrl != null) updates["userCommentImageUrl"] = imageUrl
+        var updates: HashMap<String, Any>
+        if(isUser) {
+            updates = hashMapOf(
+                "userComment" to comment,
+            )
+            if (imageUrl != null) updates["userCommentImageUrl"] = imageUrl
+        }
+        else{
+            updates = hashMapOf(
+                "caregiverComment" to comment,
+            )
+            if (imageUrl != null) updates["caregiverCommentImageUrl"] = imageUrl
+        }
 
         db.collection("subtasks").document(subtaskId)
             .update(updates)
@@ -302,8 +287,8 @@ class SubtaskDialogFragment(
         db.collection("activities").document(activityId).get()
             .addOnSuccessListener { doc ->
                 val caregiverEmail = doc.getString("caregiverId")
-                val userEmail = auth.currentUser?.email ?: ""
-
+                val sharedPreferences = requireContext().getSharedPreferences("UserProgress", Context.MODE_PRIVATE)
+                val completeName = sharedPreferences.getString("completeName", "Utente") ?: "Utente"
                 if (caregiverEmail.isNullOrBlank()) {
                     Log.e("Notifications", "CaregiverId mancante per activity $activityId")
                     return@addOnSuccessListener
@@ -312,7 +297,7 @@ class SubtaskDialogFragment(
                 val notification = hashMapOf(
                     "userId" to caregiverEmail,
                     "title" to "Nuovo commento utente",
-                    "body" to "L'utente $userEmail ha commentato: \"$subtaskTitle\"",
+                    "body" to "L'utente $completeName ha commentato: \"$subtaskTitle\"",
                     "type" to "user_subtask_comment",
                     "activityId" to activityId,
                     "read" to false,
@@ -323,6 +308,41 @@ class SubtaskDialogFragment(
                     .add(notification)
                     .addOnSuccessListener {
                         Log.d("Notifications", "Notifica (user->caregiver) creata")
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e("Notifications", "Errore creazione notifica: ${e.message}")
+                    }
+            }
+            .addOnFailureListener { e ->
+                Log.e("Notifications", "Errore lettura activity: ${e.message}")
+            }
+    }
+    private fun addNotificationToUser(activityId: String, subtaskTitle: String) {
+        Log.e("Notifications", "INIZIO INVIO NOTIFICHE")
+        db.collection("activities").document(activityId).get()
+            .addOnSuccessListener { doc ->
+                val userEmail = doc.getString("userId")
+                val sharedPreferences = requireContext().getSharedPreferences("UserProgress", Context.MODE_PRIVATE)
+                val completeName = sharedPreferences.getString("completeName", "Utente") ?: "Utente"
+                if (userEmail.isNullOrBlank()) {
+                    Log.e("Notifications", "UserId mancante per activity $activityId")
+                    return@addOnSuccessListener
+                }
+
+                val notification = hashMapOf(
+                    "userId" to userEmail,
+                    "title" to "Nuovo commento utente",
+                    "body" to "Il caregiver $completeName ha commentato: \"$subtaskTitle\"",
+                    "type" to "caregiver_subtask_comment",
+                    "activityId" to activityId,
+                    "read" to false,
+                    "timestamp" to Timestamp.now()
+                )
+
+                db.collection("notifications")
+                    .add(notification)
+                    .addOnSuccessListener {
+                        Log.d("Notifications", "Notifica (caregiver->user) creata")
                     }
                     .addOnFailureListener { e ->
                         Log.e("Notifications", "Errore creazione notifica: ${e.message}")

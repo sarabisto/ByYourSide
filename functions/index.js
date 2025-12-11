@@ -14,6 +14,7 @@ const {onDocumentWritten} = require("firebase-functions/v2/firestore");
 const {setGlobalOptions} = require("firebase-functions/v2");
 const logger = require("firebase-functions/logger");
 const {onRequest, onCall, HttpsError} = require("firebase-functions/v2/https");
+const { FieldValue } = require("firebase-admin/firestore");
 
 // For cost control, you can set the maximum number of containers that can be
 // running at the same time. This helps mitigate the impact of unexpected
@@ -301,11 +302,7 @@ exports.unifiedSubtaskNotifications = onDocumentWritten(
       const afterData = event.data.after.data();
       
       // Evita notifiche duplicate
-      if (afterData.lastUpdateNotificationSent !== true) {
-        await sendSubtaskUpdateNotification(beforeData, afterData, event.params.subtaskId);
-      } else {
-        console.log("Notifica già inviata per questa modifica della sotto-attività");
-      }
+      await sendSubtaskUpdateNotification(beforeData, afterData, event.params.subtaskId);  
     }
 
     // CASO 3: SOTTO-ATTIVITÀ ELIMINATA
@@ -349,26 +346,48 @@ async function sendSubtaskUpdateNotification(beforeData, afterData, subtaskId) {
     const activityData = activitySnapshot.data();
     const recipientId = activityData.userId;
     const caregiverId = activityData.caregiverId || "caregiver";
+    let notificationTitle;
+    let notificationType;
+    const commentChange = relevantChanges.fields.find(f => f.field === 'userComment');
+    let userSnapshot;
+    if(commentChange){
+      console.log(`Sotto-attività modificata da ${recipientId} per ${caregiverId} (commento aggiunto/modificato)`);
+      userSnapshot = await admin.firestore()
+      .collection("users")
+      .where("email", "==", caregiverId)
+      .get();
 
-    console.log(`Sotto-attività modificata da ${caregiverId} per ${recipientId}`);
+      if (userSnapshot.empty) {
+        console.error("Utente destinatario non trovato:", caregiverId);
+        return;
+      }
 
-    // Recupera i dati del destinatario (utente)
-    const userSnapshot = await admin.firestore()
+      notificationTitle = "Nuovo commento dall'utente";
+      notificationType = "SUBTASK_COMMENT";
+
+    }else{
+      console.log(`Sotto-attività modificata da ${caregiverId} per ${recipientId}`);
+      userSnapshot = await admin.firestore()
       .collection("users")
       .where("email", "==", recipientId)
       .get();
 
-    if (userSnapshot.empty) {
-      console.error("Utente destinatario non trovato:", recipientId);
-      return;
+      if (userSnapshot.empty) {
+        console.error("Utente destinatario non trovato:", recipientId);
+        return;
+      }
+
+      notificationTitle = "Sotto-attività Aggiornata";
+      notificationType = "SUBTASK_UPDATED";
     }
+    
 
     const userDoc = userSnapshot.docs[0];
     const userData = userDoc.data();
-    const recipientToken = userData.token;
+    const token = userData.token;
 
-    if (!recipientToken) {
-      console.error("Token FCM non trovato per:", recipientId);
+    if (!token) {
+      console.error("Token FCM non trovato per:", userData.email);
       return;
     }
 
@@ -389,32 +408,20 @@ async function sendSubtaskUpdateNotification(beforeData, afterData, subtaskId) {
       data: {
         activityId: afterData.activityId,
         subtaskId: subtaskId,
-        type: "SUBTASK_UPDATED",
-        title: "Sotto-attività Aggiornata",
+        type: notificationType,
+        title: notificationTitle,
         body: notificationContent,
         changes: JSON.stringify(relevantChanges)
       },
       android: {
         priority: "high"
       },
-      token: recipientToken,
+      token: token,
     };
 
     // Invia la notifica
     const response = await admin.messaging().send(payload);
     console.log("✅ Notifica modifica sotto-attività inviata con successo:", response);
-
-    // Marca come notificata
-    await admin.firestore()
-      .collection("subtasks")
-      .doc(subtaskId)
-      .update({
-        lastUpdateNotificationSent: true,
-        lastUpdatedAt: admin.firestore.FieldValue.serverTimestamp()
-      });
-
-    console.log("Sotto-attività marcata come notificata");
-
     return response;
 
   } catch (error) {
@@ -558,6 +565,7 @@ async function sendSubtaskDeletedNotification(deletedSubtaskData, subtaskId) {
   }
 }
 
+//FUNZIONE PER CONTROLLO SCADENZE ATTIVITÀ
 exports.checkActivityDeadlines = onSchedule(
     {
       schedule: "0 0 * * *", 
@@ -625,6 +633,7 @@ exports.checkActivityDeadlines = onSchedule(
     }
 );
 
+//FUNZIONE PER NOTIFICHE CHAT
 exports.sendChatNotification = onDocumentCreated(
   {
     document: "chats/{chatId}/messages/{messageId}",
@@ -726,6 +735,7 @@ exports.sendChatNotification = onDocumentCreated(
   }
 );
 
+//FUNZIONE PER REVOCA TOKEN DI ACCESSO
 exports.revokeTokens = onCall(
   { region: "europe-west1" },
   async (request) => {
@@ -802,7 +812,7 @@ exports.updateDailyStreaks = onSchedule(
 
       // Aggiorna gli utenti che hanno completato tutto
       const batch = db.batch();
-
+      let count = 0;
       for (const [userId, stats] of Object.entries(userStats)) {
         if (stats.total > 0 && stats.total === stats.completed) {
           console.log(`Utente ${userId}: COMPLETATO (${stats.completed}/${stats.total}) -> Incremento day_count`);
@@ -815,12 +825,18 @@ exports.updateDailyStreaks = onSchedule(
           if (!userSnapshot.empty) {
             const userDocRef = userSnapshot.docs[0].ref;
             batch.update(userDocRef, {
-              day_count: admin.firestore.FieldValue.increment(1),
+              day_count: FieldValue.increment(1),
             });
+            count ++;
           }
         } else {
           console.log(`Utente ${userId}: NON COMPLETATO (${stats.completed}/${stats.total})`);
         }
+      }
+
+      if(count > 0){
+        await batch.commit();
+        console.log(`✅ Aggiornati ${count} utenti con day_count incrementato.`);
       }
 
     } catch (error) {
@@ -873,12 +889,16 @@ function generateActivityUpdateMessage(activityTitle, changes) {
 }
 
 function checkRelevantSubtaskChanges(beforeData, afterData) {
+  console.log("🔍 DEBUG CHECK CHANGES:");
+  console.log(`Before userComment: '${beforeData.userComment}' (Type: ${typeof beforeData.userComment})`);
+  console.log(`After userComment:  '${afterData.userComment}' (Type: ${typeof afterData.userComment})`);
+
   const changes = {
     hasChanges: false,
     fields: []
   };
 
-  const relevantFields = ['description'];
+  const relevantFields = ['description','userComment', 'isCompleted'];
 
   relevantFields.forEach(field => {
     if (beforeData[field] !== afterData[field]) {
@@ -899,12 +919,18 @@ function generateSubtaskUpdateMessage(subtaskDescription, changes) {
 
   // Controlla se tra i cambiamenti c'è isCompleted
   const hasCompletionChange = changes.fields.some(f => f.field === 'isCompleted');
+  const hasCommentChange = changes.fields.some(f => f.field === 'userComment');
   
   if (hasCompletionChange) {
     const completedChange = changes.fields.find(f => f.field === 'isCompleted');
     return completedChange.after ? 
       `${baseMessage} è stata completata` : 
       `${baseMessage} è stata riattivata`;
+  }
+
+  if (hasCommentChange) {
+    const commentChange = changes.fields.find(f => f.field === 'userComment');
+    return `${baseMessage} ha un nuovo commento: "${commentChange.after}"`;
   }
 
   return `${baseMessage} è stata aggiornata`;
