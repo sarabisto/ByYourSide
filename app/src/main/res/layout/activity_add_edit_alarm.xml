@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp"
-    android:background="@color/bgAlarmScreen">
+    android:background="@color/white">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,9 +19,6 @@
             android:gravity="center_vertical"
             android:layout_marginBottom="24dp">
 
-            <!-- Pulsante Indietro -->
-
-            <!-- Titolo -->
             <View
                 android:layout_width="48dp"
                 android:layout_height="48dp" />
@@ -44,16 +41,19 @@
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_back"
                 app:tint="@color/black" />
-
         </LinearLayout>
 
         <!-- Sezione Attività -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="18dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@android:color/white">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -74,18 +74,20 @@
                     android:id="@+id/spinnerActivities"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-
             </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Sezione Titolo e Body -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="18dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@android:color/white">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -104,7 +106,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:maxLines="1" />
-
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -119,18 +120,20 @@
                     android:padding="12dp"
                     android:minHeight="48dp"
                     android:gravity="center_vertical" />
-
             </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Sezione Data e Ora -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="18dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@android:color/white">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -173,18 +176,20 @@
                     android:text="@string/time_label"
                     android:textSize="16sp"
                     android:drawableEnd="@drawable/ic_clock" />
-
             </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Sezione Ripetizioni -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="4dp"
-            android:layout_marginBottom="16dp">
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="18dp"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@android:color/white">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -192,7 +197,6 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- Switch Ripeti -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -216,7 +220,6 @@
                         android:layout_marginStart="8dp"/>
                 </LinearLayout>
 
-                <!-- Pulsanti per i giorni della settimana -->
                 <LinearLayout
                     android:id="@+id/layoutDays"
                     android:layout_width="match_parent"
@@ -225,52 +228,43 @@
                     android:layout_marginTop="12dp"
                     android:gravity="center">
 
-                    <!-- Lun -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonMonday"
                         style="@style/WeekDayButton"
                         android:text="@string/monday" />
 
-                    <!-- Mar -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonTuesday"
                         style="@style/WeekDayButton"
                         android:text="@string/tuesday" />
 
-                    <!-- Mer -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonWednesday"
                         style="@style/WeekDayButton"
                         android:text="@string/wednesday" />
 
-                    <!-- Gio -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonThursday"
                         style="@style/WeekDayButton"
                         android:text="@string/thursday" />
 
-                    <!-- Ven -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonFriday"
                         style="@style/WeekDayButton"
                         android:text="@string/friday" />
 
-                    <!-- Sab -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonSaturday"
                         style="@style/WeekDayButton"
                         android:text="@string/saturday" />
 
-                    <!-- Dom -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonSunday"
                         style="@style/WeekDayButton"
                         android:text="@string/sunday" />
-
                 </LinearLayout>
-
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Pulsanti -->
         <LinearLayout
@@ -302,7 +296,6 @@
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 android:padding="12dp" />
-
         </LinearLayout>
 
     </LinearLayout>
