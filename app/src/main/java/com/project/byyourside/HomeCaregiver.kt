@@ -29,6 +29,7 @@ class HomeCaregiver: BaseHomeActivity(){
         showSetAlarmsMenuItem(false)
         setupAddActivity()
         setupCardUsers()
+        syncUserDataToPreferences()
     }
 
     private fun setupAddActivity(){
@@ -64,6 +65,7 @@ class HomeCaregiver: BaseHomeActivity(){
 
                     getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit {
                         putString("completeName",completeName)
+                        putBoolean("isUser",false)
                     }
 
                 }

@@ -366,6 +366,7 @@ async function sendSubtaskUpdateNotification(beforeData, afterData, subtaskId) {
       notificationType = "SUBTASK_COMMENT";
 
     }else{
+      const commentChangeCaregiver = relevantChanges.fields.find(f => f.field === 'caregiverComment');
       console.log(`Sotto-attività modificata da ${caregiverId} per ${recipientId}`);
       userSnapshot = await admin.firestore()
       .collection("users")
@@ -376,7 +377,10 @@ async function sendSubtaskUpdateNotification(beforeData, afterData, subtaskId) {
         console.error("Utente destinatario non trovato:", recipientId);
         return;
       }
-
+      if(commentChangeCaregiver){
+        notificationTitle = "Nuovo commento dal caregiver";
+        notificationType = "SUBTASK_CAREGIVER_COMMENT";
+      }
       notificationTitle = "Sotto-attività Aggiornata";
       notificationType = "SUBTASK_UPDATED";
     }
@@ -898,7 +902,7 @@ function checkRelevantSubtaskChanges(beforeData, afterData) {
     fields: []
   };
 
-  const relevantFields = ['description','userComment', 'isCompleted'];
+  const relevantFields = ['description','userComment', 'isCompleted','caregiverComment'];
 
   relevantFields.forEach(field => {
     if (beforeData[field] !== afterData[field]) {
@@ -914,12 +918,13 @@ function checkRelevantSubtaskChanges(beforeData, afterData) {
   return changes;
 }
 
-function generateSubtaskUpdateMessage(subtaskDescription, changes) {
+  function generateSubtaskUpdateMessage(subtaskDescription, changes) {
   const baseMessage = `La sotto-attività "${subtaskDescription}"`;
 
   // Controlla se tra i cambiamenti c'è isCompleted
   const hasCompletionChange = changes.fields.some(f => f.field === 'isCompleted');
   const hasCommentChange = changes.fields.some(f => f.field === 'userComment');
+  const hasCaregiverCommentChange = changes.fields.some(f => f.field === 'caregiverComment');
   
   if (hasCompletionChange) {
     const completedChange = changes.fields.find(f => f.field === 'isCompleted');
@@ -931,6 +936,11 @@ function generateSubtaskUpdateMessage(subtaskDescription, changes) {
   if (hasCommentChange) {
     const commentChange = changes.fields.find(f => f.field === 'userComment');
     return `${baseMessage} ha un nuovo commento: "${commentChange.after}"`;
+  }
+
+  if(hasCaregiverCommentChange){
+    const caregiverCommentChange = changes.fields.find(f => f.field === 'caregiverComment');
+    return `${baseMessage} ha un nuovo commento dal caregiver: "${caregiverCommentChange.after}"`;
   }
 
   return `${baseMessage} è stata aggiornata`;
@@ -952,4 +962,4 @@ function isDateExpired(scheduledDate, today) {
   const current = new Date(todayYear, todayMonth - 1, todayDay);
   
   return scheduled <= current;
-}
+}                                          

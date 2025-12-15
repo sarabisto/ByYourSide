@@ -83,15 +83,15 @@ class SubtaskAdapter(
 
             holder.checkbox?.setOnCheckedChangeListener { _, isChecked ->
                 if (subtask.isCompleted) {
-                    holder.checkbox?.isChecked = true
+                    holder.checkbox.isChecked = true
                     return@setOnCheckedChangeListener
                 }
                 if (!isChecked && !subtask.requireLocation) {
-                    holder.checkbox?.isChecked = true
+                    holder.checkbox.isChecked = true
                     return@setOnCheckedChangeListener
                 }
                 if (!isEnabled) {
-                    holder.checkbox?.isChecked = false
+                    holder.checkbox.isChecked = false
                     Toast.makeText(context, context.getString(R.string.err_complete_previous_group), Toast.LENGTH_SHORT).show()
                     return@setOnCheckedChangeListener
                 }
@@ -99,14 +99,14 @@ class SubtaskAdapter(
                     if (checkLocationPermission()) {
                         getCurrentLocationAndComplete(subtask, holder)
                     } else {
-                        holder.checkbox?.isChecked = false
+                        holder.checkbox.isChecked = false
                         requestLocationPermission()
                         Toast.makeText(context, context.getString(R.string.err_location_permission_required), Toast.LENGTH_SHORT).show()
                     }
                 } else if (isChecked) {
                     completeSubtask(subtask.id)
                 } else {
-                    holder.checkbox?.isChecked = true
+                    holder.checkbox.isChecked = true
                 }
             }
         }

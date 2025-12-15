@@ -17,14 +17,12 @@ class GamificationActivity : AppCompatActivity() {
     private lateinit var badgeImage: ImageView
     private lateinit var badgeProgressText: TextView
     private lateinit var profileDaysText: TextView
-    private lateinit var unlockedIconsGrid: RecyclerView // Ora è una RecyclerView
+    private lateinit var unlockedIconsGrid: RecyclerView
     private lateinit var btnBack: ImageButton
 
     // SharedPreferences
     private lateinit var sharedPreferences: SharedPreferences
     private val PREFS_NAME = "UserProgress"
-
-    // Chiavi SharedPreferences (Solo lettura per i contatori)
     private val KEY_COMPLETED_ACTIVITIES = "completedActivities"
     private val KEY_DAY_COUNT = "day_count"
 
@@ -66,17 +64,13 @@ class GamificationActivity : AppCompatActivity() {
         unlockedIconsGrid = findViewById(R.id.unlockedIconsGrid)
         btnBack = findViewById(R.id.btnBackGamification)
 
-        // CONFIGURAZIONE RECYCLER VIEW
-        // Imposta una griglia a 3 colonne
+
         unlockedIconsGrid.layoutManager = GridLayoutManager(this, 3)
-        // Disabilita lo scroll interno del RecyclerView per non confliggere con la ScrollView generale
         unlockedIconsGrid.isNestedScrollingEnabled = false
         unlockedIconsGrid.setHasFixedSize(true)
 
         sharedPreferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
 
-        // CARICAMENTO DATI
-        // Leggiamo quello che HomeUser ha scaricato nelle SharedPreferences
         loadUIFromPreferences()
 
         btnBack.setOnClickListener { finish() }

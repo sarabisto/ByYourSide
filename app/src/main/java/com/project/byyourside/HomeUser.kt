@@ -214,6 +214,7 @@ class HomeUser : BaseHomeActivity() {
                         putInt("completedActivities", completedActivities)
                         putInt("day_count", dayCount)
                         putString("completeName",completeName)
+                        putBoolean("isUser",true)
                     }
 
                     Log.d("HomeUser", "Dati gamification aggiornati: Attività=$completedActivities, Giorni=$dayCount")

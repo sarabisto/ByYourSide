@@ -39,6 +39,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             "ACTIVITY_DELETED" -> handleActivityDeletedNotification(remoteMessage)
             "SUBTASK_DELETED" -> handleSubtaskDeletedNotification(remoteMessage)
             "SUBTASK_COMMENT" -> handleSubtaskCommentUserNotification(remoteMessage)
+            "SUBTASK_CAREGIVER_COMMENT" -> handleSubtaskCommentCaregiverNotification(remoteMessage)
             else -> handleActivityNotification(remoteMessage)
         }
     }
@@ -56,6 +57,29 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         // Intent per aprire HomeUser
         val intent = Intent(this, HomeCaregiver::class.java)
+
+        showNotification(
+            title = title,
+            body = body,
+            channelId = CHANNEL_ID_ACTIVITIES,
+            notificationId = System.currentTimeMillis().toInt(),
+            pendingIntent = createPendingIntent(intent),
+            smallIcon = R.drawable.ic_activity
+        )
+    }
+    private fun handleSubtaskCommentCaregiverNotification(remoteMessage: RemoteMessage) {
+        Log.d("FCM_DEBUG", "Gestione notifica SOTTO-ATTIVITÀ Commento CAREGIVER")
+
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+            ?: "Nuovo commento sotto-attività"
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+            ?: "Un nuovo commento è stato aggiunto/modificato"
+
+        // Intent per aprire HomeUser
+        val intent = Intent(this, HomeUser::class.java)
 
         showNotification(
             title = title,

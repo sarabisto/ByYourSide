@@ -15,12 +15,12 @@
           <targets>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCT70SDF5W" />
+                <DeviceId pluginId="PhysicalDevice" identifier="serial=R52TB09YCEH" />
               </handle>
             </Target>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="PhysicalDevice" identifier="serial=R52TB09YCEH" />
+                <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCT70SDF5W" />
               </handle>
             </Target>
           </targets>
