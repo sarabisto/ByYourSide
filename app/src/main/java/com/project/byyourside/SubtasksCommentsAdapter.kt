@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.project.byyourside.model.SubtaskUI
 
 class SubtasksCommentsAdapter(
     private val onCommentClick: (SubtaskUI) -> Unit,

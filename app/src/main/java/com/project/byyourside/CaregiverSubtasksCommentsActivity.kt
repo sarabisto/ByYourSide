@@ -14,6 +14,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.storage.FirebaseStorage
+import com.project.byyourside.model.SubtaskUI
+import com.project.byyourside.ui.activities.detail.FullscreenImageActivity
 import java.util.UUID
 
 class CaregiverSubtasksCommentsActivity : AppCompatActivity() {

@@ -25,7 +25,7 @@
         android:theme="@style/Theme.ByYourSide"
         tools:targetApi="31">
         <activity
-            android:name=".Login"
+            android:name=".ui.auth.Login"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -33,42 +33,41 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".Registration" />
-        <activity android:name=".HomeUser" />
-        <activity android:name=".HomeCaregiver" />
-        <activity android:name=".AddActivity" />
-        <activity android:name=".ChatActivity" />
-        <activity android:name=".SearchCaregiverActivity" />
-        <activity android:name=".SearchUserActivity" />
-        <activity android:name=".SelezionaUtenteActivity" />
-        <activity android:name=".GamificationActivity" />
-        <activity android:name=".NotificationsActivity" />
-        <activity android:name=".FullscreenImageActivity" />
-        <activity android:name=".UserOverviewActivity" />
-        <activity android:name=".CompletedActivitiesActivity" />
-        <activity android:name=".ActivityDetailActivity" />
-        <activity android:name=".AssignedActivitiesActivity" />
-        <activity android:name=".OverdueActivitiesActivity" />
-        <activity android:name=".CaregiverSubtasksActivity" />
+        <activity android:name=".ui.auth.Registration" />
+        <activity android:name=".ui.home.HomeUser" />
+        <activity android:name=".ui.home.HomeCaregiver" />
+        <activity android:name=".ui.activities.add.AddActivity" />
+        <activity android:name=".ui.chat.ChatActivity" />
+        <activity android:name=".ui.search.SearchCaregiverActivity" />
+        <activity android:name=".ui.search.SearchUserActivity" />
+        <activity android:name=".ui.search.SelezionaUtenteActivity" />
+        <activity android:name=".gamification.GamificationActivity" />
+        <activity android:name=".ui.notifications.NotificationsActivity" />
+        <activity android:name=".ui.activities.detail.FullscreenImageActivity" />
+        <activity android:name=".ui.home.UserOverviewActivity" />
+        <activity android:name=".ui.activities.status.CompletedActivitiesActivity" />
+        <activity android:name=".ui.activities.detail.ActivityDetailActivity" />
+        <activity android:name=".ui.activities.manage.AssignedActivitiesActivity" />
+        <activity android:name=".ui.activities.status.OverdueActivitiesActivity" />
         <activity android:name=".CaregiverSubtasksCommentsActivity" />
-        <activity android:name=".AlarmScheduler" />
-        <activity android:name=".AddEditAlarmActivity" />
-        <activity android:name=".ChangePasswordActivity" />
-        <activity android:name=".OngoingActivitiesActivity" />
-        <activity android:name=".CaregiverExtrasActivity" />
-        <activity android:name=".ManageTasksActivity" />
-        <activity android:name=".UserStatusActivitiesActivity" />
+        <activity android:name=".alarm.AlarmScheduler" />
+        <activity android:name=".alarm.AddEditAlarmActivity" />
+        <activity android:name=".ui.auth.ChangePasswordActivity" />
+        <activity android:name=".ui.activities.status.OngoingActivitiesActivity" />
+        <activity android:name=".gamification.CaregiverExtrasActivity" />
+        <activity android:name=".ui.activities.manage.ManageTasksActivity" />
+        <activity android:name=".ui.home.UserStatusActivitiesActivity" />
 
 
         <service
-            android:name=".MyFirebaseMessagingService"
+            android:name=".service.MyFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
         <activity
-            android:name=".LocationConfirmActivity"
+            android:name=".ui.subtasks.LocationConfirmActivity"
             android:exported="false" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
@@ -77,7 +76,7 @@
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/darkBrown" />
         <receiver
-            android:name=".AlarmReceiver" />
+            android:name=".alarm.AlarmReceiver" />
     </application>
 
 
