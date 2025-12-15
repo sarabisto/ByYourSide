@@ -45,15 +45,11 @@
         <activity android:name=".ui.notifications.NotificationsActivity" />
         <activity android:name=".ui.activities.detail.FullscreenImageActivity" />
         <activity android:name=".ui.home.UserOverviewActivity" />
-        <activity android:name=".ui.activities.status.CompletedActivitiesActivity" />
         <activity android:name=".ui.activities.detail.ActivityDetailActivity" />
         <activity android:name=".ui.activities.manage.AssignedActivitiesActivity" />
-        <activity android:name=".ui.activities.status.OverdueActivitiesActivity" />
-        <activity android:name=".CaregiverSubtasksCommentsActivity" />
         <activity android:name=".alarm.AlarmScheduler" />
         <activity android:name=".alarm.AddEditAlarmActivity" />
         <activity android:name=".ui.auth.ChangePasswordActivity" />
-        <activity android:name=".ui.activities.status.OngoingActivitiesActivity" />
         <activity android:name=".gamification.CaregiverExtrasActivity" />
         <activity android:name=".ui.activities.manage.ManageTasksActivity" />
         <activity android:name=".ui.home.UserStatusActivitiesActivity" />

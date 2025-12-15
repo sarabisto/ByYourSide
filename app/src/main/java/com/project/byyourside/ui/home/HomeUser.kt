@@ -18,10 +18,8 @@ import java.util.Locale
 import com.google.firebase.firestore.ListenerRegistration
 import com.project.byyourside.model.Activity
 import com.project.byyourside.adapter.activity.ActivityAdapter
-import com.project.byyourside.ui.activities.status.CompletedActivitiesActivity
 import com.project.byyourside.model.Day
 import com.project.byyourside.adapter.home.DayAdapter
-import com.project.byyourside.ui.activities.status.OverdueActivitiesActivity
 import com.project.byyourside.R
 
 class HomeUser : BaseHomeActivity() {
@@ -32,6 +30,8 @@ class HomeUser : BaseHomeActivity() {
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private val PREFS_NAME = "UserProgress"
+
+    private val currentUserEmail get() = auth.currentUser?.email ?: ""
 
     override fun getLayoutResource(): Int = R.layout.activity_home_user
     private var activityListener: ListenerRegistration? = null
@@ -46,12 +46,18 @@ class HomeUser : BaseHomeActivity() {
 
         // Apertura schermata "Completate"
         findViewById<View>(R.id.btnOpenCompleted).setOnClickListener {
-            startActivity(Intent(this, CompletedActivitiesActivity::class.java))
+            val intent = Intent(this, UserStatusActivitiesActivity::class.java)
+            intent.putExtra("email", currentUserEmail)
+            intent.putExtra("status", "completed")
+            startActivity(intent)
         }
 
         // Apertura schermata "Arretrate" con il punto esclamativo (TextView tvOverdue)
         findViewById<TextView>(R.id.tvOverdue).setOnClickListener {
-            startActivity(Intent(this, OverdueActivitiesActivity::class.java))
+            val intent = Intent(this, UserStatusActivitiesActivity::class.java)
+            intent.putExtra("email", currentUserEmail)
+            intent.putExtra("status", "overdue")
+            startActivity(intent)
         }
     }
 

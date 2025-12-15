@@ -142,6 +142,9 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                                 "overdue" ->
                                     !row.completed && noneStarted && isPast
 
+                                "to_do" ->
+                                    !row.completed
+
                                 else -> false
                             }
                         }

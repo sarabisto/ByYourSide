@@ -26,9 +26,9 @@ import com.project.byyourside.ui.chat.ChatActivity
 import com.project.byyourside.gamification.GamificationActivity
 import com.project.byyourside.ui.auth.Login
 import com.project.byyourside.ui.notifications.NotificationsActivity
-import com.project.byyourside.ui.activities.status.OngoingActivitiesActivity
 import com.project.byyourside.util.ProfileIcons
 import com.project.byyourside.R
+import com.project.byyourside.ui.activities.manage.ManageTasksActivity
 import com.project.byyourside.ui.search.SearchCaregiverActivity
 import com.project.byyourside.ui.search.SearchUserActivity
 import com.project.byyourside.ui.search.SelezionaUtenteActivity
@@ -174,7 +174,10 @@ abstract class BaseHomeActivity : AppCompatActivity() {
                 }
                 R.id.action_ongoing_activities -> {
                     if (currentUserType == "User") {
-                        startActivity(Intent(this, OngoingActivitiesActivity::class.java))
+                        val intent = Intent(this, UserStatusActivitiesActivity::class.java)
+                        intent.putExtra("email", currentUserEmail)
+                        intent.putExtra("status", "to_do")
+                        startActivity(intent)
                     }
                     true
                 }
