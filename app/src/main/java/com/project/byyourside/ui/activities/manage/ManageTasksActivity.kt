@@ -13,7 +13,7 @@ import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.project.byyourside.alarm.ActivityAlarmScheduler
 import com.project.byyourside.R
-import com.project.byyourside.ui.subtasks.SubActivity
+import com.project.byyourside.model.SubActivity
 import com.project.byyourside.databinding.ActivityManageTasksBinding
 import com.project.byyourside.model.Activity
 import com.project.byyourside.adapter.activity.ManageTasksAdapter
@@ -267,8 +267,7 @@ class ManageTasksActivity : AppCompatActivity() {
                     toast(getString(R.string.err_missing_userid))
                     return@addOnSuccessListener
                 }
-                val titleForMsg = if (activityTitle.isNotBlank()) activityTitle
-                else snap.getString("title") ?: "Attività"
+                val titleForMsg = activityTitle.ifBlank { snap.getString("title") ?: "Attività" }
 
                 // 2) cancello tutte le sotto-attività
                 db.collection("subtasks").whereEqualTo("activityId", activityId).get()

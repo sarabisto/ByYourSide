@@ -60,6 +60,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
             "completed" -> getString(R.string.completed_activities_title)
             "to_start"  -> getString(R.string.to_start_activities_title)
             "overdue"   -> getString(R.string.overdue_activities_title)
+            "to_do"     -> getString(R.string.ongoing_activities_title)
             else        -> getString(R.string.activities)
         }
 
@@ -85,7 +86,6 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                     )
                 }
 
-                // se non ci sono attività, svuoto
                 if (rows.isEmpty()) {
                     showEmpty()
                     return@addOnSuccessListener
@@ -123,7 +123,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                             val someButNotAll = (doneSub in 1 until totSub)
 
                             val isPast = date?.isBefore(today) == true
-                            // per coerenza con i contatori: se la data è null la consideriamo "to start"
+
                             val isTodayOrFuture = date == null || !date.isBefore(today)
 
                             when (status) {

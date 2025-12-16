@@ -6,10 +6,12 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.content.Context
 import android.content.DialogInterface
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -26,6 +29,9 @@ import java.util.UUID
 import com.google.firebase.firestore.FieldValue
 import com.project.byyourside.R
 import com.project.byyourside.adapter.subtasks.SubtaskAdapter
+import com.project.byyourside.model.SubActivity
+import com.project.byyourside.ui.activities.detail.FullscreenImageActivity
+
 
 class SubtaskDialogFragment(
     private val activityId: String,
@@ -92,7 +98,11 @@ class SubtaskDialogFragment(
             requireContext(),
             onSubtaskStatusChanged = { onSubtasksUpdated() },
             requestLocationPermission = { requestLocationPermissions() },
-            locationConfirmLauncher = locationConfirmLauncher
+            locationConfirmLauncher = locationConfirmLauncher,
+            isUser = isUser,
+            onCommentClick = { text, imageUrl ->
+                showReadCommentDialog(text, imageUrl)
+            }
         )
         recyclerView.adapter = adapter
         recyclerView.itemAnimator = null
@@ -160,6 +170,8 @@ class SubtaskDialogFragment(
                         groupSize = (doc.getLong("groupSize") ?: 1L).toInt(),
                         caregiverComment = doc.getString("caregiverComment"),
                         caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl"),
+                        userComment = doc.getString("userComment"),
+                        userCommentImageUrl = doc.getString("userCommentImageUrl"),
                         activityIdRef = doc.getString("activityId")
                     )
                 } ?: emptyList()
@@ -270,7 +282,10 @@ class SubtaskDialogFragment(
         db.collection("subtasks").document(subtaskId)
             .update(updates)
             .addOnSuccessListener {
-                addNotificationToCaregiver(activityId, subtaskTitle)
+                if(isUser)
+                    addNotificationToCaregiver(activityId, subtaskTitle)
+                else
+                    addNotificationToUser(activityId, subtaskTitle)
                 Toast.makeText(requireContext(), getString(R.string.comment_sent), Toast.LENGTH_SHORT).show()
                 onDone()
             }
@@ -452,5 +467,44 @@ class SubtaskDialogFragment(
                         Log.e("Gamification", "Errore incremento contatore", e)
                     }
             }
+    }
+
+    private fun showReadCommentDialog(
+        comment: String?,
+        imageUrl: String?
+    ) {
+        val ctx = requireContext()
+        val v = layoutInflater.inflate(R.layout.dialog_view_comment, null)
+
+        val tvTitle = v.findViewById<TextView>(R.id.tvDialogTitle)
+        val tvComment = v.findViewById<TextView>(R.id.tvDialogComment)
+        val btnOpenImage = v.findViewById<Button>(R.id.btnOpenImage)
+
+        val titleText = if (isUser)
+            getString(R.string.caregiver_comment_title)
+        else
+            getString(R.string.user_comment_title)
+        tvTitle.text = titleText
+
+        tvComment.text = if (!comment.isNullOrBlank())
+            comment
+        else
+            ctx.getString(R.string.no_comment_available)
+
+        if (!imageUrl.isNullOrBlank()) {
+            btnOpenImage.visibility = View.VISIBLE
+            btnOpenImage.setOnClickListener {
+                val i = Intent(ctx, FullscreenImageActivity::class.java)
+                i.putExtra("imageUrl", imageUrl)
+                startActivity(i)
+            }
+        } else {
+            btnOpenImage.visibility = View.GONE
+        }
+
+        AlertDialog.Builder(ctx)
+            .setView(v)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 }

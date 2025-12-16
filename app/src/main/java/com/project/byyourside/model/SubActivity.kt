@@ -1,4 +1,4 @@
-package com.project.byyourside.ui.subtasks
+package com.project.byyourside.model
 
 import com.google.firebase.Timestamp
 
@@ -16,5 +16,7 @@ data class SubActivity(
     val groupSize: Int? = null,
     val caregiverComment: String? = null,
     val caregiverCommentImageUrl: String? = null,
+    val userComment: String? = null,
+    val userCommentImageUrl:String? = null,
     val activityIdRef: String? = null
 )

@@ -26,7 +26,7 @@ class HomeCaregiver: BaseHomeActivity(){
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
 
-    private val PREFS_NAME = "CaregiverProgress"
+    private val PREFS_NAME = "UserProgress"
 
 
     override fun setupSpecificViews() {
@@ -75,7 +75,7 @@ class HomeCaregiver: BaseHomeActivity(){
                 }
             }
             .addOnFailureListener {
-                Log.e("HomeCaregiver", "Errore sync gamification", it)
+                Log.e("HomeCaregiver", "Errore sync", it)
             }
     }
 

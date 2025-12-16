@@ -227,7 +227,6 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         val emailText = headerView.findViewById<TextView>(R.id.textViewEmail)
         val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
 
-        // Fallback immediato: usa l'eventuale scelta locale (se presente)
         val sharedPreferences = getSharedPreferences("UserProgress", MODE_PRIVATE)
         val selectedImageRes = sharedPreferences.getInt("selectedProfileImage",
             R.drawable.person_circle

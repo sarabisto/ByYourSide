@@ -181,23 +181,44 @@ async function sendActivityUpdateNotification(beforeData, afterData, activityId)
       return;
     }
 
-    // Escludi cambiamenti minori
-    const excludedFields = ['lastUpdated', 'updatedAt', 'timestamp'];
-    const meaningfulChanges = relevantChanges.fields.filter(change => 
-      !excludedFields.includes(change.field)
+    const isCompletionEvent = relevantChanges.fields.some(
+      change => change.field === 'isCompleted' && change.after === true
     );
 
-    if (meaningfulChanges.length === 0) {
-      console.log("Solo cambiamenti minori, notifica non necessaria");
-      return;
+    let recipientId;
+    let notificationTitle;
+    let notificationBody;
+    let notificationType;
+
+    if (isCompletionEvent) {
+      console.log("✅ Attività completata: preparo notifica per Caregiver");
+      recipientId = afterData.caregiverId;
+      notificationTitle = "Attività Completata";
+      notificationType = "ACTIVITY_COMPLETED";
+
+      const userSenderSnapshot = await admin.firestore()
+        .collection("users")
+        .where("email", "==", afterData.userId)
+        .get();
+
+      let userName = "Utente";
+      if (!userSenderSnapshot.empty) {
+        const uData = userSenderSnapshot.docs[0].data();
+        userName = `${uData.name || ""} ${uData.surname || ""}`.trim() || afterData.userId;
+      }
+
+      notificationBody = `L'attività "${afterData.title}" è stata completata da: ${userName}`;
+    }
+    else{
+      console.log("✅ Attività modificata: preparo notifica per Utente");
+      recipientId = afterData.userId;
+      notificationTitle = "Attività Aggiornata";
+      notificationType = "ACTIVITY_UPDATED";
+      notificationBody = generateActivityUpdateMessage(afterData.title, relevantChanges);
     }
 
-    const recipientId = afterData.userId;
-    const caregiverId = afterData.caregiverId || "caregiver";
-
-    console.log(`Attività modificata da ${caregiverId} per ${recipientId}`);
-
-    // Recupera i dati del destinatario (utente)
+    console.log(`Invio a: ${recipientId} | Messaggio: ${notificationBody}`);
+    // Recupera i dati del destinatario
     const userSnapshot = await admin.firestore()
       .collection("users")
       .where("email", "==", recipientId)
@@ -219,25 +240,17 @@ async function sendActivityUpdateNotification(beforeData, afterData, activityId)
       return;
     }
 
-    // Prepara il messaggio in base ai cambiamenti
-    const notificationContent = generateActivityUpdateMessage(
-      afterData.title, 
-      relevantChanges
-    );
-
-    console.log("Contenuto notifica:", notificationContent);
-
     // Prepara il payload della notifica
     const payload = {
       notification: {
-        title: "Attività Aggiornata",
-        body: notificationContent,
+        title: notificationTitle,
+        body: notificationBody,
       },
       data: {
         activityId: activityId,
-        type: "ACTIVITY_UPDATED",
-        title: "Attività Aggiornata",
-        body: notificationContent,
+        type: notificationType,
+        title: notificationTitle,
+        body: notificationBody,
         changes: JSON.stringify(relevantChanges)
       },
       android: {
@@ -249,25 +262,11 @@ async function sendActivityUpdateNotification(beforeData, afterData, activityId)
     // Invia la notifica
     const response = await admin.messaging().send(payload);
     console.log("✅ Notifica modifica attività inviata con successo:", response);
-
-    // Marca come notificata
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    await admin.firestore()
-      .collection("activities")
-      .doc(activityId)
-      .update({
-        lastUpdateNotificationSent: true
-      });
-
-    console.log("Attività marcata come notificata");
-
     return response;
 
   } catch (error) {
     console.error("❌ Errore nell'invio della notifica modifica attività:", error);
     
-    // Log dettagliato dell'errore
     if (error.errorInfo) {
       console.error("Dettaglio errore FCM:", error.errorInfo);
     }
@@ -856,7 +855,7 @@ function checkRelevantActivityChanges(beforeData, afterData) {
     fields: []
   };
 
-  const relevantFields = ['title'];
+  const relevantFields = ['title','isCompleted'];
 
   relevantFields.forEach(field => {
     if (beforeData[field] !== afterData[field]) {
@@ -873,6 +872,12 @@ function checkRelevantActivityChanges(beforeData, afterData) {
 }
 
 function generateActivityUpdateMessage(activityTitle, changes) {
+  
+  const titleChange = changes.fields.find(change => change.field === 'title');
+  if (titleChange) {
+    return `L'attività è stata rinominata da "${titleChange.before}" a "${titleChange.after}"`;
+  }
+
   if (changes.fields.length === 0) {
     return `L'attività "${activityTitle}" è stata aggiornata`;
   }
@@ -880,8 +885,6 @@ function generateActivityUpdateMessage(activityTitle, changes) {
   const fieldMessages = {
     'title': 'titolo',
     'description': 'descrizione', 
-    'scheduledDate': 'data di scadenza',
-    'priority': 'priorità',
     'isCompleted': 'stato completamento'
   };
 
@@ -902,7 +905,7 @@ function checkRelevantSubtaskChanges(beforeData, afterData) {
     fields: []
   };
 
-  const relevantFields = ['description','userComment', 'isCompleted','caregiverComment'];
+  const relevantFields = ['description','userComment','caregiverComment'];
 
   relevantFields.forEach(field => {
     if (beforeData[field] !== afterData[field]) {
@@ -920,18 +923,11 @@ function checkRelevantSubtaskChanges(beforeData, afterData) {
 
   function generateSubtaskUpdateMessage(subtaskDescription, changes) {
   const baseMessage = `La sotto-attività "${subtaskDescription}"`;
-
-  // Controlla se tra i cambiamenti c'è isCompleted
-  const hasCompletionChange = changes.fields.some(f => f.field === 'isCompleted');
+  
+  
+  const descriptionChange = changes.fields.find(change => change.field === 'description');
   const hasCommentChange = changes.fields.some(f => f.field === 'userComment');
   const hasCaregiverCommentChange = changes.fields.some(f => f.field === 'caregiverComment');
-  
-  if (hasCompletionChange) {
-    const completedChange = changes.fields.find(f => f.field === 'isCompleted');
-    return completedChange.after ? 
-      `${baseMessage} è stata completata` : 
-      `${baseMessage} è stata riattivata`;
-  }
 
   if (hasCommentChange) {
     const commentChange = changes.fields.find(f => f.field === 'userComment');
@@ -942,6 +938,11 @@ function checkRelevantSubtaskChanges(beforeData, afterData) {
     const caregiverCommentChange = changes.fields.find(f => f.field === 'caregiverComment');
     return `${baseMessage} ha un nuovo commento dal caregiver: "${caregiverCommentChange.after}"`;
   }
+
+  if (descriptionChange) {
+    return `La sotto-attività è stata rinominata da "${descriptionChange.before}" a "${descriptionChange.after}"`;
+  }
+
 
   return `${baseMessage} è stata aggiornata`;
 }

@@ -39,6 +39,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         when (notificationType) {
             "CHAT_MESSAGE" -> handleChatNotification(remoteMessage)
             "ACTIVITY_UPDATED" -> handleActivityUpdatedNotification(remoteMessage)
+            "ACTIVITY_COMPLETED" -> handleActivityCompletedNotification(remoteMessage)
             "SUBTASK_UPDATED" -> handleSubtaskUpdatedNotification(remoteMessage)
             "ACTIVITY_DELETED" -> handleActivityDeletedNotification(remoteMessage)
             "SUBTASK_DELETED" -> handleSubtaskDeletedNotification(remoteMessage)
@@ -46,6 +47,29 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             "SUBTASK_CAREGIVER_COMMENT" -> handleSubtaskCommentCaregiverNotification(remoteMessage)
             else -> handleActivityNotification(remoteMessage)
         }
+    }
+
+    private fun handleActivityCompletedNotification(remoteMessage: RemoteMessage) {
+        Log.d("FCM_DEBUG", "Gestione notifica ATTIVITÀ COMPLETATA")
+
+        val title = remoteMessage.notification?.title
+            ?: remoteMessage.data["title"]
+            ?: "Attività Completata"
+
+        val body = remoteMessage.notification?.body
+            ?: remoteMessage.data["body"]
+            ?: "Un'attività è stata completa"
+
+        val intent = Intent(this, HomeCaregiver::class.java)
+
+        showNotification(
+            title = title,
+            body = body,
+            channelId = CHANNEL_ID_ACTIVITIES,
+            notificationId = System.currentTimeMillis().toInt(),
+            pendingIntent = createPendingIntent(intent),
+            smallIcon = R.drawable.ic_activity
+        )
     }
 
     private fun handleSubtaskCommentUserNotification(remoteMessage: RemoteMessage) {

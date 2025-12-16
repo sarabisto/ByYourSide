@@ -22,12 +22,14 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.project.byyourside.ui.subtasks.LocationConfirmActivity
 import com.project.byyourside.R
 import com.project.byyourside.ui.activities.detail.FullscreenImageActivity
-import com.project.byyourside.ui.subtasks.SubActivity
+import com.project.byyourside.model.SubActivity
 
 class SubtaskAdapter(
     private val context: Context,
+    private val isUser: Boolean,
     private val onSubtaskStatusChanged: () -> Unit,
     private val requestLocationPermission: () -> Unit,
+    private val onCommentClick: (String, String?) -> Unit,
     private val locationConfirmLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 ) : RecyclerView.Adapter<SubtaskAdapter.SubtaskViewHolder>() {
 
@@ -76,7 +78,7 @@ class SubtaskAdapter(
             holder.checkbox?.isEnabled = false
             holder.itemView.alpha = if (subtask.isCompleted) 0.7f else 1.0f
         } else {
-            // Utente: logica di prima
+            // Utente
             if (subtask.isCompleted) {
                 holder.checkbox?.isEnabled = false
                 holder.itemView.alpha = 0.7f
@@ -131,57 +133,28 @@ class SubtaskAdapter(
         holder.locationIcon.visibility = if (subtask.requireLocation) View.VISIBLE else View.GONE
 
         // icona commento caregiver (solo lettura, ma cliccabile per chiunque)
-        val hasCaregiverComment =
-            !subtask.caregiverComment.isNullOrBlank() ||
-                    !subtask.caregiverCommentImageUrl.isNullOrBlank()
+        val commentText: String?
+        val commentImage: String?
+        if(isUser) {
+            commentText = subtask.caregiverComment
+            commentImage = subtask.caregiverCommentImageUrl
+        }else {
+            commentText = subtask.userComment
+            commentImage = subtask.userCommentImageUrl
+        }
 
-        holder.subtaskCommentIcon.visibility = if (hasCaregiverComment) View.VISIBLE else View.GONE
-        holder.subtaskCommentIcon.setOnClickListener {
-            showCaregiverCommentDialog(
-                anchor = holder.itemView,
-                title = subtask.title,
-                comment = subtask.caregiverComment,
-                imageUrl = subtask.caregiverCommentImageUrl
-            )
+        if (!commentText.isNullOrBlank() || !commentImage.isNullOrBlank()) {
+            holder.subtaskCommentIcon.visibility = View.VISIBLE
+            holder.subtaskCommentIcon.setOnClickListener {
+                onCommentClick(commentText ?: "", commentImage)
+            }
+        } else {
+            holder.subtaskCommentIcon.visibility = View.GONE
         }
     }
 
     // ---------- Dialog SOLO LETTURA per commento caregiver ----------
-    private fun showCaregiverCommentDialog(
-        anchor: View,
-        title: String,
-        comment: String?,
-        imageUrl: String?
-    ) {
-        val ctx = anchor.context
-        val v = LayoutInflater.from(ctx).inflate(R.layout.dialog_view_comment, null)
 
-        val tvTitle = v.findViewById<TextView>(R.id.tvDialogTitle)
-        val tvComment = v.findViewById<TextView>(R.id.tvDialogComment)
-        val btnOpenImage = v.findViewById<Button>(R.id.btnOpenImage)
-
-        tvTitle.text = ctx.getString(R.string.caregiver_comment_title)
-        tvComment.text = if (!comment.isNullOrBlank())
-            comment
-        else
-            ctx.getString(R.string.no_comment_available)
-
-        if (!imageUrl.isNullOrBlank()) {
-            btnOpenImage.visibility = View.VISIBLE
-            btnOpenImage.setOnClickListener {
-                val i = Intent(ctx, FullscreenImageActivity::class.java)
-                i.putExtra("imageUrl", imageUrl)
-                ctx.startActivity(i)
-            }
-        } else {
-            btnOpenImage.visibility = View.GONE
-        }
-
-        AlertDialog.Builder(ctx)
-            .setView(v)
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
-    }
 
     // ---------- Utility esistenti ----------
     private fun isSubtaskEnabled(subtask: SubActivity): Boolean {

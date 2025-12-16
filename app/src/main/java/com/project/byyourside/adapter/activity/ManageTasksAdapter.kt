@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.project.byyourside.R
 import com.project.byyourside.model.Activity
 import com.project.byyourside.ui.activities.manage.ActivityWithSubs
-import com.project.byyourside.ui.subtasks.SubActivity
+import com.project.byyourside.model.SubActivity
 
 class ManageTasksAdapter(
     private val onEditActivity: (Activity) -> Unit,
