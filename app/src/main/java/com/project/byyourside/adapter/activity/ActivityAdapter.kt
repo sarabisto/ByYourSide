@@ -6,12 +6,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import com.project.byyourside.R
 import com.project.byyourside.model.Activity
 import com.project.byyourside.ui.activities.detail.FullscreenImageActivity
@@ -33,6 +35,8 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
         val completionCheckbox: CheckBox = view.findViewById(R.id.activityCompletionCheckbox)
         val imageIcon: ImageView = view.findViewById(R.id.activityImageIcon)
         val commentBubble: ImageView = view.findViewById(R.id.commentBubbleIcon)
+        val caregiverActions: LinearLayout = view.findViewById(R.id.layoutCaregiverActions)
+        val btnRateAct: MaterialButton = view.findViewById(R.id.btnRateAct)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActivityViewHolder {
@@ -87,6 +91,19 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
             holder.completionCheckbox.isChecked = activity.isCompleted
         }else{
             holder.completionCheckbox.visibility = View.GONE
+        }
+        val alreadyRated = (activity.caregiverRating ?: 0) > 0
+
+        if (!isUser && activity.isCompleted && !alreadyRated) {
+            holder.caregiverActions.visibility = View.VISIBLE
+
+            holder.btnRateAct.setOnClickListener {
+                showRateActivityDialog(
+                    holder.itemView.context as AppCompatActivity, activity, position
+                )
+            }
+        } else {
+            holder.caregiverActions.visibility = View.GONE
         }
 
         val canOpen = if(isUser){
@@ -166,5 +183,62 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
             .setView(v)
             .setPositiveButton(android.R.string.ok, null)
             .show()
+    }
+
+    private fun showRateActivityDialog(
+        host: AppCompatActivity,
+        activity: Activity,
+        position: Int
+
+    ) {
+        val v = LayoutInflater.from(host)
+            .inflate(R.layout.dialog_rate_activity, null)
+
+        val ratingBar = v.findViewById<android.widget.RatingBar>(R.id.ratingBar)
+        val etComment = v.findViewById<android.widget.EditText>(R.id.etComment)
+
+        ratingBar.rating = (activity.caregiverRating ?: 0).toFloat()
+        etComment.setText(activity.caregiverActivityComment ?: "")
+
+        val dialog = AlertDialog.Builder(host)
+            .setView(v)
+            .create()
+
+        v.findViewById<android.widget.Button>(R.id.btnSubmit).setOnClickListener {
+            val rating = ratingBar.rating.toInt()
+            val comment = etComment.text.toString().trim()
+
+            if (rating == 0) {
+                Toast.makeText(host, host.getString(R.string.insert_rating), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                .collection("activities")
+                .document(activity.id)
+                .update(
+                    mapOf(
+                        "caregiverRating" to rating,
+                        "caregiverActivityComment" to comment
+                    )
+                )
+                .addOnSuccessListener {
+                    Toast.makeText(host, host.getString(R.string.rating_saved), Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+
+                    val updatedList = activities.toMutableList()
+                    updatedList[position] = updatedList[position].copy(
+                        caregiverRating = rating,
+                        caregiverActivityComment = comment
+                    )
+                    activities = updatedList
+                    notifyItemChanged(position)
+                }
+                .addOnFailureListener {
+                    Toast.makeText(host, host.getString(R.string.error_saving), Toast.LENGTH_SHORT).show()
+                }
+        }
+
+        dialog.show()
     }
 }

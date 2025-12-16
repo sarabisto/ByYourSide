@@ -2,6 +2,7 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/activityContainer"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -30,6 +31,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold"
                 tools:text="Titolo Attività" />
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -40,8 +42,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:paddingEnd="10dp"
                     android:paddingStart="0dp"
+                    android:paddingEnd="10dp"
                     android:textSize="13sp"
                     android:textColor="@android:color/darker_gray"
                     tools:text="Inizio: 14:30" />
@@ -54,10 +56,9 @@
                     android:textSize="13sp"
                     android:textColor="@android:color/darker_gray"
                     tools:text="Data: 1/1/2025"
-                    android:visibility="gone"/>
-
-
+                    android:visibility="gone" />
             </LinearLayout>
+
             <TextView
                 android:id="@+id/tvDescription"
                 android:layout_width="match_parent"
@@ -71,9 +72,9 @@
             android:id="@+id/activityImageIcon"
             android:layout_width="24dp"
             android:layout_height="24dp"
+            android:layout_marginEnd="8dp"
             android:src="@drawable/image_icon"
             android:visibility="gone"
-            android:layout_marginEnd="8dp"
             android:contentDescription="@string/imageVisualize"
             android:layout_gravity="center_vertical" />
 
@@ -90,10 +91,39 @@
             android:id="@+id/activityCompletionCheckbox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
             android:focusable="false"
             android:focusableInTouchMode="false"
-            android:clickable="false"
-            android:layout_marginStart="4dp" />
+            android:clickable="false" />
+    </LinearLayout>
+
+    <!-- spazio tra contenuto e bottoni -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="10dp" />
+
+    <!-- BOTTONI CAREGIVER: centrati, stessa riga -->
+    <LinearLayout
+        android:id="@+id/layoutCaregiverActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRateAct"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:minWidth="0dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:text="@string/rate"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/darkBrown"
+            app:cornerRadius="24dp" />
     </LinearLayout>
 
     <View

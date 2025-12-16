@@ -49,6 +49,7 @@ class HomeUser : BaseHomeActivity() {
             val intent = Intent(this, UserStatusActivitiesActivity::class.java)
             intent.putExtra("email", currentUserEmail)
             intent.putExtra("status", "completed")
+            intent.putExtra("isUser", true)
             startActivity(intent)
         }
 
@@ -57,6 +58,7 @@ class HomeUser : BaseHomeActivity() {
             val intent = Intent(this, UserStatusActivitiesActivity::class.java)
             intent.putExtra("email", currentUserEmail)
             intent.putExtra("status", "overdue")
+            intent.putExtra("isUser", true)
             startActivity(intent)
         }
     }

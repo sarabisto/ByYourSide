@@ -13,5 +13,7 @@ data class Activity(
     val durationMs: Long? = null,
     val caregiverComment: String? = null,
     val caregiverCommentImageUrl: String? = null,
-    val scheduledDate: String? = null
+    val scheduledDate: String? = null,
+    val caregiverRating: Int? = null,
+    val caregiverActivityComment: String? = null,
 )
