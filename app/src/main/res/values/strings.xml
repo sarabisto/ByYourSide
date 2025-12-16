@@ -372,5 +372,9 @@
     <string name="err_loading_generic">Errore durante il caricamento.</string>
     <string name="err_no_user_selected">Nessun utente selezionato.</string>
     <string name="err_loading_user_activities">Errore caricamento attività.</string>
+    <string name="rate">Valuta</string>
+    <string name="rating_saved">Valutazione salvata</string>
+    <string name="error_saving">Errore nel salvataggio</string>
+    <string name="insert_rating">Inserisci una valutazione</string>
 </resources>
 

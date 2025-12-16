@@ -47,7 +47,8 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
         tvEmptyStatus = findViewById(R.id.tvEmptyStatus)
         recyclerStatus = findViewById(R.id.recyclerStatus)
 
-        adapter = ActivityAdapter(isUser = false)
+        val isUserView = intent.getBooleanExtra("isUser", false) // default caregiver
+        adapter = ActivityAdapter(isUser = isUserView)
         recyclerStatus.layoutManager = LinearLayoutManager(this)
         recyclerStatus.adapter = adapter
 
@@ -162,7 +163,9 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                                     startTime =  doc.getString("startTime"),
                                     scheduledDate = doc.getString("scheduledDate"),
                                     caregiverComment = doc.getString("caregiverComment"),
-                                    caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
+                                    caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl"),
+                                    caregiverRating = (doc.getLong("caregiverRating") ?: 0L).toInt(),
+                                    caregiverActivityComment = doc.getString("caregiverActivityComment")
                                 )
                             }.sortedWith(compareByDescending<Activity> { activity ->
                                 // Ordina per DATA

@@ -373,6 +373,10 @@
     <string name="err_loading_generic">Error while loading.</string>
     <string name="err_no_user_selected">No user selected.</string>
     <string name="err_loading_user_activities">Error loading activities.</string>
+    <string name="rate">Rate</string>
+    <string name="rating_saved">Rating saved</string>
+    <string name="error_saving">Error while saving</string>
+    <string name="insert_rating">Insert rating</string>
 
 
 </resources>
