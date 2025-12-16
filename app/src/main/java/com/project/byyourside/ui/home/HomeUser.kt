@@ -29,8 +29,6 @@ class HomeUser : BaseHomeActivity() {
     private lateinit var dayAdapter: DayAdapter
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
-    private val PREFS_NAME = "UserProgress"
-
     private val currentUserEmail get() = auth.currentUser?.email ?: ""
 
     override fun getLayoutResource(): Int = R.layout.activity_home_user
@@ -42,7 +40,6 @@ class HomeUser : BaseHomeActivity() {
         setupDaysRecyclerView()
         setupCalendar()
         showSetAlarmsMenuItem(true)
-        syncUserDataToPreferences()
 
         // Apertura schermata "Completate"
         findViewById<View>(R.id.btnOpenCompleted).setOnClickListener {
@@ -207,36 +204,5 @@ class HomeUser : BaseHomeActivity() {
     override fun onDestroy() {
         super.onDestroy()
         activityListener?.remove()
-    }
-
-    private fun syncUserDataToPreferences() {
-        val currentEmail = auth.currentUser?.email ?: return
-
-        db.collection("users")
-            .whereEqualTo("email", currentEmail)
-            .limit(1)
-            .get()
-            .addOnSuccessListener { qs ->
-                val doc = qs.documents.firstOrNull()
-                if (doc != null) {
-                    val completedActivities = doc.getLong("completedActivities")?.toInt() ?: 0
-                    val dayCount = doc.getLong("day_count")?.toInt() ?: 0
-                    val name = doc.getString("name") ?: ""
-                    val surname = doc.getString("surname") ?: ""
-                    val completeName = getString(R.string.full_name_format,name,surname)
-
-                    getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit {
-                        putInt("completedActivities", completedActivities)
-                        putInt("day_count", dayCount)
-                        putString("completeName",completeName)
-                        putBoolean("isUser",true)
-                    }
-
-                    Log.d("HomeUser", "Dati gamification aggiornati: Attività=$completedActivities, Giorni=$dayCount")
-                }
-            }
-            .addOnFailureListener {
-                Log.e("HomeUser", "Errore sync gamification", it)
-            }
     }
 }

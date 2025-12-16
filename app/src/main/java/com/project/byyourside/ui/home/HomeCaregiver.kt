@@ -26,14 +26,10 @@ class HomeCaregiver: BaseHomeActivity(){
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
 
-    private val PREFS_NAME = "UserProgress"
-
-
     override fun setupSpecificViews() {
         showSetAlarmsMenuItem(false)
         setupAddActivity()
         setupCardUsers()
-        syncUserDataToPreferences()
     }
 
     private fun setupAddActivity(){
@@ -51,32 +47,6 @@ class HomeCaregiver: BaseHomeActivity(){
         if (caregiverEmail != null) {
             loadUsers(caregiverEmail)
         }
-    }
-
-    private fun syncUserDataToPreferences() {
-        val currentEmail = auth.currentUser?.email ?: return
-
-        db.collection("users")
-            .whereEqualTo("email", currentEmail)
-            .limit(1)
-            .get()
-            .addOnSuccessListener { qs ->
-                val doc = qs.documents.firstOrNull()
-                if (doc != null) {
-                    val name = doc.getString("name") ?: ""
-                    val surname = doc.getString("surname") ?: ""
-                    val completeName = getString(R.string.full_name_format,name,surname)
-
-                    getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit {
-                        putString("completeName",completeName)
-                        putBoolean("isUser",false)
-                    }
-
-                }
-            }
-            .addOnFailureListener {
-                Log.e("HomeCaregiver", "Errore sync", it)
-            }
     }
 
     private fun loadUsers(caregiverEmail: String) {

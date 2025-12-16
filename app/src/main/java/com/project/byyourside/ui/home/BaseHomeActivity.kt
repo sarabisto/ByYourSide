@@ -28,7 +28,6 @@ import com.project.byyourside.ui.auth.Login
 import com.project.byyourside.ui.notifications.NotificationsActivity
 import com.project.byyourside.util.ProfileIcons
 import com.project.byyourside.R
-import com.project.byyourside.ui.activities.manage.ManageTasksActivity
 import com.project.byyourside.ui.search.SearchCaregiverActivity
 import com.project.byyourside.ui.search.SearchUserActivity
 import com.project.byyourside.ui.search.SelezionaUtenteActivity
@@ -60,6 +59,7 @@ abstract class BaseHomeActivity : AppCompatActivity() {
     // Constants
     companion object {
         private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 1001
+        private const val PREFS_NAME = "UserProgress"
         private const val TAG = "BaseHomeActivity"
     }
 
@@ -199,23 +199,55 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun refreshHeaderProfileIcon() {
-        val headerView = navigationView.getHeaderView(0)
-        val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
+    private fun syncUserData() {
+        val userEmail = currentUserEmail
+        if (userEmail.isEmpty()) return
 
-        // fallback locale immediato (opzionale)
-        val sp = getSharedPreferences("UserProgress", MODE_PRIVATE)
-        val localRes = sp.getInt("selectedProfileImage", R.drawable.person_circle)
-        profileImageView.setImageResource(localRes)
-
-        // ricarico da Firestore la chiave aggiornata
         db.collection("users")
-            .whereEqualTo("email", currentUserEmail)
+            .whereEqualTo("email", userEmail)
+            .limit(1)
             .get()
             .addOnSuccessListener { res ->
                 val doc = res.documents.firstOrNull() ?: return@addOnSuccessListener
+
+                // 1. Aggiornamento UI (Icona)
                 val key = doc.getString("profileImageKey")
+                val headerView = navigationView.getHeaderView(0)
+                val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
                 profileImageView.setImageResource(ProfileIcons.fromKey(key))
+
+                // 2. Aggiornamento SharedPreferences (Dati utente e Gamification)
+                val name = doc.getString("name") ?: ""
+                val surname = doc.getString("surname") ?: ""
+                val completeName = getString(R.string.full_name_format, name, surname)
+                val type = doc.getString("userType") ?: "User"
+
+                // Edit SharedPreferences
+                val editor = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                editor.putString("completeName", completeName)
+
+                if (type == "User") {
+                    val completedActivities = doc.getLong("completedActivities")?.toInt() ?: 0
+                    val dayCount = doc.getLong("day_count")?.toInt() ?: 0
+
+                    editor.putInt("completedActivities", completedActivities)
+                    editor.putInt("day_count", dayCount)
+                    editor.putBoolean("isUser", true)
+
+                    Log.d(TAG, "Sync User: Activities=$completedActivities, Days=$dayCount")
+                } else {
+                    editor.putBoolean("isUser", false)
+                    Log.d(TAG, "Sync Caregiver: $completeName")
+                }
+
+                // Salva anche l'immagine selezionata localmente per fallback futuri
+                val iconRes = ProfileIcons.fromKey(key)
+                editor.putInt("selectedProfileImage", iconRes)
+
+                editor.apply()
+            }
+            .addOnFailureListener { e ->
+                Log.e(TAG, "Errore syncUserData: ${e.message}")
             }
     }
 
@@ -580,6 +612,6 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         forceTokenRefreshOrLogout()
         updateUnreadBadge()
         updateNotificationBadge()
-        refreshHeaderProfileIcon()
+        syncUserData()
     }
 }
