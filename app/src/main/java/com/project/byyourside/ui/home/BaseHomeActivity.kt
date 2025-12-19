@@ -31,6 +31,7 @@ import com.project.byyourside.R
 import com.project.byyourside.ui.search.SearchCaregiverActivity
 import com.project.byyourside.ui.search.SearchUserActivity
 import com.project.byyourside.ui.search.SelezionaUtenteActivity
+import androidx.core.content.edit
 
 abstract class BaseHomeActivity : AppCompatActivity() {
 
@@ -223,28 +224,28 @@ abstract class BaseHomeActivity : AppCompatActivity() {
                 val type = doc.getString("userType") ?: "User"
 
                 // Edit SharedPreferences
-                val editor = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
-                editor.putString("completeName", completeName)
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit {
+                    putString("completeName", completeName)
 
-                if (type == "User") {
-                    val completedActivities = doc.getLong("completedActivities")?.toInt() ?: 0
-                    val dayCount = doc.getLong("day_count")?.toInt() ?: 0
+                    if (type == "User") {
+                        val completedActivities = doc.getLong("completedActivities")?.toInt() ?: 0
+                        val dayCount = doc.getLong("day_count")?.toInt() ?: 0
 
-                    editor.putInt("completedActivities", completedActivities)
-                    editor.putInt("day_count", dayCount)
-                    editor.putBoolean("isUser", true)
+                        putInt("completedActivities", completedActivities)
+                        putInt("day_count", dayCount)
+                        putBoolean("isUser", true)
 
-                    Log.d(TAG, "Sync User: Activities=$completedActivities, Days=$dayCount")
-                } else {
-                    editor.putBoolean("isUser", false)
-                    Log.d(TAG, "Sync Caregiver: $completeName")
+                        Log.d(TAG, "Sync User: Activities=$completedActivities, Days=$dayCount")
+                    } else {
+                        putBoolean("isUser", false)
+                        Log.d(TAG, "Sync Caregiver: $completeName")
+                    }
+
+                    // Salva anche l'immagine selezionata localmente per fallback futuri
+                    val iconRes = ProfileIcons.fromKey(key)
+                    putInt("selectedProfileImage", iconRes)
+
                 }
-
-                // Salva anche l'immagine selezionata localmente per fallback futuri
-                val iconRes = ProfileIcons.fromKey(key)
-                editor.putInt("selectedProfileImage", iconRes)
-
-                editor.apply()
             }
             .addOnFailureListener { e ->
                 Log.e(TAG, "Errore syncUserData: ${e.message}")
@@ -260,10 +261,9 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
 
         val sharedPreferences = getSharedPreferences("UserProgress", MODE_PRIVATE)
-        val selectedImageRes = sharedPreferences.getInt("selectedProfileImage",
-            R.drawable.person_circle
-        )
-        profileImageView.setImageResource(selectedImageRes)
+        val savedImageKey = sharedPreferences.getString("selectedProfileImageKey", null)
+        val finalImageResId = ProfileIcons.fromKey(savedImageKey)
+        profileImageView.setImageResource(finalImageResId)
 
         val menu = navigationView.menu
         val searchMenuItem = menu.findItem(R.id.action_search)
@@ -338,7 +338,7 @@ abstract class BaseHomeActivity : AppCompatActivity() {
                                 }
                             }
                     }
-                    val bottomNav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(
+                    val bottomNav = findViewById<BottomNavigationView>(
                         R.id.bottom_navigation
                     )
                     bottomNav.menu.findItem(R.id.nav_rewards)?.title =

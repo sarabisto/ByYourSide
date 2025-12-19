@@ -126,8 +126,10 @@ class GamificationActivity : AppCompatActivity() {
     }
 
     private fun saveProfileIconSelection(position: Int) {
+        val key = iconKeys.getOrElse(position) { "user_icon1" }
+
         sharedPreferences.edit {
-            putInt("selectedProfileImage", iconImages[position])
+            putString("selectedProfileImageKey", key)
         }
 
         val currentEmail = auth.currentUser?.email ?: return

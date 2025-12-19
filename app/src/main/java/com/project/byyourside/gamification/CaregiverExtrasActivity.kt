@@ -105,13 +105,8 @@ class CaregiverExtrasActivity : AppCompatActivity() {
 
         // Gestione del Click allineata a GamificationActivity
         grid.setOnItemClickListener { _, _, position, _ ->
-            // Recupera la chiave stringa per Firestore
+
             val key = iconKeys[position]
-
-            // Recupera l'ID numerico locale per SharedPreferences (usando la posizione)
-            // Usa un fallback nel caso la lista non sia allineata
-            val localResId = iconImages.getOrElse(position) { R.drawable.person_circle }
-
             val email = auth.currentUser?.email ?: return@setOnItemClickListener
 
             db.collection("users").whereEqualTo("email", email).limit(1).get()
@@ -121,12 +116,9 @@ class CaregiverExtrasActivity : AppCompatActivity() {
                     // 1. Salva su Firestore (Chiave Stringa)
                     doc.reference.set(mapOf("profileImageKey" to key), SetOptions.merge())
                         .addOnSuccessListener {
-
-                            // 2. Salva su SharedPreferences (ID Numerico) come in Gamification
                             sharedPreferences.edit {
-                                putInt("selectedProfileImage", localResId)
+                                putString("selectedProfileImageKey", key)
                             }
-
                             Toast.makeText(this, getString(R.string.saving_ok), Toast.LENGTH_SHORT).show()
                         }
                         .addOnFailureListener {
