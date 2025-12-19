@@ -262,7 +262,7 @@
     <string name="ongoing_activities_title">Ongoing activities</string>
     <string name="to_start_activities_title">Activity to start</string>
     <string name="activity_date_format">Date: %1$s</string>
-    <string name="days_progress_format">Completed days: %1$d\\nNext Image: %2$d days</string>
+    <string name="days_progress_format">Completed days: %1$d\nNext Image: %2$d days</string>
     <string name="avg_completion_title">"Average activity completion time "</string>
     <string name="avg_completion_placeholder">No activities completed yet.</string>
     <string name="avg_completion_format_hm">%1$d h %2$d min</string>

@@ -64,7 +64,7 @@
     <string name="activity_achievement">120/150 attività completate</string>
     <string name="description_badge_gamification">Ogni attività completata è contata verso il raggiungimento del prossimo badge</string>
     <string name="profile_icon">Icone del profilo sbloccabili</string>
-    <string name="consecutive_days">9 / 15 giorni consecutivi</string>
+    <string name="consecutive_days">Giorni completati: %1$d\n Prossimo sblocco a: %2$d giorni</string>
     <string name="openCalendar">Apri calendario</string>
     <string name="dayActivity">Attività del giorno</string>
     <string name="caregiverSelection">Seleziona un caregiver</string>
