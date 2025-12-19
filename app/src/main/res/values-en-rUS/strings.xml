@@ -406,5 +406,39 @@
     <string name="friday_5">F</string>
     <string name="saturday_6">S</string>
     <string name="day_format">%1$s\n%2$s</string>
+    <!-- Notifications: titles -->
+    <string name="notif_title_new_assignment">New assignment</string>
+    <string name="notif_title_new_caregiver">New caregiver</string>
+    <string name="notif_title_activity_updated">Activity updated</string>
+    <string name="notif_title_subtask_updated">Subtask updated</string>
+    <string name="notif_title_subtask_deleted">Subtask deleted</string>
+    <string name="notif_title_activity_deleted">Activity deleted</string>
+    <string name="notif_title_activity_rated_prefix">Activity rated: %1$s</string>
+    <string name="notif_title_user_comment">Comment from user</string>
+    <string name="notif_title_caregiver_comment">Comment from caregiver</string>
+    <string name="notif_title_new_activity">New activity</string>
+    <string name="notif_title_activity_completed">Activity completed</string>
+    <string name="notif_body_user_added_caregiver">%1$s added you as their caregiver.</string>
+    <string name="notif_body_caregiver_is_now_yours">%1$s is now your caregiver.</string>
+    <string name="notif_body_activity_title_updated">The title has been updated to: '%1$s'.</string>
+    <string name="notif_body_subtask_desc_updated">Description updated: '%1$s'.</string>
+    <string name="notif_body_subtask_removed">The subtask '%1$s' has been removed.</string>
+    <string name="notif_body_activity_removed">The activity '%1$s' has been deleted.</string>
+    <string name="notif_body_rating_with_comment">Rating: %1$d/5. Comment: %2$s</string>
+    <string name="notif_body_rating_no_comment">You received a rating: %1$d/5.</string>
+    <string name="notif_body_commented_on">%1$s commented on: '%2$s'</string>
+    <string name="notif_body_new_activity_with_title">A new activity was assigned to you: '%1$s'.</string>
+    <string name="notif_body_new_activity_generic">A new activity was assigned to you.</string>
+    <string name="notif_body_activity_completed">%1$s completed the activity '%2$s'.</string>
+    <string name="notif_default_title">Notification</string>
+    <string name="notif_default_body">A new update is available.</string>
+    <string name="notif_generic_user">A user</string>
+    <string name="notif_generic_caregiver">A caregiver</string>
+    <string name="notif_generic_activity">An activity</string>
+    <string name="notif_generic_subtask">Subtask</string>
+    <string name="notif_generic_value_modified">modified value</string>
+    <string name="notif_generic_desc_modified">modified description</string>
+    <string name="notif_generic_user_name">User</string>
+    <string name="notif_generic_activity_name">Activity</string>
 
 </resources>

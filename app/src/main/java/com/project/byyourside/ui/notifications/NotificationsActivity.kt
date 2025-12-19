@@ -98,91 +98,121 @@ class NotificationsActivity : AppCompatActivity() {
     private fun generateNotificationContent(doc: DocumentSnapshot): Pair<String, String> {
         val type = doc.getString("type") ?: return Pair("", "")
 
-        // Funzione helper per evitare crash su stringhe null
         fun s(field: String, default: String = ""): String = doc.getString(field) ?: default
 
         return when (type) {
-            // --- DA SEARCH CAREGIVER / USER ACTIVITY ---
+
             "new_user" -> {
-                // Payload: userId, utente (nome)
-                val nomeUtente = s("utente", "Un utente")
-                Pair("Nuova Assegnazione", "$nomeUtente ti ha aggiunto come Caregiver.")
+                val nomeUtente = s("utente", getString(R.string.notif_generic_user))
+                Pair(
+                    getString(R.string.notif_title_new_assignment),
+                    getString(R.string.notif_body_user_added_caregiver, nomeUtente)
+                )
             }
+
             "new_caregiver" -> {
-                // Payload: userId, utente (nome)
-                val nomeCaregiver = s("utente", "Un caregiver")
-                Pair("Nuovo Caregiver", "$nomeCaregiver è ora il tuo Caregiver.")
+                val nomeCaregiver = s("utente", getString(R.string.notif_generic_caregiver))
+                Pair(
+                    getString(R.string.notif_title_new_caregiver),
+                    getString(R.string.notif_body_caregiver_is_now_yours, nomeCaregiver)
+                )
             }
 
-            // --- DA MANAGE TASKS ACTIVITY ---
             "activity_updated" -> {
-                // Payload: activityId, new (nuovo titolo/descrizione)
-                val nuovoValore = s("new", "valore modificato")
-                Pair("Attività Modificata", "Il titolo è stato aggiornato in: '$nuovoValore'.")
-            }
-            "subtask_updated" -> {
-                // Payload: activityId, new (nuova descrizione)
-                val nuovoValore = s("new", "descrizione modificata")
-                Pair("Subtask Modificato", "Descrizione aggiornata: '$nuovoValore'.")
-            }
-            "subtask_deleted" -> {
-                // Payload: subtask_titolo, activityId, subtaskId
-                val subTitle = s("subtask_titolo", "Subtask")
-                Pair("Subtask Eliminato", "Il subtask '$subTitle' è stato rimosso.")
-            }
-            "activity_deleted" -> {
-                // Payload: activityName, activityId
-                val actName = s("activityName", "Un'attività")
-                Pair("Attività Eliminata", "L'attività '$actName' è stata eliminata.")
+                val nuovoValore = s("new", getString(R.string.notif_generic_value_modified))
+                Pair(
+                    getString(R.string.notif_title_activity_updated),
+                    getString(R.string.notif_body_activity_title_updated, nuovoValore)
+                )
             }
 
-            // --- DA ACTIVITY ADAPTER (Rating) ---
-            "caregiver_activity_rating" -> { // Nota: nel tuo adapter hai usato questo type
-                // Payload: activity_titolo, caregiver_rating, caregiver_comment
-                val actTitle = s("activity_titolo", "Attività")
-                val rating = doc.getLong("caregiver_rating") ?: 0
+            "subtask_updated" -> {
+                val nuovoValore = s("new", getString(R.string.notif_generic_desc_modified))
+                Pair(
+                    getString(R.string.notif_title_subtask_updated),
+                    getString(R.string.notif_body_subtask_desc_updated, nuovoValore)
+                )
+            }
+
+            "subtask_deleted" -> {
+                val subTitle = s("subtask_titolo", getString(R.string.notif_generic_subtask))
+                Pair(
+                    getString(R.string.notif_title_subtask_deleted),
+                    getString(R.string.notif_body_subtask_removed, subTitle)
+                )
+            }
+
+            "activity_deleted" -> {
+                val actName = s("activityName", getString(R.string.notif_generic_activity))
+                Pair(
+                    getString(R.string.notif_title_activity_deleted),
+                    getString(R.string.notif_body_activity_removed, actName)
+                )
+            }
+
+            "caregiver_activity_rating" -> {
+                val actTitle = s("activity_titolo", getString(R.string.notif_generic_activity_name))
+                val rating = (doc.getLong("caregiver_rating") ?: 0).toInt()
                 val comment = s("caregiver_comment")
 
-                val bodyText = if (comment.isNotBlank())
-                    "Voto: $rating/5. Commento: $comment"
-                else
-                    "Valutazione ricevuta: $rating/5."
+                val bodyText = if (comment.isNotBlank()) {
+                    getString(R.string.notif_body_rating_with_comment, rating, comment)
+                } else {
+                    getString(R.string.notif_body_rating_no_comment, rating)
+                }
 
-                Pair("Attività Valutata: $actTitle", bodyText)
+                Pair(
+                    getString(R.string.notif_title_activity_rated_prefix, actTitle),
+                    bodyText
+                )
             }
 
-            // --- DA SUBTASK DIALOG FRAGMENT (Commenti) ---
             "user_subtask_comment", "caregiver_subtask_comment" -> {
-                // Payload: subTaskTitle (o subTasktitle), utente (nome chi scrive), activityId
+                val subTitle = (doc.getString("subtasktitle") ?: doc.getString("subTaskTitle"))
+                    ?: getString(R.string.notif_generic_subtask)
 
-                // Gestione discrepanza key nel SubtaskDialog (Title vs title)
-                val subTitle = doc.getString("subtasktitle")
-                val autore = s("utente", "Utente")
+                val autore = s("utente", getString(R.string.notif_generic_user_name))
 
-                val titoloNotifica = if (type == "user_subtask_comment") "Commento dall'Utente" else "Commento dal Caregiver"
+                val titoloNotifica = if (type == "user_subtask_comment") {
+                    getString(R.string.notif_title_user_comment)
+                } else {
+                    getString(R.string.notif_title_caregiver_comment)
+                }
 
-                Pair(titoloNotifica, "$autore ha commentato su: '$subTitle'")
+                Pair(
+                    titoloNotifica,
+                    getString(R.string.notif_body_commented_on, autore, subTitle)
+                )
             }
+
             "new_activity" -> {
                 val actTitle = s("activityTitle")
                 if (actTitle.isNotEmpty()) {
-                    Pair("Nuova Attività", "Ti è stata assegnata una nuova attività: '$actTitle'.")
+                    Pair(
+                        getString(R.string.notif_title_new_activity),
+                        getString(R.string.notif_body_new_activity_with_title, actTitle)
+                    )
                 } else {
-                    Pair("Nuova Attività", "Ti è stata assegnata una nuova attività.")
+                    Pair(
+                        getString(R.string.notif_title_new_activity),
+                        getString(R.string.notif_body_new_activity_generic)
+                    )
                 }
             }
-            "activity_completed" -> {
-                val actTitle = s("activityTitle", "Attività")
-                val utente = s("utente", "Utente")
 
-                Pair("Attività Completata", "$utente ha completato l'attività '$actTitle'.")
+            "activity_completed" -> {
+                val actTitle = s("activityTitle", getString(R.string.notif_generic_activity_name))
+                val utente = s("utente", getString(R.string.notif_generic_user_name))
+
+                Pair(
+                    getString(R.string.notif_title_activity_completed),
+                    getString(R.string.notif_body_activity_completed, utente, actTitle)
+                )
             }
 
-            // --- DEFAULT / FALLBACK ---
             else -> {
-                // Se ci sono vecchie notifiche con title/body espliciti
-                val staticTitle = doc.getString("title") ?: "Notifica"
-                val staticBody = doc.getString("body") ?: "Nuovo aggiornamento disponibile."
+                val staticTitle = doc.getString("title") ?: getString(R.string.notif_default_title)
+                val staticBody = doc.getString("body") ?: getString(R.string.notif_default_body)
                 Pair(staticTitle, staticBody)
             }
         }
