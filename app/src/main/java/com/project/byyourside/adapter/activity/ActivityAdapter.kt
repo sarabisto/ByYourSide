@@ -25,6 +25,7 @@ import java.util.Locale
 class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
 
     private var activities: List<Activity> = emptyList()
+    private var status: String = " "
 
     inner class ActivityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tvTitle)
@@ -37,6 +38,8 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
         val commentBubble: ImageView = view.findViewById(R.id.commentBubbleIcon)
         val caregiverActions: LinearLayout = view.findViewById(R.id.layoutCaregiverActions)
         val btnRateAct: MaterialButton = view.findViewById(R.id.btnRateAct)
+        val layoutRatingDisplay: LinearLayout = view.findViewById(R.id.layoutRatingDisplay)
+        val ratingBarDisplay: android.widget.RatingBar = view.findViewById(R.id.ratingBarDisplay)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActivityViewHolder {
@@ -49,14 +52,11 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
         val activity = activities[position]
         val context = holder.itemView.context
 
-        // Titolo e descrizione
         holder.title.text = activity.title
         holder.description.text = activity.description
         holder.time.text = context.getString(R.string.activity_time_format,activity.startTime)
-        if(!isUser){
-            holder.scheduledDate.visibility = View.VISIBLE
-            holder.scheduledDate.text = context.getString(R.string.activity_date_format,activity.scheduledDate)
-        }
+        holder.scheduledDate.visibility = View.VISIBLE
+        holder.scheduledDate.text = context.getString(R.string.activity_date_format,activity.scheduledDate)
         holder.separator.visibility = if (position == activities.size - 1) View.GONE else View.VISIBLE
 
         // Icona immagine attività (se presente)
@@ -71,26 +71,27 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
             holder.imageIcon.visibility = View.GONE
         }
 
-        // gestione commenti
-        val hasComment = !activity.caregiverComment.isNullOrBlank() ||
-                !activity.caregiverCommentImageUrl.isNullOrBlank()
-        holder.commentBubble.visibility = if (hasComment) View.VISIBLE else View.GONE
-        holder.commentBubble.setOnClickListener {
-            showCommentDialog(
-                hostActivity = holder.itemView.context as AppCompatActivity,
-                title = activity.title,
-                comment = activity.caregiverComment,
-                imageUrl = activity.caregiverCommentImageUrl
-            )
-        }
+        val rating = activity.caregiverRating ?: 0
 
-        if(isUser) {
+        if(isUser && status != "completed") {
             holder.completionCheckbox.isEnabled = false
             holder.completionCheckbox.buttonTintList =
                 ContextCompat.getColorStateList(holder.itemView.context, R.color.checkbox_tint)
             holder.completionCheckbox.isChecked = activity.isCompleted
         }else{
             holder.completionCheckbox.visibility = View.GONE
+            if(rating>0){
+                holder.layoutRatingDisplay.visibility = View.VISIBLE
+                holder.ratingBarDisplay.rating = rating.toFloat()
+                holder.layoutRatingDisplay.setOnClickListener {
+                    showCommentDialog(
+                        hostActivity = holder.itemView.context as AppCompatActivity,
+                        title = activity.title,
+                        comment = activity.caregiverActivityComment,
+                        imageUrl = null
+                    )
+                }
+            }
         }
         val alreadyRated = (activity.caregiverRating ?: 0) > 0
 
@@ -126,8 +127,9 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
 
     override fun getItemCount(): Int = activities.size
 
-    fun submitList(newActivities: List<Activity>) {
+    fun submitList(newActivities: List<Activity>, status: String) {
         activities = newActivities
+        this.status = status
         notifyDataSetChanged()
     }
 

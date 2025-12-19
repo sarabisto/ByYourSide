@@ -855,7 +855,7 @@ function checkRelevantActivityChanges(beforeData, afterData) {
     fields: []
   };
 
-  const relevantFields = ['title','isCompleted'];
+  const relevantFields = ['title','isCompleted','caregiverActivityComment','caregiverRating'];
 
   relevantFields.forEach(field => {
     if (beforeData[field] !== afterData[field]) {
@@ -876,6 +876,12 @@ function generateActivityUpdateMessage(activityTitle, changes) {
   const titleChange = changes.fields.find(change => change.field === 'title');
   if (titleChange) {
     return `L'attività è stata rinominata da "${titleChange.before}" a "${titleChange.after}"`;
+  }
+
+  const CaregiverCommentChange = changes.fields.find(change => change.field === 'caregiverActivityComment');
+  const CaregiverRatingChange = changes.fields.find(change => change.field === 'caregiverRating');
+  if (CaregiverCommentChange && CaregiverRatingChange) {
+    return `L'attività ha un nuovo commento dal caregiver: "${CaregiverCommentChange.after}" e una nuova valutazione: "${CaregiverRatingChange.after}"`;
   }
 
   if (changes.fields.length === 0) {

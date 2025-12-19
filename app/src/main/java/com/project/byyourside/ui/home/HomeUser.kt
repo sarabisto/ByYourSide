@@ -2,42 +2,49 @@ package com.project.byyourside.ui.home
 
 import android.app.DatePickerDialog
 import android.content.Intent
-import android.util.Log
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.View
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.edit
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.project.byyourside.R
+import com.project.byyourside.adapter.activity.ActivityAdapter
+import com.project.byyourside.model.Activity
+import com.project.byyourside.model.Day
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import com.google.firebase.firestore.ListenerRegistration
-import com.project.byyourside.model.Activity
-import com.project.byyourside.adapter.activity.ActivityAdapter
-import com.project.byyourside.model.Day
-import com.project.byyourside.adapter.home.DayAdapter
-import com.project.byyourside.R
 
 class HomeUser : BaseHomeActivity() {
 
     private lateinit var activityAdapter: ActivityAdapter
-    private lateinit var days: List<Day>
-    private lateinit var dayAdapter: DayAdapter
+
+    private lateinit var dayButtons: List<MaterialButton>
+    private lateinit var currentWeekDays: List<Day>
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private val currentUserEmail get() = auth.currentUser?.email ?: ""
-
-    override fun getLayoutResource(): Int = R.layout.activity_home_user
     private var activityListener: ListenerRegistration? = null
 
+    override fun getLayoutResource(): Int = R.layout.activity_home_user
 
     override fun setupSpecificViews() {
         setupActivitiesRecyclerView()
-        setupDaysRecyclerView()
+
+        // Inizializza i riferimenti ai bottoni
+        initDayButtons()
+
+        // Carica la settimana corrente
+        setupWeekView(Calendar.getInstance())
+
         setupCalendar()
         showSetAlarmsMenuItem(true)
 
@@ -50,7 +57,7 @@ class HomeUser : BaseHomeActivity() {
             startActivity(intent)
         }
 
-        // Apertura schermata "Arretrate" con il punto esclamativo (TextView tvOverdue)
+        // Apertura schermata "Arretrate"
         findViewById<TextView>(R.id.tvOverdue).setOnClickListener {
             val intent = Intent(this, UserStatusActivitiesActivity::class.java)
             intent.putExtra("email", currentUserEmail)
@@ -62,7 +69,7 @@ class HomeUser : BaseHomeActivity() {
 
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
-        activityAdapter = ActivityAdapter(isUser=true)
+        activityAdapter = ActivityAdapter(isUser = true)
 
         activitiesRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@HomeUser)
@@ -71,37 +78,80 @@ class HomeUser : BaseHomeActivity() {
         }
     }
 
-    private fun setupDaysRecyclerView() {
-        val daysRecyclerView = findViewById<RecyclerView>(R.id.daysRecyclerView)
-        daysRecyclerView.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+    private fun initDayButtons() {
+        // Creiamo una lista ordinata da Lunedì a Domenica
+        dayButtons = listOf(
+            findViewById(R.id.buttonMonday),
+            findViewById(R.id.buttonTuesday),
+            findViewById(R.id.buttonWednesday),
+            findViewById(R.id.buttonThursday),
+            findViewById(R.id.buttonFriday),
+            findViewById(R.id.buttonSaturday),
+            findViewById(R.id.buttonSunday)
+        )
+    }
 
-        val today = Calendar.getInstance()
-        days = generateCurrentWeekDays(today)
+    private fun setupWeekView(referenceDate: Calendar) {
+        // Genera i dati della settimana
+        currentWeekDays = generateCurrentWeekDays(referenceDate)
 
-        val selectedIndex = days.indexOfFirst { it.isSelected }
+        // Ciclo su i 7 giorni
+        for (i in dayButtons.indices) {
+            val button = dayButtons[i]
+            val dayData = currentWeekDays[i]
 
-        dayAdapter = DayAdapter(days) { selectedDayIndex ->
-            val selectedDate = days[selectedDayIndex].fullDate
-            updateActivitiesForDay(selectedDate)
+            // Aggiorna il testo del bottone (es. "L\n12")
+            // Nota: dayData.dayLetter è "L", dayData.dayNumber è "12"
+            button.text = "${dayData.dayLetter}\n${dayData.dayNumber}"
+
+            // Imposta il click listener
+            button.setOnClickListener {
+                selectDay(i)
+            }
         }
 
-        daysRecyclerView.adapter = dayAdapter
-
+        // Trova quale giorno è selezionato e aggiorna la grafica
+        val selectedIndex = currentWeekDays.indexOfFirst { it.isSelected }
         if (selectedIndex != -1) {
-            val selectedDate = days[selectedIndex].fullDate
-            updateActivitiesForDay(selectedDate)
+            selectDay(selectedIndex)
+        } else {
+            // Fallback al primo giorno se nulla è selezionato
+            selectDay(0)
         }
     }
 
-    private fun updateActivitiesForDay(schedulateDate: String) {
+    private fun selectDay(index: Int) {
+        // 1. Aggiorna la UI dei bottoni
+        for (i in dayButtons.indices) {
+            val button = dayButtons[i]
+            val isSelected = (i == index)
 
+            if (isSelected) {
+                // Stile SELEZIONATO (Sfondo scuro, testo bianco)
+                button.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.darkBrown)) // Assicurati di avere questo colore o usa Color.BLACK
+                button.setTextColor(Color.WHITE)
+                // Disabilita il click sul bottone già selezionato per evitare ricaricamenti inutili
+                button.isClickable = false
+            } else {
+                // Stile NON SELEZIONATO (Sfondo bianco, testo scuro)
+                button.backgroundTintList = ColorStateList.valueOf(Color.WHITE)
+                button.setTextColor(Color.BLACK) // O il tuo darkBrown
+                button.isClickable = true
+            }
+        }
+
+        // 2. Aggiorna le attività
+        val selectedDate = currentWeekDays[index].fullDate
+        updateActivitiesForDay(selectedDate)
+    }
+
+    private fun updateActivitiesForDay(schedulateDate: String) {
         activityListener?.remove()
 
         activityListener = db.collection("activities")
             .whereEqualTo("scheduledDate", schedulateDate)
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
-            .addSnapshotListener  { snapshot, error ->
+            .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     Toast.makeText(this, getString(R.string.err_load_activities), Toast.LENGTH_SHORT).show()
                     return@addSnapshotListener
@@ -120,7 +170,7 @@ class HomeUser : BaseHomeActivity() {
                     )
                 }?.sortedBy { it.startTime } ?: emptyList()
 
-                activityAdapter.submitList(activities)
+                activityAdapter.submitList(activities, "")
             }
     }
 
@@ -144,39 +194,32 @@ class HomeUser : BaseHomeActivity() {
             set(Calendar.MONTH, month - 1)
             set(Calendar.DAY_OF_MONTH, day)
         }
-
-        days = generateCurrentWeekDays(selectedCalendar)
-
-        val selectedDateStr =
-            SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedCalendar.time)
-        val selectedIndex = days.indexOfFirst { it.fullDate == selectedDateStr }
-
-        dayAdapter.updateDays(days)
-
-        if (selectedIndex != -1) {
-            dayAdapter.selectDay(selectedIndex)
-            updateActivitiesForDay(days[selectedIndex].fullDate)
-        } else {
-            dayAdapter.selectDay(0)
-            updateActivitiesForDay(days[0].fullDate)
-        }
+        // Ricostruisce la vista della settimana centrata sulla data selezionata
+        setupWeekView(selectedCalendar)
     }
 
     private fun generateCurrentWeekDays(referenceDate: Calendar = Calendar.getInstance()): List<Day> {
         val days = mutableListOf<Day>()
         val calendar = referenceDate.clone() as Calendar
 
+        // Imposta l'inizio della settimana a Lunedì
         calendar.firstDayOfWeek = Calendar.MONDAY
         val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
+
+        // Calcola l'offset per tornare al lunedì della settimana corrente
+        // Nota: Calendar.MONDAY è 2. Se oggi è Martedì (3), offset = 1.
         val offset = (dayOfWeek + 7 - Calendar.MONDAY) % 7
         calendar.add(Calendar.DAY_OF_MONTH, -offset)
 
-        val selectedDay = referenceDate.get(Calendar.DAY_OF_MONTH)
-        val selectedMonth = referenceDate.get(Calendar.MONTH)
-        val selectedYear = referenceDate.get(Calendar.YEAR)
+        // Salviamo i dati della data di riferimento per capire quale selezionare
+        val refDay = referenceDate.get(Calendar.DAY_OF_MONTH)
+        val refMonth = referenceDate.get(Calendar.MONTH)
+        val refYear = referenceDate.get(Calendar.YEAR)
 
         for (i in 0 until 7) {
-            val dayNumber = getString(R.string.day_string, calendar.get(Calendar.DAY_OF_MONTH))
+            // Ottieni solo il numero del giorno (es. "12")
+            val dayNumber = calendar.get(Calendar.DAY_OF_MONTH).toString()
+
             val dayLetter = when (calendar.get(Calendar.DAY_OF_WEEK)) {
                 Calendar.MONDAY -> "L"
                 Calendar.TUESDAY -> "M"
@@ -188,11 +231,11 @@ class HomeUser : BaseHomeActivity() {
                 else -> ""
             }
 
-            val fullDate =
-                SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(calendar.time)
-            val isSelected = calendar.get(Calendar.DAY_OF_MONTH) == selectedDay &&
-                    calendar.get(Calendar.MONTH) == selectedMonth &&
-                    calendar.get(Calendar.YEAR) == selectedYear
+            val fullDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(calendar.time)
+
+            val isSelected = calendar.get(Calendar.DAY_OF_MONTH) == refDay &&
+                    calendar.get(Calendar.MONTH) == refMonth &&
+                    calendar.get(Calendar.YEAR) == refYear
 
             days.add(Day(dayNumber, dayLetter, fullDate, isSelected))
             calendar.add(Calendar.DAY_OF_MONTH, 1)

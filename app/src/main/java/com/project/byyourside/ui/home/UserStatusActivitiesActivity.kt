@@ -1,5 +1,6 @@
 package com.project.byyourside.ui.home
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -28,6 +29,10 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
     private lateinit var recyclerStatus: RecyclerView
     private lateinit var adapter: ActivityAdapter
 
+    private lateinit var sharedPreferences: SharedPreferences
+    private val PREFS_NAME = "UserProgress"
+    private val IS_USER = "isUser"
+
     data class Row(
         val id: String,
         val dateStr: String,
@@ -37,6 +42,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_user_status_activities)
+        sharedPreferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
 
         // ----- extras -----
         email = intent.getStringExtra("email") ?: ""
@@ -47,7 +53,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
         tvEmptyStatus = findViewById(R.id.tvEmptyStatus)
         recyclerStatus = findViewById(R.id.recyclerStatus)
 
-        val isUserView = intent.getBooleanExtra("isUser", false) // default caregiver
+        val isUserView = sharedPreferences.getBoolean(IS_USER, false)
         adapter = ActivityAdapter(isUser = isUserView)
         recyclerStatus.layoutManager = LinearLayoutManager(this)
         recyclerStatus.adapter = adapter
@@ -183,7 +189,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                             })
                             tvEmptyStatus.visibility = View.GONE
                             recyclerStatus.visibility = View.VISIBLE
-                            adapter.submitList(activities)
+                            adapter.submitList(activities, status)
                         }
                     }
             }

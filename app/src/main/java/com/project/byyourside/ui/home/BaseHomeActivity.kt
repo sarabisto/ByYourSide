@@ -281,6 +281,7 @@ abstract class BaseHomeActivity : AppCompatActivity() {
                     currentUserType = document.getString("userType") ?: "user"
                     // Mostra "Attività in corso" solo agli utenti (non ai caregiver)
                     navigationView.menu.findItem(R.id.action_ongoing_activities)?.isVisible = (currentUserType == "User")
+
                     searchMenuItem?.title = if (currentUserType == "User") {
                         getString(R.string.search_caregiver)
                     } else {

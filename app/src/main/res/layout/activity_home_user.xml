@@ -28,22 +28,24 @@
 
 
                 <!-- Titolo di benvenuto -->
+
+                <!-- Completate (cliccabile) -->
                 <TextView
                     android:id="@+id/greetingText"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="24dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textSize="28sp"
                     android:textStyle="bold"
-                    android:maxLines="1"
-                    android:ellipsize="end"
+                    app:layout_constraintEnd_toStartOf="@id/btnOpenCompleted"
+                    app:layout_constraintHorizontal_bias="0.0"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/btnOpenCompleted"
                     tools:text="Ciao, Asia!" />
 
-                <!-- Completate (cliccabile) -->
                 <TextView
                     android:id="@+id/btnOpenCompleted"
                     android:layout_width="wrap_content"
@@ -94,19 +96,56 @@
                     app:layout_constraintEnd_toEndOf="parent" />
 
                 <!-- Giorni -->
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/daysRecyclerView"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:overScrollMode="never"
-                    android:scrollbars="none"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/greetingText"
-                    tools:listitem="@layout/item_day" />
 
                 <!-- Titolo attività del giorno -->
+                <LinearLayout
+                    android:id="@+id/daysView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    app:layout_constraintTop_toBottomOf="@+id/greetingText"
+                    tools:layout_editor_absoluteX="32dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonMonday"
+                        style="@style/WeekDayButtonHome"
+                        android:text="@string/monday" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonTuesday"
+                        style="@style/WeekDayButtonHome"
+                        android:text="@string/tuesday" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonWednesday"
+                        style="@style/WeekDayButtonHome"
+                        android:text="@string/wednesday" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonThursday"
+                        style="@style/WeekDayButtonHome"
+                        android:text="@string/thursday" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonFriday"
+                        style="@style/WeekDayButtonHome"
+                        android:text="@string/friday" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonSaturday"
+                        style="@style/WeekDayButtonHome"
+                        android:text="@string/saturday" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/buttonSunday"
+                        style="@style/WeekDayButtonHome"
+                        android:text="@string/sunday" />
+                </LinearLayout>
+
                 <TextView
                     android:id="@+id/activitiesTitle"
                     android:layout_width="match_parent"
@@ -117,7 +156,7 @@
                     android:textSize="20sp"
                     android:textStyle="bold"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/daysRecyclerView" />
+                    app:layout_constraintTop_toBottomOf="@+id/daysView" />
 
                 <!-- Lista attività del giorno -->
                 <androidx.recyclerview.widget.RecyclerView
@@ -125,7 +164,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="24dp"
                     android:layout_marginEnd="16dp"
                     android:clipToPadding="false"
                     android:nestedScrollingEnabled="false"

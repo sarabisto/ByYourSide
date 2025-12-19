@@ -143,6 +143,8 @@ class SubtaskAdapter(
             commentImage = subtask.userCommentImageUrl
         }
 
+
+
         if (!commentText.isNullOrBlank() || !commentImage.isNullOrBlank()) {
             holder.subtaskCommentIcon.visibility = View.VISIBLE
             holder.subtaskCommentIcon.setOnClickListener {
