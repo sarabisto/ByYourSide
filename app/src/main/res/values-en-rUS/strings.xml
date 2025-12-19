@@ -204,7 +204,7 @@
     <string name="alarm_repeat_example">Repeat: Mon, Tue, Wed</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
-    <string name="completed_title_placeholder">Acitvity title</string>
+    <string name="completed_title_placeholder">Activity title</string>
     <string name="completed_description_placeholder">Activity description</string>
     <string name="start_time_label">Start: %1$s</string>
     <string name="end_time_label">End: %1$s</string>
@@ -377,6 +377,25 @@
     <string name="rating_saved">Rating saved</string>
     <string name="error_saving">Error while saving</string>
     <string name="insert_rating">Insert rating</string>
-
+    <string name="notif_chat_title">New message</string>
+    <string name="notif_chat_body">You have a new chat message</string>
+    <string name="notif_activity_new_title">New activity</string>
+    <string name="notif_activity_new_body">A new activity has been assigned to you</string>
+    <string name="notif_activity_updated_title">Activity updated</string>
+    <string name="notif_activity_updated_body">An activity has been updated</string>
+    <string name="notif_activity_completed_title">Activity completed</string>
+    <string name="notif_activity_completed_body">An activity has been completed</string>
+    <string name="notif_activity_deleted_title">Activity deleted</string>
+    <string name="notif_activity_deleted_body">An activity has been deleted</string>
+    <string name="notif_subtask_updated_title">Subtask updated</string>
+    <string name="notif_subtask_updated_body">A subtask has been updated</string>
+    <string name="notif_subtask_deleted_title">Subtask deleted</string>
+    <string name="notif_subtask_deleted_body">A subtask has been deleted</string>
+    <string name="notif_subtask_comment_title">New subtask comment</string>
+    <string name="notif_subtask_comment_body">A new comment has been added</string>
+    <string name="channel_chat_name">Chat messages</string>
+    <string name="channel_activity_name">Activities</string>
+    <string name="channel_generic_name">Notifications</string>
+    <string name="channel_description">Notifications for %1$s</string>
 
 </resources>

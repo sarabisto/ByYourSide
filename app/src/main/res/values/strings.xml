@@ -376,5 +376,25 @@
     <string name="rating_saved">Valutazione salvata</string>
     <string name="error_saving">Errore nel salvataggio</string>
     <string name="insert_rating">Inserisci una valutazione</string>
+    <string name="notif_chat_title">Nuovo messaggio</string>
+    <string name="notif_chat_body">Hai un nuovo messaggio nella chat</string>
+    <string name="notif_activity_new_title">Nuova attività</string>
+    <string name="notif_activity_new_body">Ti è stata assegnata una nuova attività</string>
+    <string name="notif_activity_updated_title">Attività aggiornata</string>
+    <string name="notif_activity_updated_body">Un\'attività è stata modificata</string>
+    <string name="notif_activity_completed_title">Attività completata</string>
+    <string name="notif_activity_completed_body">Un\'attività è stata completata</string>
+    <string name="notif_activity_deleted_title">Attività eliminata</string>
+    <string name="notif_activity_deleted_body">Un\'attività è stata eliminata</string>
+    <string name="notif_subtask_updated_title">Sotto-attività aggiornata</string>
+    <string name="notif_subtask_updated_body">Una sotto-attività è stata modificata</string>
+    <string name="notif_subtask_deleted_title">Sotto-attività eliminata</string>
+    <string name="notif_subtask_deleted_body">Una sotto-attività è stata eliminata</string>
+    <string name="notif_subtask_comment_title">Nuovo commento sotto-attività</string>
+    <string name="notif_subtask_comment_body">È stato aggiunto un nuovo commento</string>
+    <string name="channel_chat_name">Messaggi chat</string>
+    <string name="channel_activity_name">Attività</string>
+    <string name="channel_generic_name">Notifiche</string>
+    <string name="channel_description">Notifiche per %1$s</string>
 </resources>
 

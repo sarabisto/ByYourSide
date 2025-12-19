@@ -33,7 +33,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
-        Log.d("FCM_DEBUG", "📱 MESSAGGIO RICEVUTO SUL DISPOSITIVO")
+        Log.d("FCM_DEBUG", "MESSAGGIO RICEVUTO SUL DISPOSITIVO")
         val notificationType = remoteMessage.data["type"] ?: ""
 
         when (notificationType) {
@@ -54,11 +54,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Attività Completata"
+            ?: getString(R.string.notif_activity_completed_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Un'attività è stata completa"
+            ?: getString(R.string.notif_activity_completed_body)
 
         val intent = Intent(this, HomeCaregiver::class.java)
 
@@ -77,11 +77,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Nuovo commento sotto-attività"
+            ?: getString(R.string.notif_subtask_comment_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Un nuovo commento è stato aggiunto/modificato"
+            ?: getString(R.string.notif_subtask_comment_body)
 
         // Intent per aprire HomeUser
         val intent = Intent(this, HomeCaregiver::class.java)
@@ -100,11 +100,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Nuovo commento sotto-attività"
+            ?: getString(R.string.notif_subtask_comment_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Un nuovo commento è stato aggiunto/modificato"
+            ?: getString(R.string.notif_subtask_comment_body)
 
         // Intent per aprire HomeUser
         val intent = Intent(this, HomeUser::class.java)
@@ -124,11 +124,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Nuovo messaggio"
+            ?: getString(R.string.notif_chat_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Hai un nuovo messaggio nella chat"
+            ?: getString(R.string.notif_chat_body)
 
         // Intent per aprire la ChatActivity
         val intent = Intent(this, ChatActivity::class.java).apply {
@@ -149,15 +149,15 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     private fun handleActivityNotification(remoteMessage: RemoteMessage) {
-        Log.d("FCM_DEBUG", "📋 Gestione notifica ATTIVITÀ")
+        Log.d("FCM_DEBUG", "Gestione notifica ATTIVITÀ")
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Nuova Attività"
+            ?: getString(R.string.notif_activity_new_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Ti è stata assegnata una nuova attività"
+            ?: getString(R.string.notif_activity_new_body)
 
         // Intent per aprire l'Activity delle attività
         val intent = Intent(this, HomeUser::class.java)
@@ -177,11 +177,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Attività Aggiornata"
+            ?: getString(R.string.notif_activity_updated_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Un'attività è stata modificata"
+            ?: getString(R.string.notif_activity_updated_body)
 
         // Intent per aprire HomeUser
         val intent = Intent(this, HomeUser::class.java)
@@ -201,11 +201,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Sotto-attività Aggiornata"
+            ?: getString(R.string.notif_subtask_updated_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Una sotto-attività è stata modificata"
+            ?: getString(R.string.notif_subtask_updated_body)
 
         // Intent per aprire HomeUser
         val intent = Intent(this, HomeUser::class.java)
@@ -225,11 +225,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Attività Eliminata"
+            ?: getString(R.string.notif_activity_deleted_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Un'attività è stata eliminata"
+            ?: getString(R.string.notif_activity_deleted_body)
 
         val intent = Intent(this, HomeUser::class.java)
 
@@ -248,11 +248,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
-            ?: "Sotto-attività Eliminata"
+            ?: getString(R.string.notif_subtask_deleted_title)
 
         val body = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
-            ?: "Una sotto-attività è stata eliminata"
+            ?: getString(R.string.notif_subtask_deleted_body)
 
         val intent = Intent(this, HomeUser::class.java)
 
@@ -274,7 +274,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         pendingIntent: PendingIntent,
         smallIcon: Int
     ) {
-        Log.d("FCM_DEBUG", "🛎 Creazione notifica: $title - $body")
+        Log.d("FCM_DEBUG", "Creazione notifica: $title - $body")
 
         createNotificationChannel(channelId)
 
@@ -301,10 +301,10 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     private fun createNotificationChannel(channelId: String) {
-        val channelName = when(channelId) {
-            CHANNEL_ID_CHAT -> "Messaggi Chat"
-            CHANNEL_ID_ACTIVITIES -> "Attività"
-            else -> "Notifiche Generali"
+        val channelName = when (channelId) {
+            CHANNEL_ID_CHAT -> getString(R.string.channel_chat_name)
+            CHANNEL_ID_ACTIVITIES -> getString(R.string.channel_activity_name)
+            else -> getString(R.string.channel_generic_name)
         }
 
         val channel = NotificationChannel(
@@ -312,7 +312,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             channelName,
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Notifiche per $channelName"
+            description = getString(R.string.channel_description, channelName)
             enableLights(true)
             enableVibration(true)
         }
