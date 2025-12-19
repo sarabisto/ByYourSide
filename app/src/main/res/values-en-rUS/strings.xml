@@ -169,6 +169,7 @@
     <string name="friday">FRI</string>
     <string name="saturday">SAT</string>
     <string name="sunday">SUN</string>
+    <string name="sunday_7">S</string>
     <string name="alarm_creation_title">Create alarm</string>
     <string name="select_activity">Select activity</string>
     <string name="alarm_title_hint">Alarm title</string>
@@ -398,5 +399,12 @@
     <string name="channel_generic_name">Notifications</string>
     <string name="channel_description">Notifications for %1$s</string>
     <string name="err_select_date_required">Select a date before saving.</string>
+    <string name="monday_1">M</string>
+    <string name="tuesday_2">T</string>
+    <string name="wednesday_3">W</string>
+    <string name="thursday_4">T</string>
+    <string name="friday_5">F</string>
+    <string name="saturday_6">S</string>
+    <string name="day_format">%1$s\n%2$s</string>
 
 </resources>

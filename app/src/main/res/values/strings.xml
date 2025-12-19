@@ -168,6 +168,13 @@
     <string name="friday">VEN</string>
     <string name="saturday">SAB</string>
     <string name="sunday">DOM</string>
+    <string name="monday_1">L</string>
+    <string name="tuesday_2">M</string>
+    <string name="wednesday_3">M</string>
+    <string name="thursday_4">G</string>
+    <string name="friday_5">V</string>
+    <string name="saturday_6">S</string>
+    <string name="sunday_7">D</string>
     <string name="alarm_creation_title">Creazione allarme</string>
     <string name="select_activity">Seleziona attività</string>
     <string name="alarm_title_hint">Titolo allarme</string>
@@ -397,5 +404,6 @@
     <string name="channel_generic_name">Notifiche</string>
     <string name="channel_description">Notifiche per %1$s</string>
     <string name="err_select_date_required">Seleziona una data prima di salvare.</string>
+    <string name="day_format">%1$s\n%2$s</string>
 </resources>
 

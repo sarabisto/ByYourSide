@@ -102,7 +102,7 @@ class HomeUser : BaseHomeActivity() {
 
             // Aggiorna il testo del bottone (es. "L\n12")
             // Nota: dayData.dayLetter è "L", dayData.dayNumber è "12"
-            button.text = "${dayData.dayLetter}\n${dayData.dayNumber}"
+            button.text = getString(R.string.day_format,dayData.dayLetter,dayData.dayNumber )
 
             // Imposta il click listener
             button.setOnClickListener {
@@ -128,12 +128,10 @@ class HomeUser : BaseHomeActivity() {
 
             if (isSelected) {
                 // Stile SELEZIONATO (Sfondo scuro, testo bianco)
-                button.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.darkBrown)) // Assicurati di avere questo colore o usa Color.BLACK
-                button.setTextColor(Color.WHITE)
-                // Disabilita il click sul bottone già selezionato per evitare ricaricamenti inutili
+                button.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.lightBrown)) // Assicurati di avere questo colore o usa Color.BLACK
+                button.setTextColor(Color.BLACK)
                 button.isClickable = false
             } else {
-                // Stile NON SELEZIONATO (Sfondo bianco, testo scuro)
                 button.backgroundTintList = ColorStateList.valueOf(Color.WHITE)
                 button.setTextColor(Color.BLACK) // O il tuo darkBrown
                 button.isClickable = true
@@ -221,13 +219,13 @@ class HomeUser : BaseHomeActivity() {
             val dayNumber = calendar.get(Calendar.DAY_OF_MONTH).toString()
 
             val dayLetter = when (calendar.get(Calendar.DAY_OF_WEEK)) {
-                Calendar.MONDAY -> "L"
-                Calendar.TUESDAY -> "M"
-                Calendar.WEDNESDAY -> "M"
-                Calendar.THURSDAY -> "G"
-                Calendar.FRIDAY -> "V"
-                Calendar.SATURDAY -> "S"
-                Calendar.SUNDAY -> "D"
+                Calendar.MONDAY -> getString(R.string.monday_1)
+                Calendar.TUESDAY -> getString(R.string.tuesday_2)
+                Calendar.WEDNESDAY -> getString(R.string.wednesday_3)
+                Calendar.THURSDAY -> getString(R.string.thursday_4)
+                Calendar.FRIDAY -> getString(R.string.friday_5)
+                Calendar.SATURDAY -> getString(R.string.saturday_6)
+                Calendar.SUNDAY -> getString(R.string.sunday_7)
                 else -> ""
             }
 
