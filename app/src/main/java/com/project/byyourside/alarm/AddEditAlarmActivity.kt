@@ -420,8 +420,12 @@ class AddEditAlarmActivity : AppCompatActivity() {
                         )
                     }
                     Toast.makeText(this, getString(R.string.alarm_updated), Toast.LENGTH_SHORT).show()
+                    setResult(RESULT_OK)
+                    finish()
                 }
-            Toast.makeText(this, getString(R.string.err_update_alarm), Toast.LENGTH_SHORT).show()
+                .addOnFailureListener {
+                    Toast.makeText(this, getString(R.string.err_update_alarm), Toast.LENGTH_SHORT).show()
+                }
         } else {
             // Crea nuovo allarme
             db.collection("alarms")
@@ -439,7 +443,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
                             alarmData["body"] as String,
                             nextTriggerTime
                         )
-                        Log.d("ALARM_DEBUG", "🔁 Nuovo allarme ripetitivo schedulato per: ${Date(nextTriggerTime)}")
+                        Log.d("ALARM_DEBUG", "Nuovo allarme ripetitivo schedulato per: ${Date(nextTriggerTime)}")
                     } else {
                         // ALLARME SINGOLO
                         val triggerTime = calculateTriggerTime(
@@ -454,7 +458,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
                         )
                     }
                     Toast.makeText(this, getString(R.string.alarm_created), Toast.LENGTH_SHORT).show()
-                }
+                    setResult(RESULT_OK)
+                    finish()                }
+
                 .addOnFailureListener {
                     Toast.makeText(this, getString(R.string.err_create_alarm), Toast.LENGTH_SHORT).show()                }
         }
