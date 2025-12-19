@@ -397,5 +397,6 @@
     <string name="channel_activity_name">Activities</string>
     <string name="channel_generic_name">Notifications</string>
     <string name="channel_description">Notifications for %1$s</string>
+    <string name="err_select_date_required">Select a date before saving.</string>
 
 </resources>

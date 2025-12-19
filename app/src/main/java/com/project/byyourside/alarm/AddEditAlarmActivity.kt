@@ -106,14 +106,11 @@ class AddEditAlarmActivity : AppCompatActivity() {
 
         switchRepeat.setOnCheckedChangeListener { _, isChecked ->
             layoutDays.visibility = if (isChecked) View.VISIBLE else View.GONE
-            if (isChecked) {
-                textViewDate.alpha = 0.5f
-                textViewDate.setText(R.string.date_not_used)
-            } else {
-                textViewDate.alpha = 1.0f
-                val calendar = Calendar.getInstance()
-                textViewDate.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(calendar.time)
-            }
+
+            // La data resta sempre visibile e utilizzabile
+            textViewDate.alpha = 1.0f
+
+            // Se disattivo "Ripeti", azzero i giorni selezionati
             if (!isChecked) {
                 selectedDays.clear()
                 clearDayButtonsSelection()
@@ -266,15 +263,11 @@ class AddEditAlarmActivity : AppCompatActivity() {
                 switchRepeat.isChecked = true
                 setDayButtonsSelection(alarm.repeatDays)
                 layoutDays.visibility = View.VISIBLE
-                // Non mostrare la data per gli allarmi ripetitivi
-                textViewDate.setText(R.string.date_not_used)
             } else {
-                // Allarme one-time: mostra la data
-                textViewDate.text = alarm.scheduledDate
+                switchRepeat.isChecked = false
+                layoutDays.visibility = View.GONE
             }
-
-            textViewTime.text = alarm.alarmTime
-
+            textViewDate.text = alarm.scheduledDate
         }
     }
 
@@ -370,10 +363,14 @@ class AddEditAlarmActivity : AppCompatActivity() {
             return
         }
 
-        val body = getString(R.string.alarm_body_start, title)
-        val useSingleDate = selectedDays.isEmpty()
-        val scheduledDate = if (useSingleDate) textViewDate.text.toString() else ""
+        val dateText = textViewDate.text?.toString()?.trim().orEmpty()
+        if (dateText.isEmpty() || dateText == getString(R.string.date_not_used)) {
+            Toast.makeText(this, getString(R.string.err_select_date_required), Toast.LENGTH_SHORT).show()
+            return
+        }
 
+        val body = getString(R.string.alarm_body_start, title)
+        val scheduledDate = textViewDate.text.toString()
         val alarmData = hashMapOf(
             "userId" to currentUser?.email,
             "activityId" to selectedActivity?.id,
