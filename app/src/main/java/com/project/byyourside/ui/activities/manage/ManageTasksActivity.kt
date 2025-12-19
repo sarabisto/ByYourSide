@@ -55,12 +55,14 @@ class ManageTasksActivity : AppCompatActivity() {
                         db.collection("activities").document(act.id)
                             .update(mapOf("title" to newTitle))
                             .addOnSuccessListener {
-                                notifyUserForActivity(
-                                    activityId = act.id,
-                                    title = getString(R.string.notification_activity_updated_title),
-                                    body  = getString(R.string.notification_activity_updated_body, newTitle),
-                                    type  = "activity_updated"
+                                val payload: HashMap<String, Any> = hashMapOf(
+                                    "type" to "activity_updated",                      // es: "activity_updated", "activity_deleted", ...
+                                    "activityId" to act.id,
+                                    "new" to newTitle,
+                                    "read" to false,
+                                    "timestamp" to Timestamp.now()
                                 )
+                                notifyUserForActivity(payload, act.id)
                                 loadData()
                             }
                             .addOnFailureListener { e ->
@@ -89,16 +91,18 @@ class ManageTasksActivity : AppCompatActivity() {
                     .setView(view)
                     .setPositiveButton(R.string.save) { _, _ ->
                         val newDesc = et.text.toString().trim()
+                        val actId = sub.activityIdRef ?: return@setPositiveButton
                         db.collection("subtasks").document(sub.id)
                             .update(mapOf("description" to newDesc))
                             .addOnSuccessListener {
-                                notifyUserForActivity(
-                                    activityId = sub.activityIdRef ?: return@addOnSuccessListener,
-                                    title = getString(R.string.notification_subtask_updated_title),
-                                    body  = getString(R.string.notification_subtask_updated_body, newDesc),
-                                    type  = "subtask_updated",
-                                    subtaskId = sub.id
+                                val payload: HashMap<String, Any> = hashMapOf(
+                                    "type" to "subtask_updated",
+                                    "activityId" to actId,
+                                    "new" to newDesc,
+                                    "read" to false,
+                                    "timestamp" to Timestamp.now()
                                 )
+                                notifyUserForActivity(payload,actId)
                                 loadData()
                             }
                             .addOnFailureListener { e ->
@@ -112,16 +116,19 @@ class ManageTasksActivity : AppCompatActivity() {
                 AlertDialog.Builder(this)
                     .setTitle(R.string.delete_subtask_title)
                     .setPositiveButton(R.string.delete) { _, _ ->
+                        val actId = sub.activityIdRef ?: return@setPositiveButton
                         db.collection("subtasks").document(sub.id)
                             .delete()
                             .addOnSuccessListener {
-                                notifyUserForActivity(
-                                    activityId = sub.activityIdRef ?: return@addOnSuccessListener,
-                                    title = getString(R.string.notification_subtask_deleted_title),
-                                    body  = getString(R.string.notification_subtask_deleted_body, sub.title),
-                                    type  = "subtask_deleted",
-                                    subtaskId = sub.id
+                                val payload: HashMap<String, Any> = hashMapOf(
+                                    "type" to "subtask_deleted",
+                                    "activityId" to actId,
+                                    "subtaskId" to sub.id,
+                                    "subtask_titolo" to sub.title,
+                                    "read" to false,
+                                    "timestamp" to Timestamp.now()
                                 )
+                                notifyUserForActivity(payload, actId)
                                 loadData()
                             }
                             .addOnFailureListener { e ->
@@ -140,29 +147,12 @@ class ManageTasksActivity : AppCompatActivity() {
         loadData()
     }
 
-    private fun notifyUserForActivity(
-        activityId: String,
-        title: String,
-        body: String,
-        type: String,
-        subtaskId: String? = null
-    ) {
+    private fun notifyUserForActivity(payload: HashMap<String,Any>, activityId: String) {
         FirebaseFirestore.getInstance().collection("activities").document(activityId)
             .get()
             .addOnSuccessListener { act ->
                 val userId = act.getString("userId") ?: return@addOnSuccessListener
-                val payload = hashMapOf(
-                    "userId" to userId,
-                    "title" to title,
-                    "body" to body,
-                    "type" to type,                      // es: "activity_updated", "activity_deleted", ...
-                    "activityId" to activityId,
-                    "read" to false,
-                    "timestamp" to com.google.firebase.Timestamp.now()
-                ).apply {
-                    if (subtaskId != null) put("subtaskId", subtaskId)
-                }
-
+                payload.put("userId",userId)
                 FirebaseFirestore.getInstance().collection("notifications")
                     .add(payload)
             }
@@ -284,17 +274,16 @@ class ManageTasksActivity : AppCompatActivity() {
 
                                         val payload = hashMapOf(
                                             "userId" to userId,
-                                            "title" to "Attività eliminata",
-                                            "body" to "Il caregiver ha rimosso: $titleForMsg",
+                                            "activityName" to titleForMsg,
                                             "type" to "activity_deleted",
                                             "activityId" to activityId,
                                             "read" to false,
-                                            "timestamp" to com.google.firebase.Timestamp.now()
+                                            "timestamp" to Timestamp.now()
                                         )
                                         FirebaseFirestore.getInstance().collection("notifications")
                                             .add(payload)
                                             .addOnSuccessListener { loadData() }
-                                            .addOnFailureListener { loadData() } // anche se fallisce la notifica, ricarico
+                                            .addOnFailureListener { loadData() }
                                     }
                                     .addOnFailureListener { e -> toast(getString(R.string.err_generic, e.message ?: "")) }
                             }

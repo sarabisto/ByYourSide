@@ -587,7 +587,7 @@ class AddActivity : AppCompatActivity() {
                     .addOnSuccessListener {
                         isSaving = false
                         Toast.makeText(this, getString(R.string.activity_and_subtasks_saved), Toast.LENGTH_SHORT).show()
-                        addNotification(activityId, getString(R.string.new_activity_assigned_body, editTitle.text.toString().trim()))
+                        addNotification(activityId)
                         startActivity(Intent(this, HomeCaregiver::class.java))
                     }
                     .addOnFailureListener {
@@ -625,13 +625,13 @@ class AddActivity : AppCompatActivity() {
         return groups
     }
 
-    private fun addNotification(activityId: String, body:String){
+    private fun addNotification(activityId: String){
+        val titleText = editTitle.text.toString().trim()
         val notification = hashMapOf(
             "userId" to selectedUserId,
-            "title" to getString(R.string.new_activity_assigned_title),
-            "body" to body,
             "type" to "new_activity",
             "activityId" to activityId,
+            "activityTitle" to titleText,
             "read" to false,
             "timestamp" to Timestamp.now()
         )

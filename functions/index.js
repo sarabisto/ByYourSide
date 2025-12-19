@@ -610,9 +610,12 @@ exports.checkActivityDeadlines = onSchedule(
               const cognome = userData.surname || "Cognome non disponibile";
 
               await db.collection("notifications").add({
-                userId: activity.caregiverId || "unknown",
-                title: "Attività scaduta",
-                body: `L'utente ${nome} ${cognome} non ha completato l'attività "${activity.title}" entro la data prevista (${scheduledDate}).`,
+                userId: activity.caregiverId || "utente",
+                utente: nome + " " + cognome,
+                type: "activity_overdue",
+                activityId: doc.id,
+                activityName: activity.title,
+                scheduledDate: scheduledDate,
                 read: false,
                 timestamp: new Date(),
               });

@@ -60,7 +60,7 @@ class SearchCaregiverActivity : AppCompatActivity() {
                         val fullname = getString(R.string.full_name_format, intent.getStringExtra("name"), intent.getStringExtra("surname"))
                         addNotification(
                             caregiver.email,
-                            getString(R.string.notification_new_assigned_user_body, fullname)
+                            fullname
                         )
                         startActivity(Intent(this@SearchCaregiverActivity, HomeUser::class.java))
                         finish()
@@ -69,11 +69,11 @@ class SearchCaregiverActivity : AppCompatActivity() {
         }
     }
 
-    private fun addNotification(userId:String?,body:String){
+    private fun addNotification(userId:String?,utente:String){
         val notification = hashMapOf(
             "userId" to userId,
-            "title" to getString(R.string.notification_new_generic_title),
-            "body" to body,
+            "utente" to utente,
+            "type" to "new_user",
             "read" to false,
             "timestamp" to com.google.firebase.Timestamp.now()
         )

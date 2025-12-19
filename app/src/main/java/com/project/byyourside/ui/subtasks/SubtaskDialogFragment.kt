@@ -307,12 +307,8 @@ class SubtaskDialogFragment(
 
                 val notification = hashMapOf(
                     "userId" to caregiverEmail,
-                    "title" to getString(R.string.notification_user_comment_title),
-                    "body"  to getString(
-                        R.string.notification_user_comment_body,
-                        completeName,
-                        subtaskTitle
-                    ),
+                    "subtasktitle" to subtaskTitle,
+                    "utente" to completeName,
                     "type" to "user_subtask_comment",
                     "activityId" to activityId,
                     "read" to false,
@@ -346,8 +342,8 @@ class SubtaskDialogFragment(
 
                 val notification = hashMapOf(
                     "userId" to userEmail,
-                    "title" to "Nuovo commento utente",
-                    "body" to "Il caregiver $completeName ha commentato: \"$subtaskTitle\"",
+                    "subtasktitle" to subtaskTitle,
+                    "utente" to completeName,
                     "type" to "caregiver_subtask_comment",
                     "activityId" to activityId,
                     "read" to false,
@@ -420,7 +416,8 @@ class SubtaskDialogFragment(
                 .get()
                 .addOnSuccessListener { doc ->
                     val isAlreadyCompleted = doc.getBoolean("isCompleted") ?: false
-
+                    val caregiverId = doc.getString("caregiverId")
+                    val activityTitle = doc.getString("title") ?: "Attività"
                     if (!isAlreadyCompleted) {
                         val updates = hashMapOf<String, Any>(
                             "isCompleted" to true,
@@ -431,6 +428,9 @@ class SubtaskDialogFragment(
                             .update(updates)
                             .addOnSuccessListener {
                                 incrementUserActivityCount()
+                                if (caregiverId != null) {
+                                    sendNotification(caregiverId, activityTitle)
+                                }
                                 if (isAdded) {
                                     Toast.makeText(
                                         requireContext(),
@@ -506,5 +506,30 @@ class SubtaskDialogFragment(
             .setView(v)
             .setPositiveButton(android.R.string.ok, null)
             .show()
+    }
+
+    private fun sendNotification(caregiverId: String, activityTitle: String) {
+
+        val sharedPreferences = requireContext().getSharedPreferences("UserProgress", Context.MODE_PRIVATE)
+        val userName = sharedPreferences.getString("completeName", "L'utente") ?: "L'utente"
+
+        val notification = hashMapOf(
+            "type" to "activity_completed",
+            "userId" to caregiverId,
+            "activityId" to activityId,
+            "activityTitle" to activityTitle,
+            "utente" to userName,
+            "read" to false,
+            "timestamp" to Timestamp.now()
+        )
+
+        db.collection("notifications")
+            .add(notification)
+            .addOnSuccessListener {
+                Log.d("Notifications", "Notifica completamento attività inviata al caregiver")
+            }
+            .addOnFailureListener { e ->
+                Log.e("Notifications", "Errore invio notifica completamento: ${e.message}")
+            }
     }
 }

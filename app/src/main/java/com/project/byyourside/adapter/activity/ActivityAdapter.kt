@@ -227,7 +227,26 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
                 .addOnSuccessListener {
                     Toast.makeText(host, host.getString(R.string.rating_saved), Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
+                    val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    db.collection("activities").document(activity.id).get()
+                        .addOnSuccessListener { docSnapshot ->
+                            val targetUserId = docSnapshot.getString("userId")
 
+                            if (targetUserId != null) {
+                                val payload = hashMapOf<String, Any>(
+                                    "type" to "caregiver_activity_rating",
+                                    "userId" to targetUserId,
+                                    "activityId" to activity.id,
+                                    "activity_titolo" to activity.title,
+                                    "caregiver_rating" to rating,
+                                    "caregiver_comment" to comment,
+                                    "read" to false,
+                                    "timestamp" to com.google.firebase.Timestamp.now()
+                                )
+
+                                db.collection("notifications").add(payload)
+                            }
+                        }
                     val updatedList = activities.toMutableList()
                     updatedList[position] = updatedList[position].copy(
                         caregiverRating = rating,
