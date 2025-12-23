@@ -168,6 +168,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                                     isCompleted = doc.getBoolean("isCompleted") ?: false,
                                     startTime =  doc.getString("startTime"),
                                     scheduledDate = doc.getString("scheduledDate"),
+                                    endTime = doc.getTimestamp("endTime"),
                                     caregiverComment = doc.getString("caregiverComment"),
                                     caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl"),
                                     caregiverRating = (doc.getLong("caregiverRating") ?: 0L).toInt(),

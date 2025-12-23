@@ -21,6 +21,7 @@ import com.project.byyourside.R
 import com.project.byyourside.model.Activity
 import com.project.byyourside.ui.activities.detail.FullscreenImageActivity
 import com.project.byyourside.ui.subtasks.SubtaskDialogFragment
+import com.project.byyourside.util.TimeUtils
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -34,7 +35,6 @@ class ActivityAdapter(private val isUser: Boolean) : ListAdapter<Activity, Activ
         val title: TextView = view.findViewById(R.id.tvTitle)
         val description: TextView = view.findViewById(R.id.tvDescription)
         val time: TextView = view.findViewById(R.id.tvStartTime)
-        val scheduledDate: TextView = view.findViewById(R.id.tvScheduledDate)
         val separator: View = view.findViewById(R.id.separator)
         val completionCheckbox: CheckBox = view.findViewById(R.id.activityCompletionCheckbox)
         val imageIcon: ImageView = view.findViewById(R.id.activityImageIcon)
@@ -42,6 +42,8 @@ class ActivityAdapter(private val isUser: Boolean) : ListAdapter<Activity, Activ
         val btnRateAct: MaterialButton = view.findViewById(R.id.btnRateAct)
         val layoutRatingDisplay: LinearLayout = view.findViewById(R.id.layoutRatingDisplay)
         val ratingBarDisplay: android.widget.RatingBar = view.findViewById(R.id.ratingBarDisplay)
+        val tvEndTime: TextView = view.findViewById(R.id.tvEndTime)
+        val tvDuration: TextView = view.findViewById(R.id.tvDuration)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActivityViewHolder {
@@ -53,12 +55,40 @@ class ActivityAdapter(private val isUser: Boolean) : ListAdapter<Activity, Activ
     override fun onBindViewHolder(holder: ActivityViewHolder, position: Int) {
         val activity = getItem(position)
         val context = holder.itemView.context
+        val startStr = "${activity.scheduledDate} ${activity.startTime}"
 
         holder.title.text = activity.title
         holder.description.text = activity.description
-        holder.time.text = context.getString(R.string.activity_time_format,activity.startTime)
-        holder.scheduledDate.visibility = View.VISIBLE
-        holder.scheduledDate.text = context.getString(R.string.activity_date_format,activity.scheduledDate)
+
+        holder.time.text = context.getString(R.string.activity_time_format_start,activity.startTime, activity.scheduledDate)
+        if(activity.isCompleted && activity.endTime != null && !activity.scheduledDate.isNullOrEmpty() && !activity.startTime.isNullOrEmpty()){
+            holder.tvEndTime.visibility = View.VISIBLE
+            holder.tvDuration.visibility = View.VISIBLE
+            try {
+                val sdfParser = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+                val startDate = sdfParser.parse(startStr)
+                val endDate = activity.endTime.toDate()
+
+                val displayFormat = SimpleDateFormat("HH:mm dd/MM/yyyy", Locale.getDefault())
+
+                holder.tvEndTime.text = context.getString(R.string.activity_time_format_end, displayFormat.format(endDate))
+
+                if (startDate != null) {
+                    val diffInMillis = endDate.time - startDate.time
+                    val durationFormatted = TimeUtils.formatDuration(diffInMillis)
+                    holder.tvDuration.text = context.getString(R.string.durationActivity, durationFormatted)
+                }
+
+            } catch (e: Exception) {
+                e.printStackTrace()
+                holder.tvEndTime.visibility = View.GONE
+                holder.tvDuration.visibility = View.GONE
+            }
+        } else {
+            holder.tvEndTime.visibility = View.GONE
+            holder.tvDuration.visibility = View.GONE
+        }
+
         holder.separator.visibility = if (position == itemCount - 1) View.GONE else View.VISIBLE
 
         // Icona immagine attività (se presente)

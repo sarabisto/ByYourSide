@@ -260,7 +260,8 @@
     <string name="nodayActivity">Nessuna attività</string>
     <string name="timeSelection">Scegli ora</string>
     <string name="err_select_date_first">Seleziona prima una data</string>
-    <string name="activity_time_format">Inizia: %1$s</string>
+    <string name="activity_time_format_start">Inizio: %1$s %2$s</string>
+    <string name="activity_time_format_end">Fine:   %1$s</string>
     <string name="to_start">Da iniziare</string>
     <string name="late">Arretrate</string>
     <string name="activities">Attività</string>
@@ -441,5 +442,6 @@
     <string name="time_format">%1$02d:%2$02d</string>
     <string name="yes">Sì</string>
     <string name="no">No</string>
+    <string name="durationActivity">Durata totale: %1$s</string>
 </resources>
 

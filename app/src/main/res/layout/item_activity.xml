@@ -27,34 +27,10 @@
                 android:id="@+id/tvTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textStyle="bold"
                 android:textSize="18sp"
-                tools:text="Titolo Attività" />
+                android:textStyle="bold"
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/tvStartTime"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:paddingEnd="10dp"
-                    android:paddingStart="0dp"
-                    android:textColor="@android:color/darker_gray"
-                    android:textSize="13sp"
-                    tools:text="Inizio: 14:30" />
-                <TextView
-                    android:id="@+id/tvScheduledDate"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="@android:color/darker_gray"
-                    android:textSize="13sp"
-                    android:visibility="gone"
-                    tools:text="Data: 1/1/2025" />
-            </LinearLayout>
+                tools:text="Titolo Attività" />
 
             <TextView
                 android:id="@+id/tvDescription"
@@ -63,13 +39,44 @@
                 android:layout_marginTop="4dp"
                 android:textSize="14sp"
                 tools:text="Descrizione attività..." />
+
+            <TextView
+                android:id="@+id/tvStartTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="5dp"
+                android:paddingEnd="10dp"
+                android:paddingStart="0dp"
+                android:typeface="monospace"
+                android:textColor="@android:color/darker_gray"
+                android:textSize="11sp"
+                tools:text="Inizio: 23/12/2025 14:30" />
+
+            <TextView
+                android:id="@+id/tvEndTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:typeface="monospace"
+                android:textColor="@android:color/darker_gray"
+                android:textSize="11sp"
+                android:paddingBottom="5dp"
+                tools:text="Fine:   23/12/2025 15:15" />
+
+            <TextView
+                android:id="@+id/tvDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#5D4037"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="Durata totale: 45 min" />
+
         </LinearLayout>
 
         <ImageView
             android:id="@+id/activityImageIcon"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_gravity="center_vertical"
             android:layout_marginEnd="8dp"
             android:contentDescription="@string/imageVisualize"
             android:src="@drawable/image_icon"
@@ -91,7 +98,6 @@
             android:layout_marginStart="4dp"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="4dp"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -102,8 +108,7 @@
                 android:layout_height="wrap_content"
                 android:isIndicator="true"
                 android:numStars="5"
-                android:stepSize="1"
-                android:theme="@style/Widget.AppCompat.RatingBar.Small" />
+                android:stepSize="1" />
         </LinearLayout>
 
         <CheckBox
@@ -112,19 +117,15 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:clickable="false"
-            android:focusable="false"
-            android:focusableInTouchMode="false" />
+            android:focusable="false" />
 
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="10dp" />
 
     <LinearLayout
         android:id="@+id/layoutCaregiverActions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal"
         android:visibility="gone">
 
@@ -134,12 +135,9 @@
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:backgroundTint="@color/darkBrown"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
             android:text="@string/rate"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="14sp"
             app:cornerRadius="24dp" />
     </LinearLayout>
 
