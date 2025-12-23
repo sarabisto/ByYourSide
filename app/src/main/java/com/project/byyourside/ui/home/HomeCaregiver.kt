@@ -1,9 +1,7 @@
 package com.project.byyourside.ui.home
 
 import android.content.Intent
-import android.util.Log
 import android.widget.Toast
-import androidx.core.content.edit
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -23,8 +21,6 @@ class HomeCaregiver: BaseHomeActivity(){
 
     private var activitiesListener: ListenerRegistration? = null
     private val listaUtentiBase = mutableListOf<User>()
-    private val auth = FirebaseAuth.getInstance()
-    private val db = FirebaseFirestore.getInstance()
 
     override fun setupSpecificViews() {
         showSetAlarmsMenuItem(false)

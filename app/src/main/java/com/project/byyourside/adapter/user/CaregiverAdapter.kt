@@ -14,17 +14,7 @@ import com.project.byyourside.model.Caregiver
 
 class CaregiverAdapter(
     private val onClick: (Caregiver) -> Unit
-) : ListAdapter<Caregiver, CaregiverAdapter.ViewHolder>(
-    object: DiffUtil.ItemCallback<Caregiver>(){
-        override fun areItemsTheSame(oldItem: Caregiver, newItem: Caregiver): Boolean {
-            return oldItem.id == newItem.id
-        }
-
-        override fun areContentsTheSame(oldItem: Caregiver, newItem: Caregiver): Boolean {
-            return oldItem == newItem
-        }
-    }
-) {
+) : ListAdapter<Caregiver, CaregiverAdapter.ViewHolder>(DIFF_CALLBACK) {
 
     private var selectedPosition: Int = RecyclerView.NO_POSITION
 
@@ -62,5 +52,18 @@ class CaregiverAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position), position == selectedPosition)
+    }
+
+    companion object {
+        private val DIFF_CALLBACK = object: DiffUtil.ItemCallback<Caregiver>()
+        {
+            override fun areItemsTheSame(oldItem: Caregiver, newItem: Caregiver): Boolean {
+                return oldItem.id == newItem.id
+            }
+
+            override fun areContentsTheSame(oldItem: Caregiver, newItem: Caregiver): Boolean {
+                return oldItem == newItem
+            }
+        }
     }
 }

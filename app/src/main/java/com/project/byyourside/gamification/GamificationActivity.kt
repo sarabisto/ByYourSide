@@ -22,9 +22,9 @@ class GamificationActivity : AppCompatActivity() {
 
     // SharedPreferences
     private lateinit var sharedPreferences: SharedPreferences
-    private val PREFS_NAME = "UserProgress"
-    private val KEY_COMPLETED_ACTIVITIES = "completedActivities"
-    private val KEY_DAY_COUNT = "day_count"
+    private val prefsName = "UserProgress"
+    private val keyCompletedActivity = "completedActivities"
+    private val keyDayCount = "day_count"
 
     // --- LOGICA LIVELLI ---
     private val badgeThreshold = 50
@@ -69,7 +69,7 @@ class GamificationActivity : AppCompatActivity() {
         unlockedIconsGrid.isNestedScrollingEnabled = false
         unlockedIconsGrid.setHasFixedSize(true)
 
-        sharedPreferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        sharedPreferences = getSharedPreferences(prefsName, MODE_PRIVATE)
 
         loadUIFromPreferences()
 
@@ -77,8 +77,8 @@ class GamificationActivity : AppCompatActivity() {
     }
 
     private fun loadUIFromPreferences() {
-        val completedActivities = sharedPreferences.getInt(KEY_COMPLETED_ACTIVITIES, 0)
-        val dayCount = sharedPreferences.getInt(KEY_DAY_COUNT, 0)
+        val completedActivities = sharedPreferences.getInt(keyCompletedActivity, 0)
+        val dayCount = sharedPreferences.getInt(keyDayCount, 0)
 
         updateBadgeUI(completedActivities)
         updateIconsUI(dayCount)

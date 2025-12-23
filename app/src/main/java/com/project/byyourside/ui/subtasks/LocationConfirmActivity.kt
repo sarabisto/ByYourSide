@@ -1,6 +1,5 @@
 package com.project.byyourside.ui.subtasks
 
-import android.app.Activity
 import android.os.Bundle
 import android.widget.Button
 import android.widget.Toast
@@ -70,7 +69,7 @@ class LocationConfirmActivity : AppCompatActivity() {
 
         val cancelButton = findViewById<Button>(R.id.cancelButton)
         cancelButton.setOnClickListener {
-            setResult(Activity.RESULT_CANCELED)
+            setResult(RESULT_CANCELED)
             finish()
         }
     }
@@ -88,12 +87,12 @@ class LocationConfirmActivity : AppCompatActivity() {
             .update(updates)
             .addOnSuccessListener {
                 Toast.makeText(this, getString(R.string.subtask_location_confirmed), Toast.LENGTH_SHORT).show()
-                setResult(Activity.RESULT_OK)
+                setResult(RESULT_OK)
                 finish()
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, getString(R.string.subtask_location_confirmed), Toast.LENGTH_SHORT).show()
-                setResult(Activity.RESULT_CANCELED)
+                setResult(RESULT_CANCELED)
                 finish()
             }
     }
@@ -108,8 +107,4 @@ class LocationConfirmActivity : AppCompatActivity() {
         mapView.onPause()
     }
 
-    override fun onBackPressed() {
-        setResult(Activity.RESULT_CANCELED)
-        super.onBackPressed()
-    }
 }

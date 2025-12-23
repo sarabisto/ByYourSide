@@ -167,7 +167,7 @@ class UserOverviewActivity : AppCompatActivity() {
 
                     val date = try {
                         LocalDate.parse(dateStr, fmt)   // fmt = "dd/MM/yyyy"
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         null
                     } ?: continue
 
@@ -256,14 +256,14 @@ class UserOverviewActivity : AppCompatActivity() {
                     // orario di start (solo HH:mm)
                     val startLocalTime = try {
                         LocalTime.parse(startStr, timeFmt)
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         return@mapNotNull null
                     }
 
                     // data di riferimento: scheduledDate (10/12/2025 ecc.)
                     val schedDate = try {
                         LocalDate.parse(schedStr, fmt)   // fmt = "dd/MM/yyyy"
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         return@mapNotNull null
                     }
 
@@ -363,7 +363,7 @@ class UserOverviewActivity : AppCompatActivity() {
 
                             val date = try {
                                 LocalDate.parse(r.dateStr, fmt)
-                            } catch (e: Exception) {
+                            } catch (_: Exception) {
                                 null
                             }
 

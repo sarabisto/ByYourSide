@@ -30,8 +30,8 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
     private lateinit var adapter: ActivityAdapter
 
     private lateinit var sharedPreferences: SharedPreferences
-    private val PREFS_NAME = "UserProgress"
-    private val IS_USER = "isUser"
+    private val prefsName = "UserProgress"
+    private val isUser = "isUser"
 
     data class Row(
         val id: String,
@@ -42,7 +42,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_user_status_activities)
-        sharedPreferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        sharedPreferences = getSharedPreferences(prefsName, MODE_PRIVATE)
 
         // ----- extras -----
         email = intent.getStringExtra("email") ?: ""
@@ -53,7 +53,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
         tvEmptyStatus = findViewById(R.id.tvEmptyStatus)
         recyclerStatus = findViewById(R.id.recyclerStatus)
 
-        val isUserView = sharedPreferences.getBoolean(IS_USER, false)
+        val isUserView = sharedPreferences.getBoolean(isUser, false)
         adapter = ActivityAdapter(isUser = isUserView)
         recyclerStatus.layoutManager = LinearLayoutManager(this)
         recyclerStatus.adapter = adapter
@@ -181,7 +181,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                                     } else {
                                         LocalDate.MIN
                                     }
-                                } catch (e: Exception) {
+                                } catch (_: Exception) {
                                     LocalDate.MIN
                                 }
                             }.thenByDescending { activity ->
@@ -189,7 +189,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                             })
                             tvEmptyStatus.visibility = View.GONE
                             recyclerStatus.visibility = View.VISIBLE
-                            adapter.submitList(activities, status)
+                            adapter.updateData(activities,status)
                         }
                     }
             }

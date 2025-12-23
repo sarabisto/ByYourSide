@@ -8,16 +8,17 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.cardview.widget.CardView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.project.byyourside.R
 import com.project.byyourside.model.Alarm
 
 class AlarmsAdapter(
-    private var alarms: List<Alarm>,
     private val onAlarmToggle: (Alarm, Boolean) -> Unit,
     private val onAlarmEdit: (Alarm) -> Unit,
     private val onAlarmDelete: (Alarm) -> Unit
-) : RecyclerView.Adapter<AlarmsAdapter.AlarmViewHolder>() {
+) : ListAdapter<Alarm, AlarmsAdapter.AlarmViewHolder>(DIFF_CALLBACK) {
 
     class AlarmViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val textViewTitle: TextView = view.findViewById(R.id.textViewTitle)
@@ -37,7 +38,7 @@ class AlarmsAdapter(
     }
 
     override fun onBindViewHolder(holder: AlarmViewHolder, position: Int) {
-        val alarm = alarms[position]
+        val alarm = getItem(position)
         val context = holder.itemView.context
 
         holder.textViewTitle.text = alarm.title
@@ -57,37 +58,18 @@ class AlarmsAdapter(
             holder.textViewRepeat.visibility = View.GONE
         }
 
-        // Switch stato allarme
-        holder.switchEnabled.isChecked = alarm.isEnabled
-
-        // Rimuovi listener precedenti per evitare chiamate multiple
+        // Gestione Switch
         holder.switchEnabled.setOnCheckedChangeListener(null)
         holder.switchEnabled.isChecked = alarm.isEnabled
 
-        // Imposta nuovi listeners
         holder.switchEnabled.setOnCheckedChangeListener { _, isChecked ->
             onAlarmToggle(alarm, isChecked)
         }
 
-        holder.buttonEdit.setOnClickListener {
-            onAlarmEdit(alarm)
-        }
-
-        holder.buttonDelete.setOnClickListener {
-            onAlarmDelete(alarm)
-        }
-
-        // Click sull'intera card per edit
-        holder.cardView.setOnClickListener {
-            onAlarmEdit(alarm)
-        }
-    }
-
-    override fun getItemCount() = alarms.size
-
-    fun updateAlarms(newAlarms: List<Alarm>) {
-        alarms = newAlarms
-        notifyDataSetChanged()
+        // --- Click Listeners ---
+        holder.buttonEdit.setOnClickListener { onAlarmEdit(alarm) }
+        holder.buttonDelete.setOnClickListener { onAlarmDelete(alarm) }
+        holder.cardView.setOnClickListener { onAlarmEdit(alarm) }
     }
 
     private fun formatRepeatDays(context: Context, days: List<Long>): String {
@@ -100,5 +82,18 @@ class AlarmsAdapter(
             .joinToString(", ") { day ->
                 dayNames.getOrNull(day - 1) ?: day.toString()
             }
+    }
+
+    companion object {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<Alarm>() {
+            override fun areItemsTheSame(oldItem: Alarm, newItem: Alarm): Boolean {
+                return oldItem.id == newItem.id
+            }
+
+            override fun areContentsTheSame(oldItem: Alarm, newItem: Alarm): Boolean {
+                return oldItem == newItem
+            }
+
+        }
     }
 }

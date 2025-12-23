@@ -167,8 +167,7 @@ class HomeUser : BaseHomeActivity() {
                         caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                     )
                 }?.sortedBy { it.startTime } ?: emptyList()
-
-                activityAdapter.submitList(activities, "")
+                activityAdapter.updateData(activities,"")
             }
     }
 
@@ -214,7 +213,7 @@ class HomeUser : BaseHomeActivity() {
         val refMonth = referenceDate.get(Calendar.MONTH)
         val refYear = referenceDate.get(Calendar.YEAR)
 
-        for (i in 0 until 7) {
+        repeat(7) {
             // Ottieni solo il numero del giorno (es. "12")
             val dayNumber = calendar.get(Calendar.DAY_OF_MONTH).toString()
 

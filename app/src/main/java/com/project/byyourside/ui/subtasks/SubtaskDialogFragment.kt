@@ -11,7 +11,6 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,7 +18,6 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -78,8 +76,6 @@ class SubtaskDialogFragment(
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             onSubtasksUpdated()
-        } else {
-            adapter.notifyDataSetChanged()
         }
     }
 
@@ -363,7 +359,6 @@ class SubtaskDialogFragment(
                 Log.e("Notifications", "Errore lettura activity: ${e.message}")
             }
     }
-
     private fun requestLocationPermissions() {
         val ctx = context ?: return
         when {
@@ -403,7 +398,6 @@ class SubtaskDialogFragment(
             }
         }
     }
-
     private fun checkAndCompleteActivityIfNeeded() {
         val groups = currentSubtasks.groupBy { it.groupId ?: "" }
         val completedGroups = groups.filterValues { group ->
@@ -450,7 +444,6 @@ class SubtaskDialogFragment(
                 }
         }
     }
-
     private fun incrementUserActivityCount() {
         val currentUserEmail = auth.currentUser?.email ?: return
 
@@ -468,7 +461,6 @@ class SubtaskDialogFragment(
                     }
             }
     }
-
     private fun showReadCommentDialog(
         comment: String?,
         imageUrl: String?
@@ -507,7 +499,6 @@ class SubtaskDialogFragment(
             .setPositiveButton(android.R.string.ok, null)
             .show()
     }
-
     private fun sendNotification(caregiverId: String, activityTitle: String) {
 
         val sharedPreferences = requireContext().getSharedPreferences("UserProgress", Context.MODE_PRIVATE)

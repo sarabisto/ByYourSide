@@ -1,7 +1,7 @@
 package com.project.byyourside.adapter.subtasks
 
 import android.Manifest
-import android.app.AlertDialog
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -9,12 +9,13 @@ import android.location.Location
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -31,22 +32,17 @@ class SubtaskAdapter(
     private val requestLocationPermission: () -> Unit,
     private val onCommentClick: (String, String?) -> Unit,
     private val locationConfirmLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
-) : RecyclerView.Adapter<SubtaskAdapter.SubtaskViewHolder>() {
+) : ListAdapter<SubActivity, SubtaskAdapter.SubtaskViewHolder>(DIFF_CALLBACK) {
 
-    private var subtasks = listOf<SubActivity>()
     private val db = FirebaseFirestore.getInstance()
     private val fusedLocationClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
 
     private var readOnly: Boolean = false
 
+    @SuppressLint("NotifyDataSetChanged")
     fun setReadOnly(value: Boolean) {
         readOnly = value
-        notifyDataSetChanged()
-    }
-
-    fun submitList(newList: List<SubActivity>) {
-        subtasks = newList
         notifyDataSetChanged()
     }
 
@@ -65,7 +61,7 @@ class SubtaskAdapter(
     }
 
     override fun onBindViewHolder(holder: SubtaskViewHolder, position: Int) {
-        val subtask = subtasks[position]
+        val subtask = getItem(position)
 
         holder.title?.text = subtask.title
         holder.checkbox?.setOnCheckedChangeListener(null)
@@ -143,8 +139,6 @@ class SubtaskAdapter(
             commentImage = subtask.userCommentImageUrl
         }
 
-
-
         if (!commentText.isNullOrBlank() || !commentImage.isNullOrBlank()) {
             holder.subtaskCommentIcon.visibility = View.VISIBLE
             holder.subtaskCommentIcon.setOnClickListener {
@@ -163,10 +157,10 @@ class SubtaskAdapter(
         val currentGroupOrder = subtask.groupOrder ?: 0
         if (currentGroupOrder == 0) return true
 
-        val allGroupOrders = subtasks.map { it.groupOrder ?: 0 }.distinct().sorted()
+        val allGroupOrders = currentList.map { it.groupOrder ?: 0 }.distinct().sorted()
         for (groupOrder in allGroupOrders) {
             if (groupOrder >= currentGroupOrder) break
-            val prev = subtasks.filter { it.groupOrder == groupOrder }
+            val prev = currentList.filter { it.groupOrder == groupOrder }
             if (!prev.all { it.isCompleted }) return false
         }
         return true
@@ -226,7 +220,7 @@ class SubtaskAdapter(
         ref.update(updates)
             .addOnSuccessListener {
                 val updated =
-                    subtasks.map { if (it.id == subtaskId) it.copy(isCompleted = true) else it }
+                    currentList.map { if (it.id == subtaskId) it.copy(isCompleted = true) else it }
                 submitList(updated)
                 onSubtaskStatusChanged()
             }
@@ -239,5 +233,16 @@ class SubtaskAdapter(
             }
     }
 
-    override fun getItemCount(): Int = subtasks.size
+    companion object {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<SubActivity>() {
+            override fun areItemsTheSame(oldItem: SubActivity, newItem: SubActivity): Boolean {
+                return oldItem.id == newItem.id
+            }
+
+            override fun areContentsTheSame(oldItem: SubActivity, newItem: SubActivity): Boolean {
+                // Controlla se il contenuto è cambiato (fondamentale per ricalcolare isEnabled)
+                return oldItem == newItem
+            }
+        }
+    }
 }

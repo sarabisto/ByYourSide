@@ -438,5 +438,8 @@
     <string name="notif_generic_desc_modified">descrizione modificata</string>
     <string name="notif_generic_user_name">Utente</string>
     <string name="notif_generic_activity_name">Attività</string>
+    <string name="time_format">%1$02d:%2$02d</string>
+    <string name="yes">Sì</string>
+    <string name="no">No</string>
 </resources>
 

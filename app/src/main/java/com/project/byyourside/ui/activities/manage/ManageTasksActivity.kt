@@ -188,7 +188,7 @@ class ManageTasksActivity : AppCompatActivity() {
                 }
 
                 if (activities.isEmpty()) {
-                    adapter.submitData(emptyList())
+                    adapter.submitList(emptyList())
                     b.recycler.visibility = View.GONE
                     b.tvEmptyManage.visibility = View.VISIBLE
                     b.progress.visibility = View.GONE
@@ -208,7 +208,7 @@ class ManageTasksActivity : AppCompatActivity() {
                                 subtasks = allSubtasks.filter { it.activityIdRef == act.id }
                             )
                         }
-                        adapter.submitData(grouped)
+                        adapter.submitList(grouped)
                         b.tvEmptyManage.visibility = View.GONE
                         b.recycler.visibility = View.VISIBLE
                         b.progress.visibility = View.GONE

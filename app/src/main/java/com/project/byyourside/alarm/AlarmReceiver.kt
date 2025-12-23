@@ -11,8 +11,6 @@ import androidx.core.app.NotificationCompat
 import com.google.firebase.firestore.FirebaseFirestore
 import com.project.byyourside.R
 import com.project.byyourside.ui.home.HomeUser
-import java.util.Calendar
-import java.util.Date
 
 class AlarmReceiver : BroadcastReceiver() {
 
@@ -26,12 +24,12 @@ class AlarmReceiver : BroadcastReceiver() {
         Log.d("AlarmReceiver", "Allarme ricevuto per: $title")
 
         if (activityId != null && title != null && body != null) {
-            showNotification(context, title, body, activityId)
+            showNotification(context, body, activityId)
             updateAlarmStatus(activityId)
         }
     }
 
-    private fun showNotification(context: Context, title: String, body: String, activityId: String) {
+    private fun showNotification(context: Context, body: String, activityId: String) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         // Prendi i testi tradotti
@@ -78,108 +76,11 @@ class AlarmReceiver : BroadcastReceiver() {
         notificationManager.notify(activityId.hashCode(), notification)
     }
 
-    private fun handleAlarmScheduling(
-        context: Context,
-        activityId: String,
-        title: String,
-        body: String,
-        originalTriggerTime: Long
-    ) {
-        db.collection("alarms").document(activityId)
-            .get()
-            .addOnSuccessListener { document ->
-                if (document.exists()) {
-                    val repeatDays = document.get("repeatDays") as? List<Long> ?: emptyList()
-                    val isEnabled = document.getBoolean("isEnabled") ?: true
-
-                    if (!isEnabled) {
-                        Log.d("AlarmReceiver", "Allarme disabilitato, nessuna rischedulazione")
-                        return@addOnSuccessListener
-                    }
-
-                    if (repeatDays.isNotEmpty()) {
-                        // Allarme ripetitivo - calcola prossima data
-                        val nextTriggerTime =
-                            calculateNextTriggerTime(originalTriggerTime, repeatDays)
-                        if (nextTriggerTime > System.currentTimeMillis()) {
-                            // Rischedula per la prossima occorrenza
-                            val alarmScheduler = ActivityAlarmScheduler(context)
-                            alarmScheduler.scheduleActivityNotification(
-                                activityId,
-                                title,
-                                body,
-                                nextTriggerTime
-                            )
-                            Log.d(
-                                "AlarmReceiver",
-                                "Allarme rischedulato per: ${Date(nextTriggerTime)}"
-                            )
-                        } else {
-                            Log.d("AlarmReceiver", "Nessuna prossima occorrenza trovata")
-                        }
-                    } else {
-                        // Allarme one-time - disabilita
-                        db.collection("alarms").document(activityId)
-                            .update("isEnabled", false)
-                            .addOnSuccessListener {
-                                Log.d("AlarmReceiver", "Allarme one-time disabilitato: $activityId")
-                            }
-                    }
-                }
-            }
-            .addOnFailureListener { e ->
-                Log.e("AlarmReceiver", "Errore nel recupero allarme: ${e.message}")
-            }
-    }
-
-    private fun calculateNextTriggerTime(originalTriggerTime: Long, repeatDays: List<Long>): Long {
-
-        if (repeatDays.isEmpty()) {
-            return 0
-        }
-
-        val calendar = Calendar.getInstance().apply {
-            timeInMillis = originalTriggerTime
-        }
-
-        // Ordina i giorni della settimana (1=Lun, 7=Dom)
-        val sortedDays = repeatDays.sorted()
-
-        // Cerca il prossimo giorno nella stessa settimana
-        val currentDayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
-        val adjustedCurrentDay = when (currentDayOfWeek) {
-            Calendar.MONDAY -> 1L
-            Calendar.TUESDAY -> 2L
-            Calendar.WEDNESDAY -> 3L
-            Calendar.THURSDAY -> 4L
-            Calendar.FRIDAY -> 5L
-            Calendar.SATURDAY -> 6L
-            Calendar.SUNDAY -> 7L
-            else -> 1L
-        }
-
-        // Cerca il prossimo giorno nella stessa settimana
-        val nextDayInWeek = sortedDays.find { it > adjustedCurrentDay }
-
-        return if (nextDayInWeek != null) {
-            // Prossimo giorno nella stessa settimana
-            val daysToAdd = (nextDayInWeek - adjustedCurrentDay).toInt()
-            calendar.add(Calendar.DAY_OF_MONTH, daysToAdd)
-            calendar.timeInMillis
-        } else {
-            // Prossimo giorno nella settimana successiva (primo giorno della lista)
-            val firstDay = sortedDays.first()
-            val daysToAdd = (7 - adjustedCurrentDay + firstDay).toInt()
-            calendar.add(Calendar.DAY_OF_MONTH, daysToAdd)
-            calendar.timeInMillis
-        }
-    }
-
     private fun updateAlarmStatus(activityId: String) {
         db.collection("alarms").document(activityId)
             .get()
             .addOnSuccessListener { document ->
-                val repeatDays = document.get("repeatDays") as? List<Long> ?: emptyList()
+                val repeatDays = document.get("repeatDays") as? List<Any?> ?: emptyList()
 
                 // Disabilita solo se NON è un allarme ripetitivo
                 if (repeatDays.isEmpty()) {

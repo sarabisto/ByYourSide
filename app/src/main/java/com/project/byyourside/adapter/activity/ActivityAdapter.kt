@@ -7,13 +7,16 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.LinearLayout
+import androidx.recyclerview.widget.ListAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.firestore.FirebaseFirestore
 import com.project.byyourside.R
 import com.project.byyourside.model.Activity
 import com.project.byyourside.ui.activities.detail.FullscreenImageActivity
@@ -22,9 +25,9 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder>() {
 
-    private var activities: List<Activity> = emptyList()
+class ActivityAdapter(private val isUser: Boolean) : ListAdapter<Activity, ActivityAdapter.ActivityViewHolder>(DIFF_CALLBACK) {
+
     private var status: String = " "
 
     inner class ActivityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -35,7 +38,6 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
         val separator: View = view.findViewById(R.id.separator)
         val completionCheckbox: CheckBox = view.findViewById(R.id.activityCompletionCheckbox)
         val imageIcon: ImageView = view.findViewById(R.id.activityImageIcon)
-        val commentBubble: ImageView = view.findViewById(R.id.commentBubbleIcon)
         val caregiverActions: LinearLayout = view.findViewById(R.id.layoutCaregiverActions)
         val btnRateAct: MaterialButton = view.findViewById(R.id.btnRateAct)
         val layoutRatingDisplay: LinearLayout = view.findViewById(R.id.layoutRatingDisplay)
@@ -49,7 +51,7 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
     }
 
     override fun onBindViewHolder(holder: ActivityViewHolder, position: Int) {
-        val activity = activities[position]
+        val activity = getItem(position)
         val context = holder.itemView.context
 
         holder.title.text = activity.title
@@ -57,7 +59,7 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
         holder.time.text = context.getString(R.string.activity_time_format,activity.startTime)
         holder.scheduledDate.visibility = View.VISIBLE
         holder.scheduledDate.text = context.getString(R.string.activity_date_format,activity.scheduledDate)
-        holder.separator.visibility = if (position == activities.size - 1) View.GONE else View.VISIBLE
+        holder.separator.visibility = if (position == itemCount - 1) View.GONE else View.VISIBLE
 
         // Icona immagine attività (se presente)
         if (!activity.imageUrl.isNullOrEmpty()) {
@@ -86,7 +88,6 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
                 holder.layoutRatingDisplay.setOnClickListener {
                     showCommentDialog(
                         hostActivity = holder.itemView.context as AppCompatActivity,
-                        title = activity.title,
                         comment = activity.caregiverActivityComment,
                         imageUrl = null
                     )
@@ -100,8 +101,7 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
 
             holder.btnRateAct.setOnClickListener {
                 showRateActivityDialog(
-                    holder.itemView.context as AppCompatActivity, activity, position
-                )
+                    holder.itemView.context as AppCompatActivity, activity)
             }
         } else {
             holder.caregiverActions.visibility = View.GONE
@@ -125,12 +125,9 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
         }
     }
 
-    override fun getItemCount(): Int = activities.size
-
-    fun submitList(newActivities: List<Activity>, status: String) {
-        activities = newActivities
+    fun updateData(newList: List<Activity>, status: String) {
         this.status = status
-        notifyDataSetChanged()
+        submitList(newList)
     }
 
     private fun isActivityUnlockable(scheduledDate: String?, startTime: String?): Boolean {
@@ -154,7 +151,6 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
 
     private fun showCommentDialog(
         hostActivity: AppCompatActivity,
-        title: String,
         comment: String?,
         imageUrl: String?
     ) {
@@ -189,9 +185,7 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
 
     private fun showRateActivityDialog(
         host: AppCompatActivity,
-        activity: Activity,
-        position: Int
-
+        activity: Activity
     ) {
         val v = LayoutInflater.from(host)
             .inflate(R.layout.dialog_rate_activity, null)
@@ -215,8 +209,9 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
                 return@setOnClickListener
             }
 
-            com.google.firebase.firestore.FirebaseFirestore.getInstance()
-                .collection("activities")
+            val db = FirebaseFirestore.getInstance()
+
+            db.collection("activities")
                 .document(activity.id)
                 .update(
                     mapOf(
@@ -227,33 +222,28 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
                 .addOnSuccessListener {
                     Toast.makeText(host, host.getString(R.string.rating_saved), Toast.LENGTH_SHORT).show()
                     dialog.dismiss()
-                    val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
-                    db.collection("activities").document(activity.id).get()
-                        .addOnSuccessListener { docSnapshot ->
-                            val targetUserId = docSnapshot.getString("userId")
-
-                            if (targetUserId != null) {
-                                val payload = hashMapOf<String, Any>(
-                                    "type" to "caregiver_activity_rating",
-                                    "userId" to targetUserId,
-                                    "activityId" to activity.id,
-                                    "activity_titolo" to activity.title,
-                                    "caregiver_rating" to rating,
-                                    "caregiver_comment" to comment,
-                                    "read" to false,
-                                    "timestamp" to com.google.firebase.Timestamp.now()
-                                )
-
-                                db.collection("notifications").add(payload)
-                            }
+                    val newList = currentList.map {
+                        if (it.id == activity.id) it.copy(caregiverRating = rating, caregiverActivityComment = comment)
+                        else it
+                    }
+                    submitList(newList)
+                    db.collection("activities").document(activity.id).get().addOnSuccessListener { docSnapshot ->
+                        val targetUserId = docSnapshot.getString("userId")
+                        if (targetUserId != null) {
+                            val payload = hashMapOf(
+                                "type" to "caregiver_activity_rating",
+                                "userId" to targetUserId,
+                                "activityId" to activity.id,
+                                "activity_titolo" to activity.title,
+                                "caregiver_rating" to rating,
+                                "caregiver_comment" to comment,
+                                "read" to false,
+                                "timestamp" to com.google.firebase.Timestamp.now()
+                            )
+                            db.collection("notifications").add(payload)
                         }
-                    val updatedList = activities.toMutableList()
-                    updatedList[position] = updatedList[position].copy(
-                        caregiverRating = rating,
-                        caregiverActivityComment = comment
-                    )
-                    activities = updatedList
-                    notifyItemChanged(position)
+                    }
+
                 }
                 .addOnFailureListener {
                     Toast.makeText(host, host.getString(R.string.error_saving), Toast.LENGTH_SHORT).show()
@@ -261,5 +251,18 @@ class ActivityAdapter(private val isUser: Boolean) : RecyclerView.Adapter<Activi
         }
 
         dialog.show()
+    }
+
+    companion object {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<Activity>() {
+            override fun areItemsTheSame(oldItem: Activity, newItem: Activity): Boolean {
+                return oldItem.id == newItem.id
+            }
+
+            override fun areContentsTheSame(oldItem: Activity, newItem: Activity): Boolean {
+                return oldItem == newItem
+            }
+
+        }
     }
 }

@@ -14,18 +14,7 @@ import com.project.byyourside.model.User
 
 class UserAdapter(
     private val onClick: (User) -> Unit
-) : ListAdapter<User, UserAdapter.ViewHolder>(
-    object: DiffUtil.ItemCallback<User>(){
-        override fun areItemsTheSame(oldItem: User, newItem: User): Boolean {
-            return oldItem.email == newItem.email
-        }
-
-        override fun areContentsTheSame(oldItem: User, newItem: User): Boolean {
-            return oldItem == newItem
-        }
-    }
-) {
-
+) : ListAdapter<User, UserAdapter.ViewHolder>(DIFF_CALLBACK) {
     private var selectedPosition = RecyclerView.NO_POSITION
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -61,5 +50,17 @@ class UserAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position), position == selectedPosition)
+    }
+
+    companion object {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<User>(){
+            override fun areItemsTheSame(oldItem: User, newItem: User): Boolean {
+                return oldItem.email == newItem.email
+            }
+
+            override fun areContentsTheSame(oldItem: User, newItem: User): Boolean {
+                return oldItem == newItem
+            }
+        }
     }
 }

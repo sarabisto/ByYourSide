@@ -360,14 +360,14 @@ class AddActivity : AppCompatActivity() {
             val builder = AlertDialog.Builder(this@AddActivity)
             builder.setTitle(R.string.location_request_title)
             builder.setMessage(R.string.location_request_message)
-            builder.setPositiveButton(android.R.string.yes) { _, _ ->
+            builder.setPositiveButton(R.string.yes) { _, _ ->
                 subtaskRequireLocation[idx] = true
                 locationButton.setColorFilter(ContextCompat.getColor(this@AddActivity,
                     R.color.green
                 ))
                 Toast.makeText(this@AddActivity, getString(R.string.location_required_toast), Toast.LENGTH_SHORT).show()
             }
-            builder.setNegativeButton(android.R.string.no) { _, _ ->
+            builder.setNegativeButton(R.string.no) { _, _ ->
                 subtaskRequireLocation[idx] = false
                 locationButton.clearColorFilter()
                 Toast.makeText(this@AddActivity, getString(R.string.location_not_required_toast), Toast.LENGTH_SHORT).show()

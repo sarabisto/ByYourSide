@@ -49,7 +49,6 @@ class AlarmScheduler : AppCompatActivity() {
         buttonBack = findViewById(R.id.buttonBack)
 
         adapter = AlarmsAdapter(
-            alarms,
             onAlarmToggle = { alarm, isEnabled ->
                 toggleAlarm(alarm, isEnabled)
             },
@@ -102,13 +101,12 @@ class AlarmScheduler : AppCompatActivity() {
                                 scheduledDate = document.getString("scheduledDate") ?: "",
                                 alarmTime = document.getString("alarmTime") ?: "",
                                 isEnabled = document.getBoolean("isEnabled") ?: true,
-                                repeatDays = document.get("repeatDays") as? List<Long> ?: emptyList()
-                            )
+                                repeatDays = (document["repeatDays"] as? List<*>)?.filterIsInstance<Long>() ?: emptyList()                            )
                             alarms.add(alarm)
                         }
                     }
 
-                    adapter.updateAlarms(alarms.toList())
+                    adapter.submitList(alarms.toList())
                     updateEmptyState()
                     checkAllAlarmsStatus()
                 }
@@ -205,12 +203,12 @@ class AlarmScheduler : AppCompatActivity() {
                 set(Calendar.MILLISECOND, 0)
             }
             calendar.timeInMillis
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1)
         }
     }
 
-    private fun calculateNextTriggerTimeForRepeatDays(alarmTime: String, repeatDays: List<Long>): Long {
+    private fun calculateNextTriggerTimeForRepeatDays(alarmTime: String, repeatDays: List<Any?>): Long {
         // Stessa implementazione di sopra
         return try {
             val timeParts = alarmTime.split(":")
@@ -263,7 +261,7 @@ class AlarmScheduler : AppCompatActivity() {
                 calendar.add(Calendar.DAY_OF_MONTH, 1)
                 calendar.timeInMillis
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             System.currentTimeMillis() + 24 * 60 * 60 * 1000
         }
     }

@@ -44,7 +44,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
     private lateinit var buttonSunday: MaterialButton
 
     private val dayButtons = mutableListOf<MaterialButton>()
-    private val selectedDays = mutableSetOf<Long>() // Usa Long
+    private val selectedDays = mutableSetOf<Long>()
 
     private lateinit var buttonSave: Button
     private lateinit var buttonDelete: Button
@@ -241,7 +241,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
                     else -> null
                 }
             } ?: emptyList()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             emptyList()
         }
     }
@@ -274,7 +274,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
     private fun setupDayButtons() {
         dayButtons.forEachIndexed { index, button ->
             button.setOnClickListener {
-                val dayNumber = (index + 1).toLong() // 1=Lunedì, 7=Domenica (usa Long)
+                val dayNumber = (index + 1).toLong() // 1=Lunedì, 7=Domenica
                 if (selectedDays.contains(dayNumber)) {
                     selectedDays.remove(dayNumber)
                     updateDayButtonAppearance(button, false)
@@ -314,9 +314,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
         selectedDays.addAll(days)
 
         days.forEach { day ->
-            val index = day.toInt() - 1 // Converti Long in Int per l'index
+            val index = day - 1
             if (index in 0..6) {
-                updateDayButtonAppearance(dayButtons[index], true)
+                updateDayButtonAppearance(dayButtons[index.toInt()], true)
             }
         }
     }
@@ -326,7 +326,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
         val datePicker = DatePickerDialog(
             this,
             { _, year, month, day ->
-                val selectedDate = String.format("%02d/%02d/%04d", day, month + 1, year)
+                val selectedDate = getString(R.string.date_format,day, month + 1, year)
                 textViewDate.text = selectedDate
             },
             calendar.get(Calendar.YEAR),
@@ -341,7 +341,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
         val timePicker = TimePickerDialog(
             this,
             { _, hour, minute ->
-                val selectedTime = String.format("%02d:%02d", hour, minute)
+                val selectedTime = getString(R.string.time_format,hour, minute)
                 textViewTime.text = selectedTime
             },
             calendar.get(Calendar.HOUR_OF_DAY),
@@ -386,7 +386,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
         if (existingAlarm != null) {
             // Aggiorna allarme esistente
             db.collection("alarms").document(existingAlarm!!.id)
-                .update(alarmData as Map<String, Any>)
+                .update(alarmData as Map<String, Any?>)
                 .addOnSuccessListener {
                     alarmScheduler.cancelAlarm(existingAlarm!!.id)
 
@@ -573,7 +573,7 @@ class AddEditAlarmActivity : AppCompatActivity() {
                 set(Calendar.MILLISECOND, 0)
             }
             calendar.timeInMillis
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1)
         }
     }

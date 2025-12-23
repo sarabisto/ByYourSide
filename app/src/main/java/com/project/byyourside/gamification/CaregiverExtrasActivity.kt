@@ -26,19 +26,13 @@ class CaregiverExtrasActivity : AppCompatActivity() {
     private lateinit var progress: ProgressBar
 
     private lateinit var sharedPreferences: SharedPreferences
-    private val PREFS_NAME = "UserProgress"
+    private val prefsName = "UserProgress"
 
     // Le chiavi per Firestore
     private val iconKeys = listOf(
         "caregiver_icon1","caregiver_icon2","caregiver_icon3",
         "caregiver_icon4","caregiver_icon5","caregiver_icon6",
         "caregiver_icon7","caregiver_icon8","caregiver_icon9"
-    )
-
-    private val iconImages = listOf(
-        R.drawable.caregiver_icon1, R.drawable.caregiver_icon2, R.drawable.caregiver_icon3,
-        R.drawable.caregiver_icon4, R.drawable.caregiver_icon5, R.drawable.caregiver_icon6,
-        R.drawable.caregiver_icon7, R.drawable.caregiver_icon8, R.drawable.caregiver_icon9
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +43,7 @@ class CaregiverExtrasActivity : AppCompatActivity() {
         progress = findViewById(R.id.progress)
 
         // Inizializza SharedPreferences
-        sharedPreferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        sharedPreferences = getSharedPreferences(prefsName, MODE_PRIVATE)
 
         findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
 

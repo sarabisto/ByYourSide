@@ -13,15 +13,15 @@ class ChatAdapter(
     private val currentUserId: String
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    private val VIEWTYPESENT = 1
-    private val VIEWTYPERECEIVED = 2
+    private val viewTypeSent = 1
+    private val viewTypeReceived = 2
 
     override fun getItemViewType(position: Int): Int {
-        return if (messages[position].senderId == currentUserId) VIEWTYPESENT else VIEWTYPERECEIVED
+        return if (messages[position].senderId == currentUserId) viewTypeSent else viewTypeReceived
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return if (viewType == VIEWTYPESENT) {
+        return if (viewType == viewTypeSent) {
             val view = LayoutInflater.from(parent.context)
                 .inflate(R.layout.item_chat_sent, parent, false)
             SentMessageViewHolder(view)

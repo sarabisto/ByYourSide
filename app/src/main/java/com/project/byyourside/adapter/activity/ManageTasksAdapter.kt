@@ -6,6 +6,8 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.project.byyourside.R
 import com.project.byyourside.model.Activity
@@ -18,15 +20,7 @@ class ManageTasksAdapter(
     private val onEditSubtask: (SubActivity) -> Unit,
     private val onDeleteSubtask: (SubActivity) -> Unit,
     private val defaultMode: String // "edit" | "delete" | "both"
-) : RecyclerView.Adapter<ManageTasksAdapter.GroupVH>() {
-
-    private val data = mutableListOf<ActivityWithSubs>()
-
-    fun submitData(list: List<ActivityWithSubs>) {
-        data.clear()
-        data.addAll(list)
-        notifyDataSetChanged()
-    }
+) : ListAdapter<ActivityWithSubs, ManageTasksAdapter.GroupVH>(DIFF_CALLBACK) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupVH {
         val v = LayoutInflater.from(parent.context)
@@ -34,10 +28,9 @@ class ManageTasksAdapter(
         return GroupVH(v)
     }
 
-    override fun getItemCount() = data.size
 
     override fun onBindViewHolder(holder: GroupVH, position: Int) {
-        holder.bind(data[position])
+        holder.bind(getItem(position))
     }
 
     inner class GroupVH(v: View) : RecyclerView.ViewHolder(v) {
@@ -75,7 +68,7 @@ class ManageTasksAdapter(
                 val bEdit = row.findViewById<Button>(R.id.btnEdit)
                 val bDel = row.findViewById<Button>(R.id.btnDelete)
 
-                tv.text = "${sub.title}"
+                tv.text = sub.title
 
                 when (defaultMode) {
                     "edit" -> { bEdit.visibility = View.VISIBLE; bDel.visibility = View.GONE }
@@ -88,6 +81,19 @@ class ManageTasksAdapter(
 
                 containerSubs.addView(row)
             }
+        }
+    }
+
+    companion object {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<ActivityWithSubs>() {
+            override fun areItemsTheSame(oldItem: ActivityWithSubs, newItem: ActivityWithSubs): Boolean {
+                return oldItem.activity.id == newItem.activity.id
+            }
+
+            override fun areContentsTheSame(oldItem: ActivityWithSubs, newItem: ActivityWithSubs): Boolean {
+                return oldItem == newItem
+            }
+
         }
     }
 }
