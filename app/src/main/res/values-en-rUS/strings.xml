@@ -423,7 +423,7 @@
     <string name="notif_body_activity_title_updated">The title has been updated to: \'%1$s\'.</string>
     <string name="notif_body_subtask_desc_updated">Description updated: \'%1$s\'.</string>
     <string name="notif_body_subtask_removed">The subtask \'%1$s\' has been removed.</string>
-    <string name="notif_body_activity_removed">The activity \%1$s\' has been deleted.</string>
+    <string name="notif_body_activity_removed">The activity \'%1$s\' has been deleted.</string>
     <string name="notif_body_rating_with_comment">Rating: %1$d/5. Comment: %2$s</string>
     <string name="notif_body_rating_no_comment">You received a rating: %1$d/5.</string>
     <string name="notif_body_commented_on">%1$s commented on: \'%2$s\'</string>
