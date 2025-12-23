@@ -20,7 +20,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_toStartOf="@+id/ivCommentBadge"
-            android:layout_toLeftOf="@id/ivCommentBadge"
             android:layout_marginEnd="8dp">
 
             <TextView
@@ -66,7 +65,7 @@
             android:layout_height="40dp"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:layout_marginRight="30dp"
+            android:layout_marginEnd="30dp"
             android:src="@drawable/speech_bubble"
             android:contentDescription="@string/comment"
             android:visibility="gone"/>

@@ -2,59 +2,52 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
     android:padding="8dp"
     android:background="@color/white">
 
-    <!-- RIGA PRINCIPALE: checkbox + descrizione + icone -->
-    <LinearLayout
-        android:layout_width="match_parent"
+    <CheckBox
+        android:id="@+id/subtaskCheckbox"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:focusable="false"
+        android:focusableInTouchMode="false" />
 
-        <CheckBox
-            android:id="@+id/subtaskCheckbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:focusable="false"
-            android:focusableInTouchMode="false" />
+    <TextView
+        android:id="@+id/subtaskDescription"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/subtaskDescription"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:textColor="@color/black"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+    <ImageView
+        android:id="@+id/subtaskCommentIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="4dp"
+        android:src="@drawable/speech_bubble"
+        android:contentDescription="@string/comment"
+        android:visibility="gone" />
 
-        <ImageView
-            android:id="@+id/subtaskCommentIcon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="4dp"
-            android:src="@drawable/speech_bubble"
-            android:contentDescription="@string/comment"
-            android:visibility="gone" />
+    <ImageView
+        android:id="@+id/subtaskImageIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:src="@drawable/image_icon"
+        android:layout_marginStart="8dp"
+        android:visibility="gone"
+        android:contentDescription="@string/imageVisualize" />
 
-        <ImageView
-            android:id="@+id/subtaskImageIcon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/image_icon"
-            android:layout_marginStart="8dp"
-            android:visibility="gone"
-            android:contentDescription="@string/imageVisualize" />
-
-        <ImageView
-            android:id="@+id/subtaskLocationIcon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ic_location"
-            android:layout_marginStart="4dp"
-            android:visibility="gone"
-            android:contentDescription="@string/locationSelection" />
-    </LinearLayout>
+    <ImageView
+        android:id="@+id/subtaskLocationIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:src="@drawable/ic_location"
+        android:layout_marginStart="4dp"
+        android:visibility="gone"
+        android:contentDescription="@string/locationSelection" />
 </LinearLayout>

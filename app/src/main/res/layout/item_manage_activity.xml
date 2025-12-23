@@ -47,7 +47,7 @@
             android:paddingEnd="20dp"
             android:text="@string/edit"
             android:textAllCaps="false"
-            android:textSize="10sp"
+            android:textSize="11sp"
             android:backgroundTint="@color/lightBrown"
             android:textColor="@color/black"
             app:cornerRadius="24dp" />
@@ -64,7 +64,7 @@
             android:layout_marginStart="10dp"
             android:text="@string/delete"
             android:textAllCaps="false"
-            android:textSize="10sp"
+            android:textSize="11sp"
             android:backgroundTint="@color/darkBrown"
             android:textColor="@color/white"
             app:cornerRadius="24dp" />

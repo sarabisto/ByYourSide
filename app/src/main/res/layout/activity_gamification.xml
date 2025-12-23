@@ -19,14 +19,24 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp">
 
+            <View
+                android:id="@+id/leftSpacer"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_alignParentStart="true"
+                android:visibility="invisible" />
+
             <TextView
                 android:id="@+id/titleGamification"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
                 android:text="@string/rewards_tab_title"
+                android:layout_toStartOf="@id/btnBackGamification"
+                android:layout_toEndOf="@id/leftSpacer"
                 android:textColor="@color/black"
                 android:textSize="22sp"
+                android:gravity="center"
                 android:textStyle="bold" />
 
             <ImageButton
@@ -84,7 +94,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    tools:ignore="UseCompoundDrawables">
 
                     <ImageView
                         android:id="@+id/badgeImage"
