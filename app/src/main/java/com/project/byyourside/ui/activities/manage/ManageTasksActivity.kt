@@ -129,7 +129,9 @@ class ManageTasksActivity : AppCompatActivity() {
                                     "timestamp" to Timestamp.now()
                                 )
                                 notifyUserForActivity(payload, actId)
-                                loadData()
+
+                                // se era l'ultima subtask, cancella automaticamente anche l'attività
+                                autoDeleteActivityIfNoSubtasks(actId)
                             }
                             .addOnFailureListener { e ->
                                 toast(getString(R.string.err_generic, e.message ?: ""))
@@ -246,6 +248,58 @@ class ManageTasksActivity : AppCompatActivity() {
             .addOnFailureListener { e ->
                 toast(getString(R.string.err_activities, e.message ?: ""))
                 b.progress.visibility = View.GONE
+            }
+    }
+    private fun autoDeleteActivityIfNoSubtasks(activityId: String) {
+        // controlla se esiste almeno 1 subtask rimasta
+        db.collection("subtasks")
+            .whereEqualTo("activityId", activityId)
+            .limit(1)
+            .get()
+            .addOnSuccessListener { qs ->
+                // se NON ci sono più subtask -> cancella l'attività
+                if (qs.isEmpty) {
+                    db.collection("activities").document(activityId).get()
+                        .addOnSuccessListener { actSnap ->
+                            val userId = actSnap.getString("userId") ?: run {
+                                loadData()
+                                return@addOnSuccessListener
+                            }
+                            val titleForMsg = actSnap.getString("title") ?: "Attività"
+
+                            db.collection("activities").document(activityId)
+                                .delete()
+                                .addOnSuccessListener {
+                                    //cancella eventuali allarmi collegati
+                                    deleteAlarmsForActivity(activityId, userId)
+
+                                    // opzionale: notifica (se ti serve)
+                                    val payload = hashMapOf(
+                                        "userId" to userId,
+                                        "activityName" to titleForMsg,
+                                        "type" to "activity_deleted_no_subtasks",
+                                        "activityId" to activityId,
+                                        "read" to false,
+                                        "timestamp" to Timestamp.now()
+                                    )
+                                    db.collection("notifications")
+                                        .add(payload)
+                                        .addOnCompleteListener { loadData() }
+                                }
+                                .addOnFailureListener {
+                                    loadData()
+                                }
+                        }
+                        .addOnFailureListener {
+                            loadData()
+                        }
+                } else {
+                    // c'è ancora almeno 1 subtask -> NON cancellare l'attività
+                    loadData()
+                }
+            }
+            .addOnFailureListener {
+                loadData()
             }
     }
 
