@@ -1,17 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp">
 
-    <TextView
-        android:text="@string/caregiverSelection"
-        android:textSize="20sp"
-        android:textStyle="bold"
+    <!-- HEADER: Titolo + Back -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
         android:layout_marginBottom="12dp"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:gravity="center_vertical">
 
+        <TextView
+            android:id="@+id/tvTitleCaregiver"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/caregiverSelection"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center" />
+
+        <ImageButton
+            android:id="@+id/backButtonMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_back"
+            android:contentDescription="@string/go_back" />
+    </LinearLayout>
+
+    <!-- LISTA CAREGIVER -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewCaregivers"
         android:layout_width="match_parent"
@@ -20,6 +41,7 @@
         android:overScrollMode="never"
         android:scrollbars="vertical" />
 
+    <!-- CONFIRM -->
     <Button
         android:id="@+id/buttonConfirmCaregiver"
         android:layout_width="match_parent"
@@ -29,4 +51,5 @@
         android:visibility="gone"
         android:textColor="@color/white"
         android:backgroundTint="@color/darkBrown" />
+
 </LinearLayout>
