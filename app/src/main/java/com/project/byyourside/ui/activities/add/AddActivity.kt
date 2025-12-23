@@ -508,7 +508,7 @@ class AddActivity : AppCompatActivity() {
                 "isCompleted" to false,
                 "imageUrl" to imageUrl,
                 "startTime" to selectedTime,
-                "endTime" to "",
+                "endTime" to null,
                 "deadlineNotificationSent" to false
             )
 
