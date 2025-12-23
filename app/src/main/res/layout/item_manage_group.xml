@@ -10,7 +10,7 @@
     android:layout_marginBottom="12dp"
     app:cardCornerRadius="20dp"
     app:cardElevation="6dp"
-    app:cardBackgroundColor="@color/app_background"
+    android:background="@color/bgDetailActivity"
     app:strokeColor="@color/cardStrokeOverlay"
     app:strokeWidth="1dp"
     app:cardUseCompatPadding="false">
@@ -19,6 +19,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:background="@color/bgDetailActivity"
         android:padding="16dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
