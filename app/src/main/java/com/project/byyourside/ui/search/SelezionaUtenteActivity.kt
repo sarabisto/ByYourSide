@@ -14,15 +14,36 @@ import com.project.byyourside.adapter.user.SelezionaUtenteAdapter
 import com.project.byyourside.model.User
 import com.project.byyourside.ui.chat.ChatActivity
 
+/**
+ * Activity che mostra al caregiver la lista degli utenti a lui associati.
+ *
+ * La lista viene ricavata dalla collection `relazioni` filtrando per `caregiverId`
+ * (email del caregiver loggato). Per ciascun utente recuperato da `users`, viene inoltre
+ * attivato un listener realtime sulla chat corrispondente per aggiornare il numero di
+ * messaggi non letti ricevuti dall’utente.
+ *
+ * Selezionando un utente si apre la [ChatActivity] impostando il destinatario.
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class SelezionaUtenteActivity : AppCompatActivity() {
 
+    //RecyclerView che mostra la lista degli utenti associati.
     private lateinit var recyclerView: RecyclerView
     private val db = FirebaseFirestore.getInstance()
     private val currentCaregiverEmail = FirebaseAuth.getInstance().currentUser?.email ?: ""
     private val utentiAssociati = mutableListOf<User>()
+    //Adapter della RecyclerView per visualizzare e aggiornare gli utenti.
     private lateinit var adapter: SelezionaUtenteAdapter
     private lateinit var homeButton: ImageButton
 
+    /**
+     * Inizializza la schermata:
+     * - set layout
+     * - setup RecyclerView + adapter
+     * - carica gli utenti associati al caregiver
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_seleziona_utente)
@@ -39,12 +60,28 @@ class SelezionaUtenteActivity : AppCompatActivity() {
         caricaUtentiAssociati()
     }
 
+    /**
+     * Configura gli elementi di navigazione della schermata.
+     * In particolare, il pulsante back chiude l’activity.
+     */
     private fun setupListView() {
         homeButton = findViewById(R.id.backButtonMenu)
         homeButton.setOnClickListener {
             finish()
         }
     }
+
+
+    /**
+     * Carica da Firestore la lista degli utenti associati al caregiver loggato.
+     *
+     * Flusso:
+     * 1) legge le relazioni dalla collection `relazioni` filtrando per `caregiverId`
+     * 2) estrae la lista di email utenti (`userId`)
+     * 3) recupera i documenti dalla collection `users` tramite `whereIn("email", emails)`
+     * 4) per ogni utente, crea l’id chat e attiva un listener realtime sui messaggi non letti
+     *    per aggiornare il contatore di unread sull’item della lista
+     */
     private fun caricaUtentiAssociati() {
         adapter.clearAll()
         db.collection("relazioni")

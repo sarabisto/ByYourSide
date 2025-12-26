@@ -445,5 +445,6 @@
     <string name="durationActivity">Durata totale: %1$s</string>
     <string name="no_assignable_users">Nessun utente assegnabile al momento</string>
     <string name="positionNotEnter">Posizione non ancora inserita</string>
+    <string name="saved_position">Posizione salvata</string>
 </resources>
 
