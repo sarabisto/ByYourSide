@@ -2,7 +2,26 @@ package com.project.byyourside.util
 
 import com.project.byyourside.R
 
+/**
+ * Utility object per la gestione delle icone profilo.
+ *
+ * Fornisce un metodo per ottenere la risorsa drawable corretta
+ * a partire da una chiave testuale salvat.
+ *
+ * Le icone supportate includono profili utente e caregiver.
+ * In caso di chiave nulla o non riconosciuta, viene restituita un’icona di default.
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
+
 object ProfileIcons {
+    /**
+     * Restituisce l'id della risorsa drawable associata alla chiave fornita.
+     *
+     * @param key chiave identificativa dell’icona (es. "user_icon1", "caregiver_icon3")
+     * @return resource id del drawable corrispondente, o icona di default se la chiave non è valida
+     */
     fun fromKey(key: String?): Int {
         return when (key) {
 
