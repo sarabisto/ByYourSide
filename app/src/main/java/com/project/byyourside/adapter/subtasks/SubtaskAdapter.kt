@@ -64,56 +64,64 @@ class SubtaskAdapter(
         val subtask = getItem(position)
 
         holder.title?.text = subtask.title
+        // Rimuoviamo il listener prima di settare lo stato per evitare loop
         holder.checkbox?.setOnCheckedChangeListener(null)
         holder.checkbox?.isChecked = subtask.isCompleted
 
         val isEnabled = isSubtaskEnabled(subtask)
 
+        // --- GESTIONE CHECKBOX E STATO ---
         if (readOnly) {
-            //caregiver: solo lettura, NON può spuntare
+            // CAREGIVER o modalità sola lettura
             holder.checkbox?.isEnabled = false
             holder.itemView.alpha = if (subtask.isCompleted) 0.7f else 1.0f
         } else {
-            // Utente
+            // UTENTE
             if (subtask.isCompleted) {
+                // Se completata, disabilita e rendi opaca
                 holder.checkbox?.isEnabled = false
                 holder.itemView.alpha = 0.7f
             } else {
+                // Se non completata, abilita solo se è il suo turno (startTime != null)
                 holder.checkbox?.isEnabled = isEnabled
                 holder.itemView.alpha = if (isEnabled) 1.0f else 0.5f
             }
 
             holder.checkbox?.setOnCheckedChangeListener { _, isChecked ->
+                // Impedisci di deselezionare se già completata (logica opzionale, ma sicura)
                 if (subtask.isCompleted) {
                     holder.checkbox.isChecked = true
                     return@setOnCheckedChangeListener
                 }
-                if (!isChecked && !subtask.requireLocation) {
-                    holder.checkbox.isChecked = true
-                    return@setOnCheckedChangeListener
-                }
+
                 if (!isEnabled) {
                     holder.checkbox.isChecked = false
                     Toast.makeText(context, context.getString(R.string.err_complete_previous_group), Toast.LENGTH_SHORT).show()
                     return@setOnCheckedChangeListener
                 }
-                if (isChecked && subtask.requireLocation) {
-                    if (checkLocationPermission()) {
-                        getCurrentLocationAndComplete(subtask, holder)
+
+                if (isChecked) {
+                    if (subtask.requireLocation) {
+                        // Richiede Posizione
+                        if (checkLocationPermission()) {
+                            getCurrentLocationAndComplete(subtask, holder)
+                        } else {
+                            holder.checkbox.isChecked = false
+                            requestLocationPermission()
+                            Toast.makeText(context, context.getString(R.string.err_location_permission_required), Toast.LENGTH_SHORT).show()
+                        }
                     } else {
-                        holder.checkbox.isChecked = false
-                        requestLocationPermission()
-                        Toast.makeText(context, context.getString(R.string.err_location_permission_required), Toast.LENGTH_SHORT).show()
+                        // Task Semplice
+                        completeSubtask(subtask)
                     }
-                } else if (isChecked) {
-                    completeSubtask(subtask)
                 } else {
+                    // Se l'utente prova a togliere la spunta (opzionale: impediscilo o gestisci logica undo)
                     holder.checkbox.isChecked = true
                 }
             }
         }
 
-        // icona immagine subtask
+        // --- ICONA IMMAGINE ---
         if (!subtask.imageUrl.isNullOrEmpty()) {
             holder.subtaskImageIcon.visibility = View.VISIBLE
             holder.subtaskImageIcon.setOnClickListener {
@@ -125,43 +133,54 @@ class SubtaskAdapter(
             holder.subtaskImageIcon.visibility = View.GONE
         }
 
-        // icona posizione
-        if (subtask.requireLocation){
+        // --- ICONA POSIZIONE ---
+        if (subtask.requireLocation) {
             holder.locationIcon.visibility = View.VISIBLE
-            if (readOnly) {
+
+            // Se siamo in modalità sola lettura (Caregiver) o comunque non è l'utente attivo
+            if (!isUser || readOnly) {
                 holder.locationIcon.setOnClickListener {
                     val lat = subtask.completedLatitude
                     val lon = subtask.completedLongitude
+
+                    // Verifica validità coordinate
                     val hasValidLocation = subtask.isCompleted &&
-                            lat != null && lon != null
+                            lat != null && lon != null &&
+                            (lat != 0.0 || lon != 0.0)
+
                     if (hasValidLocation) {
                         val intent = Intent(context, LocationConfirmActivity::class.java).apply {
                             putExtra("latitude", lat)
                             putExtra("longitude", lon)
                             putExtra("subtaskTitle", subtask.title)
                             putExtra("subtaskId", subtask.id)
-                            putExtra("viewOnly", true)
+                            putExtra("viewOnly", true) // Flag per nascondere i bottoni
                         }
                         context.startActivity(intent)
                     } else {
                         Toast.makeText(context, context.getString(R.string.positionNotEnter), Toast.LENGTH_SHORT).show()
                     }
                 }
+
+                // Feedback visivo: icona sbiadita se non c'è posizione
                 val isLocationPresent = subtask.isCompleted && subtask.completedLatitude != null
                 holder.locationIcon.alpha = if (isLocationPresent) 1.0f else 0.5f
             } else {
+                // Per l'utente, l'interazione avviene tramite Checkbox, l'icona è solo indicativa
                 holder.locationIcon.setOnClickListener(null)
                 holder.locationIcon.alpha = 1.0f
             }
         } else {
-            View.GONE
+            holder.locationIcon.visibility = View.GONE
         }
+
+        // --- ICONA COMMENTI ---
         val commentText: String?
         val commentImage: String?
-        if(isUser) {
+        if (isUser) {
             commentText = subtask.caregiverComment
             commentImage = subtask.caregiverCommentImageUrl
-        }else {
+        } else {
             commentText = subtask.userComment
             commentImage = subtask.userCommentImageUrl
         }
@@ -176,10 +195,52 @@ class SubtaskAdapter(
         }
     }
 
-    // ---------- Dialog SOLO LETTURA per commento caregiver ----------
+    /**
+     * Calcola quali ID sbloccare dopo aver completato 'completedSubtask'.
+     * Logica:
+     * 1. Controlla se le ALTRE task dello stesso gruppo sono finite.
+     * 2. Se sì, trova il gruppo successivo (per groupOrder o sequenza).
+     * 3. Ritorna gli ID del nuovo gruppo.
+     */
+    private fun getNextGroupIdsToUnlock(completedSubtask: SubActivity): ArrayList<String> {
+        val currentList = currentList // Snapshot della lista attuale
+        val currentGroupId = completedSubtask.groupId
 
+        // Se non ha gruppo, non facciamo nulla
+        if (currentGroupId == null) return ArrayList()
 
-    // ---------- Utility esistenti ----------
+        // 1. Filtra le task dello stesso gruppo
+        val groupTasks = currentList.filter { it.groupId == currentGroupId }
+
+        // 2. Controlla se il gruppo è finito (escludendo se stessa che stiamo completando ora)
+        val isGroupFinished = groupTasks.all { it.id == completedSubtask.id || it.isCompleted }
+
+        if (!isGroupFinished) {
+            // Gruppo non ancora finito
+            return ArrayList()
+        }
+
+        // 3. Trova il prossimo gruppo
+        val currentOrder = completedSubtask.groupOrder ?: 0
+
+        // Cerchiamo task con ordine maggiore
+        val nextTaskCandidate = currentList
+            .filter { (it.groupOrder ?: 0) > currentOrder }
+            .minByOrNull { it.groupOrder ?: 0 }
+
+        if (nextTaskCandidate != null) {
+            val nextGroupId = nextTaskCandidate.groupId
+            val idsToUnlock = currentList
+                .filter { it.groupId == nextGroupId }
+                .map { it.id }
+            return ArrayList(idsToUnlock)
+        }
+
+        return ArrayList()
+    }
+
+    // ---------- UTILITY ----------
+
     private fun isSubtaskEnabled(subtask: SubActivity): Boolean {
         return subtask.startTime != null
     }
@@ -219,23 +280,36 @@ class SubtaskAdapter(
     }
 
     private fun showLocationConfirmDialog(subtask: SubActivity, location: Location) {
+        // Calcoliamo QUI chi deve essere sbloccato e passiamo la lista all'Activity
+        val idsToUnlock = getNextGroupIdsToUnlock(subtask)
+
         val intent = Intent(context, LocationConfirmActivity::class.java).apply {
             putExtra("latitude", location.latitude)
             putExtra("longitude", location.longitude)
             putExtra("subtaskId", subtask.id)
             putExtra("subtaskTitle", subtask.title)
+            putStringArrayListExtra("nextGroupIds", idsToUnlock) // Passaggio dati
         }
         locationConfirmLauncher.launch(intent)
     }
 
     private fun completeSubtask(subtask: SubActivity) {
-        val ref = db.collection("subtasks").document(subtask.id)
-        val updates = hashMapOf<String, Any>(
-            "isCompleted" to true,
-            "endTime" to com.google.firebase.Timestamp.now()
-        )
+        val batch = db.batch()
 
-        ref.update(updates)
+        // 1. Aggiorna task corrente
+        val currentRef = db.collection("subtasks").document(subtask.id)
+        batch.update(currentRef, "isCompleted", true)
+        batch.update(currentRef, "endTime", com.google.firebase.Timestamp.now())
+
+        // 2. Aggiorna task successive (sblocco gruppo successivo)
+        val idsToUnlock = getNextGroupIdsToUnlock(subtask)
+        for (nextId in idsToUnlock) {
+            val nextRef = db.collection("subtasks").document(nextId)
+            batch.update(nextRef, "startTime", com.google.firebase.Timestamp.now())
+        }
+
+        // 3. Esegui Batch
+        batch.commit()
             .addOnSuccessListener {
                 val updatedTask = subtask.copy(isCompleted = true)
                 onSubtaskStatusChanged(updatedTask)
@@ -256,7 +330,6 @@ class SubtaskAdapter(
             }
 
             override fun areContentsTheSame(oldItem: SubActivity, newItem: SubActivity): Boolean {
-                // Controlla se il contenuto è cambiato (fondamentale per ricalcolare isEnabled)
                 return oldItem == newItem
             }
         }
