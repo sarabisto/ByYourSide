@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Button
+import android.widget.ImageButton
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,6 +21,7 @@ class SearchUserActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var confirmButton: Button
     private lateinit var adapter: UserAdapter
+    private lateinit var emptyText: TextView
     private var selectedUser: User? = null
 
     private val db = FirebaseFirestore.getInstance()
@@ -27,6 +30,9 @@ class SearchUserActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_search_user)
+
+        findViewById<ImageButton>(R.id.btnBackStatus).setOnClickListener { finish() }
+        emptyText = findViewById(R.id.tvEmptyUsers)
 
         recyclerView = findViewById(R.id.recyclerViewUsers)
         confirmButton = findViewById(R.id.buttonConfirmUser)
@@ -73,6 +79,15 @@ class SearchUserActivity : AppCompatActivity() {
                             }
                         }
                         adapter.submitList(userList)
+                        if (userList.isEmpty()) {
+                            emptyText.visibility = View.VISIBLE
+                            recyclerView.visibility = View.GONE
+                            confirmButton.visibility = View.GONE
+                            selectedUser = null
+                        } else {
+                            emptyText.visibility = View.GONE
+                            recyclerView.visibility = View.VISIBLE
+                        }
                     }
             }
     }

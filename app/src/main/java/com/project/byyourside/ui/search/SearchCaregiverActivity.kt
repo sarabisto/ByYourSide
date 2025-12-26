@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Button
+import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -28,6 +29,7 @@ class SearchCaregiverActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_search_caregiver)
+        findViewById<ImageButton>(R.id.backButtonMenu).setOnClickListener { finish() }
 
         recyclerView = findViewById(R.id.recyclerViewCaregivers)
         confirmButton = findViewById(R.id.buttonConfirmCaregiver)

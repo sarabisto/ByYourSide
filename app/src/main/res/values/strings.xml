@@ -443,5 +443,6 @@
     <string name="yes">Sì</string>
     <string name="no">No</string>
     <string name="durationActivity">Durata totale: %1$s</string>
+    <string name="no_assignable_users">Nessun utente assegnabile al momento</string>
 </resources>
 
