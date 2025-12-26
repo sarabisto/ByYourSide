@@ -74,7 +74,8 @@ class HomeUser : BaseHomeActivity() {
         activitiesRecyclerView.apply {
             layoutManager = LinearLayoutManager(this@HomeUser)
             adapter = activityAdapter
-            setHasFixedSize(true)
+            setHasFixedSize(false)
+            isNestedScrollingEnabled = false
         }
     }
 
@@ -145,7 +146,6 @@ class HomeUser : BaseHomeActivity() {
 
     private fun updateActivitiesForDay(schedulateDate: String) {
         activityListener?.remove()
-
         activityListener = db.collection("activities")
             .whereEqualTo("scheduledDate", schedulateDate)
             .whereEqualTo("userId", FirebaseAuth.getInstance().currentUser?.email)
@@ -160,6 +160,7 @@ class HomeUser : BaseHomeActivity() {
                         description = doc.getString("description") ?: "",
                         id = doc.id,
                         startTime = doc.getString("startTime"),
+                        endTime = doc.getTimestamp("endTime"),
                         scheduledDate = doc.getString("scheduledDate"),
                         imageUrl = doc.getString("imageUrl"),
                         isCompleted = doc.getBoolean("isCompleted") ?: false,
@@ -167,7 +168,7 @@ class HomeUser : BaseHomeActivity() {
                         caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
                     )
                 }?.sortedBy { it.startTime } ?: emptyList()
-                activityAdapter.updateData(activities,"")
+                activityAdapter.updateData(activities)
             }
     }
 

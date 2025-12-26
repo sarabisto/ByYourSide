@@ -28,7 +28,7 @@ import com.project.byyourside.model.SubActivity
 class SubtaskAdapter(
     private val context: Context,
     private val isUser: Boolean,
-    private val onSubtaskStatusChanged: () -> Unit,
+    private val onSubtaskStatusChanged: (SubActivity) -> Unit,
     private val requestLocationPermission: () -> Unit,
     private val onCommentClick: (String, String?) -> Unit,
     private val locationConfirmLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
@@ -106,7 +106,7 @@ class SubtaskAdapter(
                         Toast.makeText(context, context.getString(R.string.err_location_permission_required), Toast.LENGTH_SHORT).show()
                     }
                 } else if (isChecked) {
-                    completeSubtask(subtask.id)
+                    completeSubtask(subtask)
                 } else {
                     holder.checkbox.isChecked = true
                 }
@@ -154,16 +154,7 @@ class SubtaskAdapter(
 
     // ---------- Utility esistenti ----------
     private fun isSubtaskEnabled(subtask: SubActivity): Boolean {
-        val currentGroupOrder = subtask.groupOrder ?: 0
-        if (currentGroupOrder == 0) return true
-
-        val allGroupOrders = currentList.map { it.groupOrder ?: 0 }.distinct().sorted()
-        for (groupOrder in allGroupOrders) {
-            if (groupOrder >= currentGroupOrder) break
-            val prev = currentList.filter { it.groupOrder == groupOrder }
-            if (!prev.all { it.isCompleted }) return false
-        }
-        return true
+        return subtask.startTime != null
     }
 
     private fun checkLocationPermission(): Boolean {
@@ -210,8 +201,8 @@ class SubtaskAdapter(
         locationConfirmLauncher.launch(intent)
     }
 
-    private fun completeSubtask(subtaskId: String) {
-        val ref = db.collection("subtasks").document(subtaskId)
+    private fun completeSubtask(subtask: SubActivity) {
+        val ref = db.collection("subtasks").document(subtask.id)
         val updates = hashMapOf<String, Any>(
             "isCompleted" to true,
             "endTime" to com.google.firebase.Timestamp.now()
@@ -219,10 +210,8 @@ class SubtaskAdapter(
 
         ref.update(updates)
             .addOnSuccessListener {
-                val updated =
-                    currentList.map { if (it.id == subtaskId) it.copy(isCompleted = true) else it }
-                submitList(updated)
-                onSubtaskStatusChanged()
+                val updatedTask = subtask.copy(isCompleted = true)
+                onSubtaskStatusChanged(updatedTask)
             }
             .addOnFailureListener { error ->
                 Toast.makeText(

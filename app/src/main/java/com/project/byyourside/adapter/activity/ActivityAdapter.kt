@@ -28,9 +28,7 @@ import java.util.Locale
 
 
 class ActivityAdapter(private val isUser: Boolean) : ListAdapter<Activity, ActivityAdapter.ActivityViewHolder>(DIFF_CALLBACK) {
-
-    private var status: String = " "
-
+    
     inner class ActivityViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.tvTitle)
         val description: TextView = view.findViewById(R.id.tvDescription)
@@ -105,11 +103,17 @@ class ActivityAdapter(private val isUser: Boolean) : ListAdapter<Activity, Activ
 
         val rating = activity.caregiverRating ?: 0
 
-        if(isUser && status != "completed") {
+        if(isUser) {
+            holder.completionCheckbox.visibility = View.VISIBLE
             holder.completionCheckbox.isEnabled = false
-            holder.completionCheckbox.buttonTintList =
-                ContextCompat.getColorStateList(holder.itemView.context, R.color.checkbox_tint)
             holder.completionCheckbox.isChecked = activity.isCompleted
+            holder.completionCheckbox.buttonTintList = ContextCompat.getColorStateList(context, R.color.checkbox_tint)
+            if (rating > 0) {
+                holder.layoutRatingDisplay.visibility = View.VISIBLE
+                holder.ratingBarDisplay.rating = rating.toFloat()
+            } else {
+                holder.layoutRatingDisplay.visibility = View.GONE
+            }
         }else{
             holder.completionCheckbox.visibility = View.GONE
             if(rating>0){
@@ -122,6 +126,8 @@ class ActivityAdapter(private val isUser: Boolean) : ListAdapter<Activity, Activ
                         imageUrl = null
                     )
                 }
+            }else {
+                holder.layoutRatingDisplay.visibility = View.GONE
             }
         }
         val alreadyRated = (activity.caregiverRating ?: 0) > 0
@@ -155,8 +161,7 @@ class ActivityAdapter(private val isUser: Boolean) : ListAdapter<Activity, Activ
         }
     }
 
-    fun updateData(newList: List<Activity>, status: String) {
-        this.status = status
+    fun updateData(newList: List<Activity>) {
         submitList(newList)
     }
 

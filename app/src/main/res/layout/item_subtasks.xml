@@ -14,15 +14,32 @@
         android:focusable="false"
         android:focusableInTouchMode="false" />
 
-    <TextView
-        android:id="@+id/subtaskDescription"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="8dp"
-        android:textColor="@color/black"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/subtaskDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/subtaskDuration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#5D4037"
+            android:textSize="12sp"
+            android:visibility="gone"
+            android:typeface="monospace"
+            android:layout_marginTop="2dp"
+            android:text="@string/durationActivity" />
+    </LinearLayout>
 
     <ImageView
         android:id="@+id/subtaskCommentIcon"

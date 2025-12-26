@@ -525,9 +525,18 @@ class AddActivity : AppCompatActivity() {
 
     private fun saveSubtasks(activityId: String) {
         val imageUploadTasks = mutableListOf<com.google.android.gms.tasks.Task<Uri>>()
-        val subtaskDataList = mutableListOf<Pair<Map<String, Any>, Int>>() // Per tenere traccia dell'index
+        val subtaskDataList = mutableListOf<Pair<Map<String, Any?>, Int>>() // Per tenere traccia dell'index
 
         val groups = calculateSubtaskGroups()
+
+        val activityStartTimestamp: Timestamp? = try {
+            val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+            val dateObj = sdf.parse("$selectedDate $selectedTime")
+            if (dateObj != null) Timestamp(dateObj) else null
+        } catch (e: Exception) {
+            Log.e("SaveSubtasks", "Errore parsing data/ora: ${e.message}")
+            null
+        }
 
         for ((groupIndex, group) in groups.withIndex()) {
             for (subtaskIndex in group) {
@@ -537,12 +546,17 @@ class AddActivity : AppCompatActivity() {
                 val text = editSubtask.text.toString().trim()
 
                 if (text.isNotEmpty()) {
-                    val baseData = hashMapOf<String, Any>(
+                    val startTimeValue = if (groupIndex == 0) {
+                        activityStartTimestamp
+                    } else {
+                        null
+                    }
+                    val baseData = hashMapOf<String, Any?>(
                         "description" to text,
                         "parallel" to checkbox.isChecked,
                         "isCompleted" to false,
                         "activityId" to activityId,
-                        "startTime" to Timestamp.now(),
+                        "startTime" to startTimeValue,
                         "endTime" to "",
                         "groupOrder" to groupIndex, // Ordine dei gruppi tra loro
                         "groupId" to "group_${groupIndex}", // Stesso ID per tutte le subtasks del gruppo

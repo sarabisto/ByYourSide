@@ -190,7 +190,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                             })
                             tvEmptyStatus.visibility = View.GONE
                             recyclerStatus.visibility = View.VISIBLE
-                            adapter.updateData(activities,status)
+                            adapter.updateData(activities)
                         }
                     }
             }
