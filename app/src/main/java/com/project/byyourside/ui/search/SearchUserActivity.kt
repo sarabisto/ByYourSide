@@ -16,10 +16,29 @@ import com.project.byyourside.R
 import com.project.byyourside.adapter.user.UserAdapter
 import com.project.byyourside.model.User
 
+/**
+ * Activity che permette a un caregiver di cercare e selezionare un utente non ancora associato.
+ *
+ * 1) carica tutte le relazioni esistenti da `relazioni` per ottenere la lista di utenti già associati
+ * 2) carica da `users` tutti gli utenti con `userType = "User"`
+ * 3) filtra quelli già presenti nelle relazioni e mostra solo gli utenti ancora selezionabili
+ * 4) alla selezione di un utente mostra il pulsante di conferma
+ * 5) al click su conferma salva una nuova relazione su `relazioni` e invia una notifica all’utente selezionato
+ *
+ * Collection Firestore coinvolte:
+ * - `users`: utenti
+ * - `relazioni`: associazione caregiver <-> user
+ * - `notifications`: notifiche per l’utente destinatario
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class SearchUserActivity : AppCompatActivity() {
 
+    //RecyclerView che mostra la lista utenti selezionabili.
     private lateinit var recyclerView: RecyclerView
     private lateinit var confirmButton: Button
+    //Adapter che gestisce la lista utenti e la selezione.
     private lateinit var adapter: UserAdapter
     private lateinit var emptyText: TextView
     private var selectedUser: User? = null
@@ -27,6 +46,12 @@ class SearchUserActivity : AppCompatActivity() {
     private val db = FirebaseFirestore.getInstance()
     private val currentCaregiverId = FirebaseAuth.getInstance().currentUser?.email
 
+    /**
+     * Inizializza la schermata:
+     * - setup view e RecyclerView
+     * - inizializza adapter con callback di selezione
+     * - carica gli utenti disponibili
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_search_user)
@@ -55,6 +80,13 @@ class SearchUserActivity : AppCompatActivity() {
         loadUsers()
     }
 
+    /**
+     * Carica gli utenti selezionabili:
+     * - legge tutte le relazioni esistenti da `relazioni` per ottenere gli userId già associati
+     * - recupera tutti i documenti `users` con `userType = "User"`
+     * - filtra gli utenti già associati e invia la lista all’adapter
+     * - gestisce lo stato vuoto (nessun utente disponibile)
+     */
     private fun loadUsers() {
         db.collection("relazioni")
             .get()
@@ -92,6 +124,16 @@ class SearchUserActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Salva l’associazione caregiver-utente su Firestore (collection `relazioni`).
+     *
+     * Con successo:
+     * - costruisce il nome completo del caregiver dai dati passati nell’intent (`name`, `surname`)
+     * - invia una notifica all’utente selezionato
+     * - chiude l’activity
+     *
+     * @param user utente selezionato da associare al caregiver loggato
+     */
     private fun saveRelation(user: User) {
         if (currentCaregiverId == null) return
 
@@ -114,6 +156,21 @@ class SearchUserActivity : AppCompatActivity() {
             .addOnFailureListener {
                 Toast.makeText(this, getString(R.string.err_save_relation), Toast.LENGTH_SHORT).show()            }
     }
+
+    /**
+     * Aggiunge una notifica su Firestore (collection `notifications`) per informare l’utente
+     * che è stato associato a un nuovo caregiver.
+     *
+     * Campi:
+     * - `userId`: destinatario della notifica (email utente)
+     * - `utente`: nome completo del caregiver (come testo mostrabile)
+     * - `type`: tipo notifica (`new_caregiver`)
+     * - `read`: stato lettura
+     * - `timestamp`: data/ora creazione
+     *
+     * @param userId email del destinatario
+     * @param utente stringa con il nome del caregiver
+     */
     private fun addNotification(userId:String?,utente:String){
         val notification = hashMapOf(
             "userId" to userId,

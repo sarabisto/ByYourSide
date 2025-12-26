@@ -71,11 +71,9 @@ class SelezionaUtenteActivity : AppCompatActivity() {
         }
     }
 
-
     /**
      * Carica da Firestore la lista degli utenti associati al caregiver loggato.
      *
-     * Flusso:
      * 1) legge le relazioni dalla collection `relazioni` filtrando per `caregiverId`
      * 2) estrae la lista di email utenti (`userId`)
      * 3) recupera i documenti dalla collection `users` tramite `whereIn("email", emails)`
