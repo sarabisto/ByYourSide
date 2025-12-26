@@ -123,7 +123,6 @@ class UserOverviewActivity : AppCompatActivity() {
             startActivity(
                 Intent(this, ManageTasksActivity::class.java)
                     .putExtra("targetEmail", email)
-                    .putExtra("mode", "both")   // <— MOSTRA MODIFICA + ELIMINA
             )
         }
 

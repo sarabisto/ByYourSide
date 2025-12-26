@@ -25,7 +25,6 @@ class ManageTasksActivity : AppCompatActivity() {
 
     private lateinit var adapter: ManageTasksAdapter
     private var targetEmail = ""
-    private var mode: String = "edit" // edit | delete
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,14 +32,10 @@ class ManageTasksActivity : AppCompatActivity() {
         setContentView(b.root)
 
         targetEmail = intent.getStringExtra("targetEmail") ?: ""
-        mode = intent.getStringExtra("mode") ?: "both"
 
         b.btnBack.setOnClickListener { finish() }
-        b.tvTitle.text = when (mode) {
-            "delete" -> getString(R.string.delete_task_title)
-            "edit"   -> getString(R.string.edit_task_title)
-            else     -> getString(R.string.manage_tasks)
-        }
+        b.tvTitle.text = getString(R.string.manage_tasks)
+
 
         adapter = ManageTasksAdapter(
             onEditActivity = { act ->
@@ -140,7 +135,6 @@ class ManageTasksActivity : AppCompatActivity() {
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             },
-            defaultMode = mode
         )
 
         b.recycler.layoutManager = LinearLayoutManager(this)
