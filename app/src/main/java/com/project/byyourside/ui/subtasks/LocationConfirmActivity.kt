@@ -20,7 +20,9 @@ class LocationConfirmActivity : AppCompatActivity() {
     private lateinit var currentLocation: GeoPoint
     private lateinit var subtaskId: String
     private lateinit var subtaskTitle: String
-    private lateinit var textViewTvDescription: TextView
+
+    private var tvDescription: TextView? = null
+
     private val db = FirebaseFirestore.getInstance()
     private var isViewOnly: Boolean = false
 
@@ -43,6 +45,8 @@ class LocationConfirmActivity : AppCompatActivity() {
 
         isViewOnly = intent.getBooleanExtra("viewOnly", false)
 
+        tvDescription = findViewById(R.id.tvDescription)
+
         setupMap()
         setupConfirmButton()
     }
@@ -57,11 +61,11 @@ class LocationConfirmActivity : AppCompatActivity() {
                 setCenter(currentLocation)
             }
 
-            // Aggiungi marker per la posizione corrente
+            // Aggiungi marker per la posizione
             overlays.add(Marker(this).apply {
                 position = currentLocation
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                title = getString(R.string.current_location_title)
+                title = if (isViewOnly) "Posizione salvata" else getString(R.string.current_location_title)
                 snippet = "Lat: ${"%.6f".format(currentLocation.latitude)}\nLon: ${"%.6f".format(currentLocation.longitude)}"
             })
         }
@@ -71,13 +75,21 @@ class LocationConfirmActivity : AppCompatActivity() {
         val confirmButton = findViewById<Button>(R.id.confirmButton)
         val cancelButton = findViewById<Button>(R.id.cancelButton)
 
-        if(isViewOnly){
-            textViewTvDescription = findViewById(R.id.tvDescription)
-            textViewTvDescription.visibility = View.GONE
+        if (isViewOnly) {
+            // Modalità sola lettura (Caregiver)
+
+            // Usiamo ?. (safe call) per evitare crash se la view non esiste
+            tvDescription?.visibility = View.GONE
+
+            // Nascondiamo i bottoni di modifica
             confirmButton.visibility = View.GONE
             cancelButton.visibility = View.GONE
 
-        }else{
+        } else {
+            // Modalità Utente (Conferma posizione)
+            confirmButton.visibility = View.VISIBLE
+            cancelButton.visibility = View.VISIBLE
+
             confirmButton.setOnClickListener {
                 confirmAndComplete()
             }
@@ -90,23 +102,39 @@ class LocationConfirmActivity : AppCompatActivity() {
     }
 
     private fun confirmAndComplete() {
-        val updates = mapOf(
+        // Usiamo un Batch per garantire che o tutto viene salvato, o niente
+        val batch = db.batch()
+
+        // 1. Aggiorna la task corrente
+        val currentRef = db.collection("subtasks").document(subtaskId)
+        val updates = hashMapOf<String, Any>(
             "isCompleted" to true,
             "completedLatitude" to currentLocation.latitude,
             "completedLongitude" to currentLocation.longitude,
             "endTime" to com.google.firebase.Timestamp.now()
         )
+        batch.update(currentRef, updates)
 
-        db.collection("subtasks")
-            .document(subtaskId)
-            .update(updates)
+        // 2. Gestione sblocco task successive (ricevute dall'Adapter)
+        val nextGroupIds = intent.getStringArrayListExtra("nextGroupIds")
+
+        if (!nextGroupIds.isNullOrEmpty()) {
+            for (nextId in nextGroupIds) {
+                val nextRef = db.collection("subtasks").document(nextId)
+                // Sblocca impostando startTime
+                batch.update(nextRef, "startTime", com.google.firebase.Timestamp.now())
+            }
+        }
+
+        // 3. Esegui il commit
+        batch.commit()
             .addOnSuccessListener {
                 Toast.makeText(this, getString(R.string.subtask_location_confirmed), Toast.LENGTH_SHORT).show()
                 setResult(RESULT_OK)
                 finish()
             }
             .addOnFailureListener { e ->
-                Toast.makeText(this, getString(R.string.subtask_location_confirmed), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Errore durante il salvataggio", Toast.LENGTH_SHORT).show()
                 setResult(RESULT_CANCELED)
                 finish()
             }
@@ -121,5 +149,4 @@ class LocationConfirmActivity : AppCompatActivity() {
         super.onPause()
         mapView.onPause()
     }
-
 }
