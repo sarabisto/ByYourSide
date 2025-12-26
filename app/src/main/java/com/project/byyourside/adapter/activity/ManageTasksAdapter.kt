@@ -26,6 +26,9 @@ import com.project.byyourside.model.SubActivity
  * @property onDeleteActivity Callback invocata quando si clicca il tasto elimina dell'attività principale.
  * @property onEditSubtask Callback invocata quando si clicca il tasto modifica di un subtask.
  * @property onDeleteSubtask Callback invocata quando si clicca il tasto elimina di un subtask.
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
  */
 
 class ManageTasksAdapter(
@@ -35,29 +38,48 @@ class ManageTasksAdapter(
     private val onDeleteSubtask: (SubActivity) -> Unit
 ) : ListAdapter<ActivityWithSubs, ManageTasksAdapter.GroupVH>(DIFF_CALLBACK) {
 
+    /**
+     * Crea il ViewHolder per il gruppo (Attività + lista subtask).
+     *
+     * @param parent Il ViewGroup genitore.
+     * @param viewType Il tipo di vista.
+     */
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupVH {
         val v = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_manage_group, parent, false)
         return GroupVH(v)
     }
 
-
+    /**
+     * Collega i dati del gruppo al ViewHolder.
+     *
+     * @param holder Il ViewHolder da aggiornare.
+     * @param position La posizione nella lista.
+     */
     override fun onBindViewHolder(holder: GroupVH, position: Int) {
         holder.bind(getItem(position))
     }
 
+    /**
+     * ViewHolder che gestisce la visualizzazione di un'attività e genera dinamicamente le view per i suoi subtask.
+     */
     inner class GroupVH(v: View) : RecyclerView.ViewHolder(v) {
         private val tvTitle: TextView = v.findViewById(R.id.tvActTitle)
         private val btnEditAct: Button = v.findViewById(R.id.btnEditAct)
         private val btnDeleteAct: Button = v.findViewById(R.id.btnDeleteAct)
         private val containerSubs: LinearLayout = v.findViewById(R.id.containerSubs)
 
+        /**
+         * Effettua il binding dei dati e costruisce l'interfaccia per i subtask.
+         *
+         * @param group Oggetto contenente l'attività principale e la lista dei suoi subtask.
+         */
         fun bind(group: ActivityWithSubs) {
             val act = group.activity
 
             // Titolo attività
             tvTitle.text = act.title
-
+            //pulsanti
             btnEditAct.visibility = View.VISIBLE
             btnDeleteAct.visibility = View.VISIBLE
 
@@ -70,7 +92,6 @@ class ManageTasksAdapter(
             val inflater = LayoutInflater.from(itemView.context)
 
             group.subtasks.forEach { sub ->
-                // infla la riga subtask già esistente
                 val row = inflater.inflate(R.layout.item_manage_subtask, containerSubs, false)
 
                 val tv = row.findViewById<TextView>(R.id.tvTitle)
@@ -90,6 +111,10 @@ class ManageTasksAdapter(
         }
     }
 
+    /**
+     * Oggetto Companion per gestire il confronto tra elementi della lista tramite DiffUtil.
+     * Aggiorna solo gli elementi modificati.
+     */
     companion object {
         private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<ActivityWithSubs>() {
             override fun areItemsTheSame(oldItem: ActivityWithSubs, newItem: ActivityWithSubs): Boolean {
