@@ -14,12 +14,25 @@ import com.project.byyourside.model.Activity
 import com.project.byyourside.ui.activities.manage.ActivityWithSubs
 import com.project.byyourside.model.SubActivity
 
+/**
+ * Adapter per la gestione (modifica/eliminazione) delle attività e delle relative sotto-attività.
+ *
+ * Questo adapter visualizza una lista a due livelli:
+ * 1. L'attività principale ([Activity]).
+ * 2. Una lista di sotto-attività ([SubActivity]).
+ *
+ *
+ * @property onEditActivity Callback invocata quando si clicca il tasto modifica dell'attività principale.
+ * @property onDeleteActivity Callback invocata quando si clicca il tasto elimina dell'attività principale.
+ * @property onEditSubtask Callback invocata quando si clicca il tasto modifica di un subtask.
+ * @property onDeleteSubtask Callback invocata quando si clicca il tasto elimina di un subtask.
+ */
+
 class ManageTasksAdapter(
     private val onEditActivity: (Activity) -> Unit,
     private val onDeleteActivity: (Activity) -> Unit,
     private val onEditSubtask: (SubActivity) -> Unit,
-    private val onDeleteSubtask: (SubActivity) -> Unit,
-    private val defaultMode: String // "edit" | "delete" | "both"
+    private val onDeleteSubtask: (SubActivity) -> Unit
 ) : ListAdapter<ActivityWithSubs, ManageTasksAdapter.GroupVH>(DIFF_CALLBACK) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupVH {
@@ -45,12 +58,8 @@ class ManageTasksAdapter(
             // Titolo attività
             tvTitle.text = act.title
 
-            // Visibilità pulsanti in base alla modalità
-            when (defaultMode) {
-                "edit" -> { btnEditAct.visibility = View.VISIBLE; btnDeleteAct.visibility = View.GONE }
-                "delete" -> { btnEditAct.visibility = View.GONE; btnDeleteAct.visibility = View.VISIBLE }
-                else -> { btnEditAct.visibility = View.VISIBLE; btnDeleteAct.visibility = View.VISIBLE }
-            }
+            btnEditAct.visibility = View.VISIBLE
+            btnDeleteAct.visibility = View.VISIBLE
 
             // Click pulsanti attività
             btnEditAct.setOnClickListener { onEditActivity(act) }
@@ -70,11 +79,8 @@ class ManageTasksAdapter(
 
                 tv.text = sub.title
 
-                when (defaultMode) {
-                    "edit" -> { bEdit.visibility = View.VISIBLE; bDel.visibility = View.GONE }
-                    "delete" -> { bEdit.visibility = View.GONE; bDel.visibility = View.VISIBLE }
-                    else -> { bEdit.visibility = View.VISIBLE; bDel.visibility = View.VISIBLE }
-                }
+                bEdit.visibility = View.VISIBLE
+                bDel.visibility = View.VISIBLE
 
                 bEdit.setOnClickListener { onEditSubtask(sub) }
                 bDel.setOnClickListener { onDeleteSubtask(sub) }

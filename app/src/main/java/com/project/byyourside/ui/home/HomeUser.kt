@@ -22,6 +22,7 @@ import com.project.byyourside.model.Day
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.Int
 
 class HomeUser : BaseHomeActivity() {
 
@@ -165,7 +166,9 @@ class HomeUser : BaseHomeActivity() {
                         imageUrl = doc.getString("imageUrl"),
                         isCompleted = doc.getBoolean("isCompleted") ?: false,
                         caregiverComment = doc.getString("caregiverComment"),
-                        caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl")
+                        caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl"),
+                        caregiverRating = doc.getLong("caregiverRating")?.toInt(),
+                        caregiverActivityComment = doc.getString("caregiverActivityComment")
                     )
                 }?.sortedBy { it.startTime } ?: emptyList()
                 activityAdapter.updateData(activities)
