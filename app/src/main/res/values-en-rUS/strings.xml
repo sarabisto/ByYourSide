@@ -446,4 +446,5 @@
     <string name="no">No</string>
     <string name="durationActivity">Total time: %1$s</string>
     <string name="no_assignable_users">No assignable users available</string>
+    <string name="positionNotEnter">Position not yet entered</string>
 </resources>

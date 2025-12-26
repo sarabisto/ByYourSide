@@ -1,7 +1,9 @@
 package com.project.byyourside.ui.subtasks
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.firestore.FirebaseFirestore
@@ -18,7 +20,9 @@ class LocationConfirmActivity : AppCompatActivity() {
     private lateinit var currentLocation: GeoPoint
     private lateinit var subtaskId: String
     private lateinit var subtaskTitle: String
+    private lateinit var textViewTvDescription: TextView
     private val db = FirebaseFirestore.getInstance()
+    private var isViewOnly: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +40,8 @@ class LocationConfirmActivity : AppCompatActivity() {
         currentLocation = GeoPoint(latitude, longitude)
         subtaskId = intent.getStringExtra("subtaskId") ?: ""
         subtaskTitle = intent.getStringExtra("subtaskTitle") ?: ""
+
+        isViewOnly = intent.getBooleanExtra("viewOnly", false)
 
         setupMap()
         setupConfirmButton()
@@ -63,14 +69,23 @@ class LocationConfirmActivity : AppCompatActivity() {
 
     private fun setupConfirmButton() {
         val confirmButton = findViewById<Button>(R.id.confirmButton)
-        confirmButton.setOnClickListener {
-            confirmAndComplete()
-        }
-
         val cancelButton = findViewById<Button>(R.id.cancelButton)
-        cancelButton.setOnClickListener {
-            setResult(RESULT_CANCELED)
-            finish()
+
+        if(isViewOnly){
+            textViewTvDescription = findViewById(R.id.tvDescription)
+            textViewTvDescription.visibility = View.GONE
+            confirmButton.visibility = View.GONE
+            cancelButton.visibility = View.GONE
+
+        }else{
+            confirmButton.setOnClickListener {
+                confirmAndComplete()
+            }
+
+            cancelButton.setOnClickListener {
+                setResult(RESULT_CANCELED)
+                finish()
+            }
         }
     }
 

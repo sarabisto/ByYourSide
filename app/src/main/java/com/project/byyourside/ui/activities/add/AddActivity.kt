@@ -557,7 +557,7 @@ class AddActivity : AppCompatActivity() {
                         "isCompleted" to false,
                         "activityId" to activityId,
                         "startTime" to startTimeValue,
-                        "endTime" to "",
+                        "endTime" to null,
                         "groupOrder" to groupIndex, // Ordine dei gruppi tra loro
                         "groupId" to "group_${groupIndex}", // Stesso ID per tutte le subtasks del gruppo
                         "groupSize" to group.size // Quante subtasks ha il gruppo

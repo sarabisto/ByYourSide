@@ -18,5 +18,7 @@ data class SubActivity(
     val caregiverCommentImageUrl: String? = null,
     val userComment: String? = null,
     val userCommentImageUrl:String? = null,
-    val activityIdRef: String? = null
+    val activityIdRef: String? = null,
+    val completedLatitude: Double? = null,
+    val completedLongitude: Double? = null
 )

@@ -121,8 +121,10 @@ class SubtaskDialogFragment(
                         caregiverCommentImageUrl = doc.getString("caregiverCommentImageUrl"),
                         userComment = doc.getString("userComment"),
                         userCommentImageUrl = doc.getString("userCommentImageUrl"),
-                        startTime = doc.getTimestamp("startTime"), // AGGIUNTO
-                        endTime = doc.getTimestamp("endTime")      // AGGIUNTO
+                        startTime = doc.getTimestamp("startTime"),
+                        endTime = doc.getTimestamp("endTime"),
+                        completedLatitude = doc.getDouble("completedLatitude"),
+                        completedLongitude = doc.getDouble("completedLongitude")
                     )
                 } ?: emptyList()
 

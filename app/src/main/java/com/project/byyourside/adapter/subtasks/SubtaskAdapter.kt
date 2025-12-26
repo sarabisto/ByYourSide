@@ -126,9 +126,36 @@ class SubtaskAdapter(
         }
 
         // icona posizione
-        holder.locationIcon.visibility = if (subtask.requireLocation) View.VISIBLE else View.GONE
-
-        // icona commento caregiver (solo lettura, ma cliccabile per chiunque)
+        if (subtask.requireLocation){
+            holder.locationIcon.visibility = View.VISIBLE
+            if (readOnly) {
+                holder.locationIcon.setOnClickListener {
+                    val lat = subtask.completedLatitude
+                    val lon = subtask.completedLongitude
+                    val hasValidLocation = subtask.isCompleted &&
+                            lat != null && lon != null
+                    if (hasValidLocation) {
+                        val intent = Intent(context, LocationConfirmActivity::class.java).apply {
+                            putExtra("latitude", lat)
+                            putExtra("longitude", lon)
+                            putExtra("subtaskTitle", subtask.title)
+                            putExtra("subtaskId", subtask.id)
+                            putExtra("viewOnly", true)
+                        }
+                        context.startActivity(intent)
+                    } else {
+                        Toast.makeText(context, context.getString(R.string.positionNotEnter), Toast.LENGTH_SHORT).show()
+                    }
+                }
+                val isLocationPresent = subtask.isCompleted && subtask.completedLatitude != null
+                holder.locationIcon.alpha = if (isLocationPresent) 1.0f else 0.5f
+            } else {
+                holder.locationIcon.setOnClickListener(null)
+                holder.locationIcon.alpha = 1.0f
+            }
+        } else {
+            View.GONE
+        }
         val commentText: String?
         val commentImage: String?
         if(isUser) {
