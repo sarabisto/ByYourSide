@@ -213,8 +213,7 @@ abstract class BaseHomeActivity : AppCompatActivity() {
 
                 // 1. Aggiornamento UI (Icona)
                 val key = doc.getString("profileImageKey")
-                val headerView = navigationView.getHeaderView(0)
-                val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
+                val profileImageView = findViewById<ImageView>(R.id.imageViewProfile)
                 profileImageView.setImageResource(ProfileIcons.fromKey(key))
 
                 // 2. Aggiornamento SharedPreferences (Dati utente e Gamification)
@@ -255,10 +254,9 @@ abstract class BaseHomeActivity : AppCompatActivity() {
     private fun setupGreetingText(){
         val greetingText = findViewById<TextView>(R.id.greetingText)
 
-        val headerView = navigationView.getHeaderView(0)
-        val nameSurnameText = headerView.findViewById<TextView>(R.id.textViewName)
-        val emailText = headerView.findViewById<TextView>(R.id.textViewEmail)
-        val profileImageView = headerView.findViewById<ImageView>(R.id.imageViewProfile)
+        val nameSurnameText = findViewById<TextView>(R.id.textViewName)
+        val emailText = findViewById<TextView>(R.id.textViewEmail)
+        val profileImageView = findViewById<ImageView>(R.id.imageViewProfile)
 
         val sharedPreferences = getSharedPreferences("UserProgress", MODE_PRIVATE)
         val savedImageKey = sharedPreferences.getString("selectedProfileImageKey", null)
@@ -298,7 +296,7 @@ abstract class BaseHomeActivity : AppCompatActivity() {
                     setupUnreadMessagesListener()
 
                     // setup caregiver text sul drawer
-                    val caregiverInfoText = headerView.findViewById<TextView>(R.id.textViewCaregiverInfo)
+                    val caregiverInfoText = findViewById<TextView>(R.id.textViewCaregiverInfo)
                     if (currentUserType == "User") {
                         db.collection("relazioni")
                             .whereEqualTo("userId", currentUserEmail)

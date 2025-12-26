@@ -15,9 +15,9 @@
         android:src="@drawable/person_circle"
         android:contentDescription="@string/icon_profile" />
 
-    <View
+    <Space
         android:layout_width="match_parent"
-        android:layout_height="30dp" />
+        android:layout_height="16dp" />
 
     <!-- Nome e cognome -->
     <TextView
@@ -30,23 +30,18 @@
         android:textColor="@color/black"
         android:textSize="18sp" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="10dp" />
-
     <!-- Email -->
     <TextView
         android:id="@+id/textViewEmail"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:layout_marginTop="4dp"
         android:text="@string/emailTextDefault"
         android:textColor="@color/black"
         android:textSize="14sp" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="20dp" />
+
 
     <!-- Info caregiver -->
     <TextView
@@ -57,9 +52,7 @@
         android:text="@string/assignedCaregiver"
         android:textStyle="italic"
         android:textColor="@color/textMutedGray"
-        android:layout_marginTop="6dp" />
+        android:layout_marginTop="8dp" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="250dp" />
+
 </LinearLayout>
