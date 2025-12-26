@@ -16,9 +16,28 @@ import com.project.byyourside.R
 import com.project.byyourside.model.Caregiver
 import com.project.byyourside.ui.home.HomeUser
 
+/**
+ * Activity che consente a un utente di cercare e selezionare un caregiver.
+ *
+ * 1) carica tutti i caregiver dalla collection `users` filtrando per `userType = "Caregiver"`
+ * 2) mostra la lista tramite [CaregiverAdapter]
+ * 3) alla selezione di un caregiver abilita il pulsante di conferma
+ * 4) al click su conferma salva la relazione su `relazioni` e invia una notifica al caregiver selezionato
+ * 5) al termine reindirizza l’utente alla [HomeUser]
+ *
+ * Collection Firestore coinvolte:
+ * - `users`: elenco caregiver disponibili
+ * - `relazioni`: associazione user <-> caregiver (un utente è associato a un solo caregiver)
+ * - `notifications`: notifica inviata al caregiver quando un nuovo utente si associa
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class SearchCaregiverActivity : AppCompatActivity() {
 
+    //RecyclerView che mostra l’elenco dei caregiver disponibili.
     private lateinit var recyclerView: RecyclerView
+    //Adapter per la lista caregiver e gestione della selezione.
     private lateinit var adapter: CaregiverAdapter
     private lateinit var confirmButton: Button
     private val currentUser = FirebaseAuth.getInstance().currentUser
@@ -26,6 +45,12 @@ class SearchCaregiverActivity : AppCompatActivity() {
 
     private var selectedCaregiver: Caregiver? = null
 
+    /**
+     * Inizializza la schermata:
+     * - setup UI e RecyclerView
+     * - carica caregiver disponibili
+     * - gestisce conferma associazione e navigazione a [HomeUser]
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_search_caregiver)
@@ -71,6 +96,20 @@ class SearchCaregiverActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Aggiunge una notifica su Firestore (collection `notifications`) per informare il caregiver
+     * che un nuovo utente si è associato.
+     *
+     * Campi:
+     * - `userId`: destinatario della notifica (email caregiver)
+     * - `utente`: nome completo dell’utente che ha effettuato l’associazione
+     * - `type`: tipo notifica (`new_user`)
+     * - `read`: stato lettura
+     * - `timestamp`: data/ora creazione
+     *
+     * @param userId email del destinatario (caregiver)
+     * @param utente stringa mostrabile con il nome dell’utente
+     */
     private fun addNotification(userId:String?,utente:String){
         val notification = hashMapOf(
             "userId" to userId,
@@ -89,6 +128,12 @@ class SearchCaregiverActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Carica da Firestore la lista dei caregiver disponibili.
+     *
+     * Recupera tutti i documenti dalla collection `users` con `userType = "Caregiver"`,
+     * li mappa in oggetti [Caregiver] e invia la lista all’adapter.
+     */
     private fun loadCaregivers() {
         val db = FirebaseFirestore.getInstance()
         db.collection("users")

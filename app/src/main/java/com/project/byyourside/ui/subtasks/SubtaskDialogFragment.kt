@@ -386,6 +386,13 @@ class SubtaskDialogFragment(
         }
     }
 
+    /**
+     * Mostra un dialog in sola lettura con il commento associato a una sotto-attività.
+     * Se presente anche un’immagine, permette di aprirla in [FullscreenImageActivity].
+     *
+     * @param comment testo del commento (opzionale)
+     * @param imageUrl url dell’immagine associata (opzionale)
+     */
     private fun showReadCommentDialog(comment: String?, imageUrl: String?) {
         val v = layoutInflater.inflate(R.layout.dialog_view_comment, null)
         v.findViewById<TextView>(R.id.tvDialogTitle).text = if (isUser) getString(R.string.caregiver_comment_title) else getString(R.string.user_comment_title)
@@ -398,6 +405,13 @@ class SubtaskDialogFragment(
         AlertDialog.Builder(requireContext()).setView(v).setPositiveButton(android.R.string.ok, null).show()
     }
 
+    /**
+     * Crea una notifica generica quando l’attività viene completata,
+     * salvandola nella collection `notifications`.
+     *
+     * @param caregiverId destinatario della notifica (email caregiver)
+     * @param activityTitle titolo dell’attività completata
+     */
     private fun sendNotification(caregiverId: String, activityTitle: String) {
         val notification = hashMapOf(
             "type" to "activity_completed", "userId" to caregiverId, "activityId" to activityId,
@@ -406,9 +420,15 @@ class SubtaskDialogFragment(
         db.collection("notifications").add(notification)
     }
 
+    /** Rimuove i listener quando il dialog viene chiuso. */
     override fun onDismiss(dialog: DialogInterface) { super.onDismiss(dialog); cleanupListeners() }
+
+    /** Rimuove i listener quando il fragment viene distrutto. */
     override fun onDestroy() { super.onDestroy(); cleanupListeners() }
-    private fun cleanupListeners()
-    // Fondamentale per evitare leak: il listener Firestore rimane attivo finché non lo rimuovo
-    { subtasksListener?.remove(); subtasksListener = null }
+
+    /**
+     * Rimuove il listener realtime alle sotto-attività se presente,
+     * prevenendo leak e aggiornamenti dopo la chiusura del dialog.
+     */
+    private fun cleanupListeners() { subtasksListener?.remove(); subtasksListener = null }
 }
