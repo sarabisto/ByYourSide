@@ -18,6 +18,30 @@ import com.project.byyourside.databinding.ActivityManageTasksBinding
 import com.project.byyourside.model.Activity
 import com.project.byyourside.adapter.activity.ManageTasksAdapter
 
+/**
+ * Activity di gestione task (solo Caregiver) per un utente specifico.
+ *
+ * Obiettivo:
+ * - Visualizzare tutte le attività NON completate dell’utente selezionato.
+ * - Mostrare per ogni attività le relative sotto-attività.
+ * - Consentire al caregiver di:
+ *   - Modificare il titolo di un’attività.
+ *   - Eliminare un’attività (con cancellazione a cascata delle subtasks + allarmi collegati).
+ *   - Modificare la descrizione di una subtask.
+ *   - Eliminare una subtask (con eventuale auto-cancellazione dell’attività se non restano subtasks).
+ *
+ * Firestore (collections usate):
+ * - `activities`: attività assegnate all’utente (filtrate per `userId` e `isCompleted=false`)
+ * - `subtasks`: sotto-attività associate alle attività (campo `activityId`)
+ * - `notifications`: notifiche inviate all’utente quando il caregiver modifica/elimina
+ * - `alarms`: eventuali allarmi associati a un’attività (cancellati quando l’attività viene rimossa)
+ *
+ * Extra Intent:
+ * - "targetEmail": email dell’utente di cui gestire le attività
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class ManageTasksActivity : AppCompatActivity() {
 
     private lateinit var b: ActivityManageTasksBinding
@@ -26,6 +50,14 @@ class ManageTasksActivity : AppCompatActivity() {
     private lateinit var adapter: ManageTasksAdapter
     private var targetEmail = ""
 
+    /**
+     * Inizializza:
+     * - viewBinding
+     * - extra `targetEmail`
+     * - adapter con callback (edit/delete activity, edit/delete subtask)
+     * - RecyclerView
+     * - primo caricamento dati
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         b = ActivityManageTasksBinding.inflate(layoutInflater)
@@ -51,7 +83,7 @@ class ManageTasksActivity : AppCompatActivity() {
                             .update(mapOf("title" to newTitle))
                             .addOnSuccessListener {
                                 val payload: HashMap<String, Any> = hashMapOf(
-                                    "type" to "activity_updated",                      // es: "activity_updated", "activity_deleted", ...
+                                    "type" to "activity_updated",
                                     "activityId" to act.id,
                                     "new" to newTitle,
                                     "read" to false,
@@ -143,6 +175,14 @@ class ManageTasksActivity : AppCompatActivity() {
         loadData()
     }
 
+    /**
+     * Aggiunge una notifica su Firestore (collection `notifications`) per l’utente associato all’attività.
+     *
+     * Legge prima l’attività per ricavare `userId`, poi inserisce `userId` nel payload e salva.
+     *
+     * @param payload mappa base con dati notifica (type, activityId, ecc.)
+     * @param activityId id attività da cui ricavare il destinatario
+     */
     private fun notifyUserForActivity(payload: HashMap<String,Any>, activityId: String) {
         FirebaseFirestore.getInstance().collection("activities").document(activityId)
             .get()
@@ -154,10 +194,23 @@ class ManageTasksActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Ricarica sempre la lista quando si torna sulla schermata.
+     */
     override fun onResume() {
         super.onResume()
-        loadData()    // ricarica sempre la lista al ritorno
+        loadData()
     }
+
+    /**
+     * Carica le attività non completate dell’utente target e le relative subtasks.
+     *
+     * 1) Query `activities`:
+     *    - userId == targetEmail
+     *    - isCompleted == false
+     * 2) Recupero subtasks con `whereIn(activityId, ids)` in blocchi da 10.
+     * 3) Costruisce una lista di [ActivityWithSubs] e la passa all’adapter.
+     */
     private fun loadData() {
         b.progress.visibility = View.VISIBLE
         b.tvEmptyManage.visibility = View.GONE
@@ -191,7 +244,7 @@ class ManageTasksActivity : AppCompatActivity() {
                     return@addOnSuccessListener
                 }
 
-                // prendo tutte le subtasks delle attività trovate (a blocchi da 10 id)
+                // prende tutte le subtasks delle attività trovate (a blocchi da 10 id)
                 val ids = activities.map { it.id }
                 val chunks = ids.chunked(10)
                 val allSubtasks = mutableListOf<SubActivity>()
@@ -244,6 +297,15 @@ class ManageTasksActivity : AppCompatActivity() {
                 b.progress.visibility = View.GONE
             }
     }
+
+    /**
+     * Se dopo l’eliminazione di una subtask non restano più subtasks per l’attività,
+     * elimina automaticamente l’attività e gli eventuali allarmi associati.
+     *
+     * Inoltre, (opzionale) invia una notifica di tipo `activity_deleted_no_subtasks`.
+     *
+     * @param activityId id dell’attività da verificare/eliminare
+     */
     private fun autoDeleteActivityIfNoSubtasks(activityId: String) {
         // controlla se esiste almeno 1 subtask rimasta
         db.collection("subtasks")
@@ -251,7 +313,7 @@ class ManageTasksActivity : AppCompatActivity() {
             .limit(1)
             .get()
             .addOnSuccessListener { qs ->
-                // se NON ci sono più subtask -> cancella l'attività
+                // se non ci sono più subtask -> cancella l'attività
                 if (qs.isEmpty) {
                     db.collection("activities").document(activityId).get()
                         .addOnSuccessListener { actSnap ->
@@ -267,7 +329,7 @@ class ManageTasksActivity : AppCompatActivity() {
                                     //cancella eventuali allarmi collegati
                                     deleteAlarmsForActivity(activityId, userId)
 
-                                    // opzionale: notifica (se ti serve)
+                                    // notifica
                                     val payload = hashMapOf(
                                         "userId" to userId,
                                         "activityName" to titleForMsg,
@@ -288,7 +350,7 @@ class ManageTasksActivity : AppCompatActivity() {
                             loadData()
                         }
                 } else {
-                    // c'è ancora almeno 1 subtask -> NON cancellare l'attività
+                    // c'è ancora almeno 1 subtask -> non cancellare l'attività
                     loadData()
                 }
             }
@@ -297,8 +359,19 @@ class ManageTasksActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Elimina un’attività “a cascata”:
+     * 1) legge l’attività per ricavare `userId`
+     * 2) cancella tutte le subtasks con activityId
+     * 3) cancella il documento attività
+     * 4) cancella allarmi associati (`alarms`) e cancella eventuali AlarmManager locali
+     * 5) invia notifica `activity_deleted` all’utente
+     *
+     * @param activityId id attività
+     * @param activityTitle titolo attività (per messaggio notifica)
+     */
     private fun cascadeDeleteActivity(activityId: String, activityTitle: String) {
-        // 1) leggo l’attività per ricavare userId PRIMA di cancellare
+        // 1) leggo l’attività per ricavare userId prima di cancellare
         db.collection("activities").document(activityId).get()
             .addOnSuccessListener { snap ->
                 val userId = snap.getString("userId") ?: run {
@@ -342,8 +415,27 @@ class ManageTasksActivity : AppCompatActivity() {
             .addOnFailureListener { e -> toast(getString(R.string.err_generic, e.message ?: "")) }
     }
 
+    /**
+     * Helper per mostrare un Toast breve.
+     *
+     * @param msg testo da mostrare
+     */
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
+    /**
+     * Elimina tutti gli allarmi in Firestore associati a una specifica attività e utente,
+     * e annulla gli AlarmManager locali tramite [ActivityAlarmScheduler].
+     *
+     * Query Firestore:
+     * - `alarms` dove activityId == activityId e userId == userId
+     *
+     * Per ogni documento:
+     * - cancelAlarm(alarmId)
+     * - delete del documento in batch
+     *
+     * @param activityId id dell’attività eliminata
+     * @param userId email utente destinatario dell’allarme
+     */
     private fun deleteAlarmsForActivity(activityId: String, userId: String) {
         db.collection("alarms")
             .whereEqualTo("activityId", activityId)
@@ -362,7 +454,7 @@ class ManageTasksActivity : AppCompatActivity() {
                         Log.d("ALARM_DELETE", "Cancellato allarme: $alarmId per attività: $activityId")
                     }
 
-                    // Esegui la cancellazione batch
+                    // Esegue la cancellazione batch
                     batch.commit()
                         .addOnSuccessListener {
                             Log.d("ALARM_DELETE", "${querySnapshot.size()} allarmi cancellati dal database")
@@ -379,6 +471,14 @@ class ManageTasksActivity : AppCompatActivity() {
             }
     }
 }
+
+/**
+ * Modello UI per l’adapter: unisce un’attività con la lista delle sue subtasks.
+ *
+ * @param activity attività principale
+ * @param subtasks lista delle sotto-attività associate (activityIdRef == activity.id)
+
+ */
 data class ActivityWithSubs(
     val activity: Activity,
     val subtasks: List<SubActivity>

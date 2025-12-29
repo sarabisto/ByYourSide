@@ -11,10 +11,34 @@ import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.project.byyourside.R
 
+/**
+ * Activity per il cambio password dell’utente autenticato.
+ *
+ * Funzionalità:
+ * - Permette di inserire password corrente, nuova password e conferma nuova password
+ * - Esegue validazioni di base (campi vuoti, lunghezza minima, match conferma)
+ * - Esegue la re-autenticazione dell’utente tramite [EmailAuthProvider]
+ * - Aggiorna la password su Firebase Authentication
+ * - Dopo aggiornamento riuscito:
+ *   - revoca i token di sessione tramite Cloud Function `revokeTokens`
+ *   - esegue logout forzato
+ *   - reindirizza a [Login] chiedendo di rieffettuare il login
+ *
+ * Note:
+ * - La revoca token serve a invalidare eventuali sessioni ancora attive su altri device.
+ * - Se non è disponibile l’UID dopo l’update, viene comunque forzato logout e redirect a Login.
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class ChangePasswordActivity : AppCompatActivity() {
 
     private val auth by lazy { FirebaseAuth.getInstance() }
 
+    /**
+     * Inizializza layout, riferimenti UI e callback dei pulsanti.
+     * La logica principale è contenuta nella funzione locale `submit()`.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_change_password)
@@ -25,6 +49,10 @@ class ChangePasswordActivity : AppCompatActivity() {
         val btnSave = findViewById<MaterialButton>(R.id.btnSave)
         val btnCancel = findViewById<MaterialButton>(R.id.btnCancel)
 
+        /**
+         * Valida gli input, re-autentica l’utente e aggiorna la password.
+         * Se l’update va a buon fine, revoca i token e forza il re-login.
+         */
         fun submit() {
             val user = auth.currentUser
             val current = etCurrent.text?.toString()?.trim().orEmpty()
@@ -54,7 +82,7 @@ class ChangePasswordActivity : AppCompatActivity() {
                 return
             }
 
-            // Re-auth prima del change password
+            // Re-authentication richiesta da Firebase per aggiornare credenziali sensibili
             val credential = EmailAuthProvider.getCredential(email, current)
             user.reauthenticate(credential).addOnCompleteListener { reauth ->
                 if (!reauth.isSuccessful) {

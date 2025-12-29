@@ -30,18 +30,45 @@ import com.project.byyourside.util.ProfileIcons
 
 private lateinit var lineChart: LineChart
 
+/**
+ * Activity di overview per il caregiver che visualizza un riepilogo dell’utente selezionato.
+ *
+ * Mostra:
+ * - header con nome, email e icona profilo dell’utente
+ * - contatori (completed / ongoing / to start / overdue) calcolati da Firestore
+ * - card “attività di oggi”
+ * - tempo medio di completamento attività (basato su `startTime` + `scheduledDate` e `endTime`)
+ * - grafico lineare (MPAndroidChart) con numero di attività completate negli ultimi 14 giorni
+ * - accesso rapido alla gestione task tramite [ManageTasksActivity]
+ * - navigazione verso la lista attività filtrata per stato tramite [UserStatusActivitiesActivity]
+ *
+ * Collection Firestore coinvolte:
+ * - `users`: per recuperare `profileImageKey`
+ * - `activities`: per contatori, card oggi, tempo medio e grafico
+ * - `subtasks`: per calcolare ongoing/to start/overdue in base al progresso delle sotto-attività
+ *
+ * Extra attesi dall’Intent:
+ * - `email`: email dell’utente da monitorare
+ * - `name`: nome dell’utente (per header)
+ * - `surname`: cognome dell’utente (per header)
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class UserOverviewActivity : AppCompatActivity() {
 
+    //Istanza Firestore per recuperare dati di utenti, attività e sotto-attività.
     private val db by lazy { FirebaseFirestore.getInstance() }
 
     private lateinit var ivProfile: ImageView
     private lateinit var tvHeaderName: TextView
     private lateinit var tvHeaderEmail: TextView
-
+    //Contatori attività
     private lateinit var tvAssigned: TextView
     private lateinit var tvCompleted: TextView
     private lateinit var tvToStart: TextView
     private lateinit var tvLate: TextView
+
     private lateinit var tvTodaySummary: TextView
     private lateinit var tvTodayMessage: TextView
     private lateinit var tvAvgTime: TextView
@@ -54,16 +81,24 @@ class UserOverviewActivity : AppCompatActivity() {
     private var name = ""
     private var surname = ""
 
+    /**
+     * Inizializza la schermata:
+     * - recupera extras (email/nome/cognome)
+     * - inizializza header e icona profilo
+     * - prepara grafico e listener realtime
+     * - imposta click sui contatori e sul pulsante di gestione task
+     * - carica recap (contatori + card oggi + tempo medio)
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_user_overview)
 
-        // ------- extras dal caregiver list -------
+        //extras dal caregiver list
         email = intent.getStringExtra("email") ?: ""
         name = intent.getStringExtra("name") ?: ""
         surname = intent.getStringExtra("surname") ?: ""
 
-        // ------- view refs -------
+        //view refs
         ivProfile = findViewById(R.id.ivProfile)
         tvHeaderName = findViewById(R.id.tvHeaderName)
         tvHeaderEmail = findViewById(R.id.tvHeaderEmail)
@@ -85,7 +120,7 @@ class UserOverviewActivity : AppCompatActivity() {
         tvTodayMessage = findViewById(R.id.tvTodayMessage)
         tvAvgTime = findViewById(R.id.tvAvgTime)
 
-        // ------- header -------
+        //header e icona profilo
         tvHeaderName.text = NameFormatter.fullName(name, surname)
         tvHeaderEmail.text = email
         ivProfile.setImageResource(R.drawable.person_circle)
@@ -95,7 +130,6 @@ class UserOverviewActivity : AppCompatActivity() {
                 ivProfile.setImageResource(ProfileIcons.fromKey(key))
             }
 
-        // back
         findViewById<ImageButton>(R.id.btnBackUserOverview).setOnClickListener { finish() }
 
         // Ongoing
@@ -118,7 +152,7 @@ class UserOverviewActivity : AppCompatActivity() {
             openStatusPage("overdue")
         }
 
-        // Unico pulsante: "Gestione tasks"
+        // Pulsante Gestione tasks
         findViewById<View>(R.id.btnManageTasks).setOnClickListener {
             startActivity(
                 Intent(this, ManageTasksActivity::class.java)
@@ -129,6 +163,10 @@ class UserOverviewActivity : AppCompatActivity() {
         // recap counters/streak/backlog
         loadRecap()
     }
+
+    /**
+     * Configura l'aspetto del grafico (MPAndroidChart)
+     */
     private fun setupChartAppearance() {
         lineChart.description.isEnabled = false
         lineChart.legend.isEnabled = false
@@ -139,8 +177,11 @@ class UserOverviewActivity : AppCompatActivity() {
     }
 
     /**
-     * Ascolta Firestore e aggiorna il grafico ogni volta che cambiano le attività
-     * (solo le attività dell'utente negli ultimi 14 giorni).
+     * Avvia un listener realtime per aggiornare il grafico delle attività completate.
+     *
+     * Il grafico mostra il numero di attività completate (`isCompleted = true`) per ciascun giorno
+     * negli ultimi 14 giorni.
+     * L’asse X riporta il giorno del mese, l’asse Y mostra un intervallo minimo 0..5 (o più se necessario).
      */
     private fun startRealtimeChart() {
         val today = LocalDate.now()
@@ -156,7 +197,7 @@ class UserOverviewActivity : AppCompatActivity() {
             .addSnapshotListener { qs, _ ->
                 if (qs == null) return@addSnapshotListener
 
-                // Conta quante COMPLETATE per ciascun giorno
+                // Conta quante attività completate per ciascun giorno
                 val counts = MutableList(days.size) { 0 }
 
                 for (d in qs.documents) {
@@ -203,7 +244,7 @@ class UserOverviewActivity : AppCompatActivity() {
                 }
                 lineChart.axisRight.isEnabled = false
 
-                // etichette X: solo giorno del mese (27, 28, 29, 30, 1, 2, …)
+                // etichette X: giorno del mese (27, 28, 29, 30, 1, 2, …)
                 lineChart.xAxis.valueFormatter =
                     com.github.mikephil.charting.formatter.IndexAxisValueFormatter(
                         days.map { it.dayOfMonth.toString() }
@@ -214,19 +255,36 @@ class UserOverviewActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Struttura di supporto per ridurre l’accesso ripetuto ai campi Firestore durante i calcoli.
+     */
     private data class Row(
         val id: String,
         val dateStr: String,
         val completed: Boolean
     )
 
+    /**
+     * Apre la schermata [UserStatusActivitiesActivity] filtrando per stato.
+     *
+     * @param status stato richiesto ("ongoing", "completed", "to_start", "overdue")
+     */
     private fun openStatusPage(status: String) {
         val intent = Intent(this, UserStatusActivitiesActivity::class.java)
-        intent.putExtra("email", email)   // l’utente che stai guardando
+        intent.putExtra("email", email)   // l’utente che si guarda
         intent.putExtra("status", status) // "ongoing", "completed", "to_start", "overdue"
         startActivity(intent)
     }
 
+    /**
+     * Carica e calcola il recap dell’utente:
+     * - contatore attività completate
+     * - card attività di oggi
+     * - tempo medio di completamento attività (da scheduledDate+startTime a endTime)
+     * - contatori ongoing/to start/late basati sul progresso delle sotto-attività
+     *
+     * Mostra un loader durante il caricamento e lo nasconde al termine.
+     */
     private fun loadRecap() {
         loader.visibility = View.VISIBLE
 
@@ -242,7 +300,7 @@ class UserOverviewActivity : AppCompatActivity() {
                     )
                 }
 
-                // -------- TEMPO MEDIO COMPLETAMENTO ATTIVITÀ --------
+                //tempo medio di completamento attività
                 val completedDocs = qs.documents.filter { it.getBoolean("isCompleted") == true }
 
                 val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
@@ -299,11 +357,11 @@ class UserOverviewActivity : AppCompatActivity() {
                 val today = LocalDate.now()
                 val todayStr = today.format(fmt)
 
-                // -------- COMPLETED (attività segnate complete) --------
+                //attività segnate complete)
                 val completedCount = rows.count { it.completed }
                 tvCompleted.text = completedCount.toString()
 
-                // -------- CARD "ATTIVITÀ DI OGGI" --------
+                // card attività di oggi
                 val todayAll = rows.filter { it.dateStr == todayStr }
                 val todayCompleted = todayAll.count { it.completed }
                 val todayTotal = todayAll.size
@@ -320,7 +378,7 @@ class UserOverviewActivity : AppCompatActivity() {
                     else            -> getString(R.string.today_still_to_do, todayTodo)
                 }
 
-                // Se non ci sono attività, azzero gli altri contatori e finisco
+                // Se non ci sono attività, azzero gli altri contatori e finisce
                 if (rows.isEmpty()) {
                     tvAssigned.text = "0"   // ongoing
                     tvToStart.text = "0"
@@ -329,7 +387,7 @@ class UserOverviewActivity : AppCompatActivity() {
                     return@addOnSuccessListener
                 }
 
-                // -------- TO START / ONGOING / LATE via SOTTO-ATTIVITÀ --------
+                // to start, on going e late da sottoattività
                 val activityIds = rows.map { it.id }
 
                 db.collection("subtasks")
@@ -386,7 +444,7 @@ class UserOverviewActivity : AppCompatActivity() {
                             }
                         }
 
-                        tvAssigned.text = ongoing.toString()   // ongoing
+                        tvAssigned.text = ongoing.toString()
                         tvToStart.text = toStart.toString()
                         tvLate.text = late.toString()
 

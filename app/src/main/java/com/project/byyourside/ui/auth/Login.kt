@@ -19,12 +19,38 @@ import com.project.byyourside.R
 import com.project.byyourside.ui.home.HomeCaregiver
 import com.project.byyourside.ui.home.HomeUser
 
-
+/**
+ * Activity di login.
+ *
+ * Funzionalità:
+ * - Validazione form (email/password) e login via Firebase Authentication
+ * - Recupero ruolo utente (User/Caregiver) da Firestore (`users`) per decidere la Home corretta
+ * - Salvataggio del token FCM nel documento utente (campo `token`) per notifiche push
+ * - Auto-login in [onStart] se l’utente è già autenticato
+ * - Per gli utenti di tipo "User": disattiva eventuali allarmi attivi salvati in Firestore (`alarms`)
+ *   e cancella gli AlarmManager locali tramite [ActivityAlarmScheduler]
+ *
+ * Collection:
+ * - `users`: per leggere `userType` e aggiornare `token` FCM
+ * - `alarms`: per disabilitare allarmi attivi dell’utente (solo se userType == "User")
+ *
+ * Navigazione:
+ * - verso [Registration] se l’utente vuole creare un account
+ * - verso [HomeUser] o [HomeCaregiver] dopo login riuscito
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class Login : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private var db = Firebase.firestore
 
+    /**
+     * Inizializza layout e listener dei pulsanti:
+     * - "Crea Account": apre [Registration]
+     * - "Login": avvia [loginUser]
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -43,6 +69,11 @@ class Login : AppCompatActivity() {
         }
     }
 
+    /**
+     * Se l’utente è già autenticato, evita di mostrare la schermata di login:
+     * - legge il `userType` da Firestore (`users`)
+     * - reindirizza direttamente a [HomeUser] o [HomeCaregiver]
+     */
     public override fun onStart(){
         super.onStart()
         val currentUser = auth.currentUser
@@ -58,12 +89,24 @@ class Login : AppCompatActivity() {
                         } else {
                             startActivity(Intent(this, HomeCaregiver::class.java))
                         }
-                        finish() // chiude la schermata di login
+                        finish()
                     }
                 }
         }
     }
 
+    /**
+     * Esegue il login con email/password via FirebaseAuth.
+     *
+     * Flusso:
+     * 1) Validazione input
+     * 2) signInWithEmailAndPassword
+     * 3) recupero documento utente da `users` per `userType` e `userId` (id documento)
+     * 4) recupero token FCM e salvataggio nel documento utente (campo `token`)
+     * 5) redirect:
+     *    - User -> [disableAllAlarmsForUser] + [HomeUser]
+     *    - Caregiver -> [HomeCaregiver]
+     */
     private fun loginUser(){
         val email = findViewById<EditText>(R.id.Email)
         val password = findViewById<EditText>(R.id.Password)
@@ -128,6 +171,18 @@ class Login : AppCompatActivity() {
 
     }
 
+    /**
+     * Disattiva tutti gli allarmi attivi dell’utente (solo per ruolo User).
+     *
+     * - Cerca in `alarms` i documenti con:
+     *   - userId == userEmail
+     *   - isEnabled == true
+     * - Per ciascuno:
+     *   - cancella l’allarme locale tramite [ActivityAlarmScheduler.cancelAlarm]
+     *   - aggiorna Firestore impostando `isEnabled = false` usando batch
+     *
+     * @param userEmail email dell’utente loggato
+     */
     private fun disableAllAlarmsForUser(userEmail: String) {
         val db = FirebaseFirestore.getInstance()
         val alarmScheduler = ActivityAlarmScheduler(this)

@@ -16,39 +16,78 @@ import com.project.byyourside.model.Activity
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+/**
+ * Activity che mostra l’elenco delle attività di un utente filtrate per uno specifico stato.
+ *
+ * L’utente viene identificato tramite extra `email`.
+ * Lo stato richiesto viene passato tramite extra `status` e può essere:
+ * - `completed`: attività completate (campo `isCompleted = true`)
+ * - `ongoing`: attività non completate con almeno una sotto-attività completata ma non tutte
+ * - `to_start`: attività non completate con nessuna sotto-attività iniziata (tutte non completate) e data oggi/futura
+ * - `overdue`: attività non completate con nessuna sotto-attività iniziata e data nel passato
+ * - `to_do`: tutte le attività non completate
+ *
+ * Per determinare alcuni stati l’activity recupera anche le sotto-attività
+ * dalla collection `subtasks` e calcola per ogni `activityId` quante sono totali e quante completate.
+ *
+ * Collection:
+ * - `activities`: attività principali dell’utente
+ * - `subtasks`: sotto-attività collegate tramite campo `activityId`
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class UserStatusActivitiesActivity : AppCompatActivity() {
 
+    //Istanza Firestore per recuperare attività e sotto-attività.
     private val db = FirebaseFirestore.getInstance()
+
+    // Formatter per interpretare e ordinare la data pianificata delle attività (`scheduledDate`).
     private val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
     private lateinit var email: String
     private lateinit var status: String
 
+    //Titolo della pagina (dinamico in base allo stato).
     private lateinit var tvTitleStatus: TextView
     private lateinit var tvEmptyStatus: TextView
+
+    // RecyclerView delle attività filtrate.
     private lateinit var recyclerStatus: RecyclerView
     private lateinit var adapter: ActivityAdapter
 
+    //SharedPreferences usate per recuperare la vista/ruolo (user/caregiver) e impostare l’adapter.
     private lateinit var sharedPreferences: SharedPreferences
     private val prefsName = "UserProgress"
     private val isUser = "isUser"
 
+    /**
+     * Struttura di supporto per ridurre letture ripetute:
+     * contiene id attività, data pianificata in stringa e flag completamento.
+     */
     data class Row(
         val id: String,
         val dateStr: String,
         val completed: Boolean
     )
 
+    /**
+     * Inizializza la schermata:
+     * - recupera extra (email, status)
+     * - setup RecyclerView e adapter
+     * - imposta titolo dinamico in base allo stato
+     * - avvia il caricamento dati
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_user_status_activities)
         sharedPreferences = getSharedPreferences(prefsName, MODE_PRIVATE)
 
-        // ----- extras -----
+        //extras
         email = intent.getStringExtra("email") ?: ""
         status = intent.getStringExtra("status") ?: "ongoing"
 
-        // ----- view refs -----
+        //view refs
         tvTitleStatus = findViewById(R.id.tvTitleStatus)
         tvEmptyStatus = findViewById(R.id.tvEmptyStatus)
         recyclerStatus = findViewById(R.id.recyclerStatus)
@@ -58,7 +97,6 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
         recyclerStatus.layoutManager = LinearLayoutManager(this)
         recyclerStatus.adapter = adapter
 
-        // back
         findViewById<ImageButton>(R.id.btnBackStatus).setOnClickListener { finish() }
 
         // titolo dinamico
@@ -74,6 +112,15 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
         loadDataForStatus()
     }
 
+    /**
+     * Carica attività e sotto-attività e filtra in base allo stato richiesto:
+     * 1) valida l’email utente
+     * 2) legge tutte le attività da `activities` filtrando per `userId = email`
+     * 3) recupera tutte le sotto-attività da `subtasks` con `whereIn("activityId", activityIds)`
+     * 4) calcola per ogni attività: numero totale di subtasks e numero di subtasks completate
+     * 5) filtra i documenti attività in base allo stato richiesto
+     * 6) mappa i documenti filtrati in oggetti [Activity], ordina per data e startTime e aggiorna l’adapter
+     */
     private fun loadDataForStatus() {
         if (email.isEmpty()) {
             Toast.makeText(this, getString(R.string.err_no_user_selected), Toast.LENGTH_SHORT).show()
@@ -116,7 +163,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
 
                         val today = LocalDate.now()
 
-                        // costruisco la lista di Activity in base allo status richiesto
+                        // costruisce la lista di Activity in base allo status richiesto
                         val filteredDocs = qs.documents.filter { doc ->
                             val row = rows.first { it.id == doc.id }
                             val (totSub, doneSub) = mapCounts[row.id] ?: (0 to 0)
@@ -175,7 +222,7 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
                                     caregiverActivityComment = doc.getString("caregiverActivityComment")
                                 )
                             }.sortedWith(compareByDescending<Activity> { activity ->
-                                // Ordina per DATA
+                                // Ordina per data
                                 try {
                                     if (activity.scheduledDate != null) {
                                         LocalDate.parse(activity.scheduledDate, fmt)
@@ -200,6 +247,11 @@ class UserStatusActivitiesActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Mostra lo stato vuoto:
+     * - nasconde la RecyclerView
+     * - mostra il testo "nessuna attività"
+     */
     private fun showEmpty() {
         recyclerStatus.visibility = View.GONE
         tvEmptyStatus.visibility = View.VISIBLE

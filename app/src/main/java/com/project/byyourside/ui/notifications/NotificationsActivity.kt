@@ -17,16 +17,43 @@ import com.project.byyourside.R
 import com.project.byyourside.adapter.notifications.NotificationsAdapter
 import com.project.byyourside.model.Notification
 
+/**
+ * Activity che mostra l’elenco delle notifiche dell’utente loggato.
+ *
+ * Le notifiche vengono lette dalla collection `notifications` filtrando per `userId`
+ * (email dell’utente) e ordinate per `timestamp` decrescente.
+ * L’aggiornamento avviene in tempo reale tramite snapshot listener.
+ *
+ * Per ogni notifica, il contenuto (titolo e body) viene generato in base al campo `type`
+ * del documento.
+ * Se una notifica risulta non letta (`read = false`), viene automaticamente marcata come letta.
+ *
+ * Collection Firestore:
+ * - `notifications`
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
+
 class NotificationsActivity : AppCompatActivity() {
 
     private val db = FirebaseFirestore.getInstance()
     private val currentUserEmail = FirebaseAuth.getInstance().currentUser?.email ?: ""
 
+    //RecyclerView che mostra la lista delle notifiche.
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: NotificationsAdapter
+
+    //Listener realtime sulle notifiche, da rimuovere a fine lifecycle.
     private var notificationsListener: ListenerRegistration? = null
     private lateinit var textViewEmpty: TextView
 
+    /**
+     * Inizializza la schermata:
+     * - setup RecyclerView + adapter
+     * - configura il pulsante indietro
+     * - avvia il listener realtime per caricare le notifiche
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_notifications)
@@ -34,7 +61,6 @@ class NotificationsActivity : AppCompatActivity() {
         textViewEmpty = findViewById(R.id.textViewEmpty)
         recyclerView = findViewById(R.id.recyclerViewNotifications)
 
-        // Setup RecyclerView
         adapter = NotificationsAdapter()
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
@@ -45,6 +71,15 @@ class NotificationsActivity : AppCompatActivity() {
         loadNotifications()
     }
 
+    /**
+     * Avvia un listener realtime sulle notifiche dell’utente corrente:
+     * - se la lista è non vuota: mostra RecyclerView e nasconde il testo "vuoto"
+     * - se la lista è vuota: mostra il testo "vuoto" e nasconde RecyclerView
+     * - per ogni documento:
+     *   - genera titolo e body tramite [generateNotificationContent]
+     *   - marca la notifica come letta se `read = false`
+     *   - crea un oggetto [Notification] per l’adapter
+     */
     private fun loadNotifications() {
         notificationsListener = db.collection("notifications")
             .whereEqualTo("userId", currentUserEmail)
@@ -72,7 +107,7 @@ class NotificationsActivity : AppCompatActivity() {
                             doc.reference.update("read", true)
                         }
 
-                        // Se non siamo riusciti a generare un contenuto valido (es. tipo sconosciuto), saltiamo
+                        // Se non reisce a generare un contenuto valido, salta
                         if (title.isEmpty()) return@mapNotNull null
 
                         Notification(
@@ -91,9 +126,17 @@ class NotificationsActivity : AppCompatActivity() {
     }
 
     /**
-     * Analizza il campo "type" del documento Firestore e costruisce
-     * il titolo e il corpo della notifica basandosi sui campi specifici
-     * salvati dalle altre Activity.
+     * Genera il contenuto di una notifica (titolo e body) a partire dal suo documento Firestore.
+     *
+     * La generazione dipende dal campo `type` del documento.
+     * Alcuni tipi richiedono campi aggiuntivi
+     *
+     * In caso di tipo non riconosciuto, utilizza un fallback:
+     * - usa eventuali campi statici `title` e `body` nel documento
+     * - altrimenti usa stringhe di default da risorse.
+     *
+     * @param doc documento Firestore della notifica
+     * @return coppia (titolo, body). Se non generabile, restituisce ("","")
      */
     private fun generateNotificationContent(doc: DocumentSnapshot): Pair<String, String> {
         val type = doc.getString("type") ?: return Pair("", "")
@@ -218,6 +261,9 @@ class NotificationsActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Rimuove il listener realtime alle notifiche per evitare leak.
+     */
     override fun onDestroy() {
         super.onDestroy()
         notificationsListener?.remove()
