@@ -38,9 +38,9 @@ import com.project.byyourside.ui.activities.detail.FullscreenImageActivity
  * - completamento automatico dell’attività principale quando tutte le sotto-attività risultano completate
  * - incremento contatore attività completate dell’utente e invio notifica al caregiver
  *
- * @param activityId id dell’attività principale a cui appartengono le sotto-attività
- * @param isUser true se l’utente loggato è un utente (esecutore), false se è caregiver
- * @param onSubtasksUpdated callback invocata dopo aggiornamenti importanti (es. completamento o commenti)
+ * @property activityId id dell’attività principale a cui appartengono le sotto-attività
+ * @property isUser true se l’utente loggato è un utente (esecutore), false se è caregiver
+ * @property onSubtasksUpdated callback invocata dopo aggiornamenti importanti (es. completamento o commenti)
  *
  * @author Asia Baselice
  * @author Sara Bistoncini
