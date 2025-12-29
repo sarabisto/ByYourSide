@@ -33,10 +33,38 @@ import com.project.byyourside.ui.search.SearchUserActivity
 import com.project.byyourside.ui.search.SelezionaUtenteActivity
 import androidx.core.content.edit
 
+/**
+ * Activity base astratta per le Home (User e Caregiver).
+ *
+ * Centralizza tutta la logica comune di:
+ * - Navigation Drawer (menu laterale) e gestione back press
+ * - BottomNavigation (chat, notifiche, premi/extras)
+ * - Badge per messaggi non letti e notifiche non lette
+ * - Greeting/header (nome, email, immagine profilo) con dati da Firestore e fallback SharedPreferences
+ * - Richiesta permesso notifiche (POST_NOTIFICATIONS)
+ * - Sicurezza sessione: refresh token + listener di revoca (logout forzato se token revocato)
+ * - Sync dati utente in SharedPreferences (nome completo, contatori gamification, ruolo, immagine)
+ *
+ * Classi che estendono questo kt devono:
+ * - fornire il layout tramite [getLayoutResource]
+ * - inizializzare le view specifiche tramite [setupSpecificViews]
+ *
+ * Collection:
+ * - `users`: profilo utente (name, surname, userType, profileImageKey, contatori gamification)
+ * - `relazioni`: per determinare chat e caregiver associato
+ * - `chats/{chatId}/messages`: conteggio messaggi non letti (read=false)
+ * - `notifications`: conteggio notifiche non lette (read=false)
+ * - `authRevocations`: revoca token/sessione
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 abstract class BaseHomeActivity : AppCompatActivity() {
 
-    // View components
+    // View components:
+    //DrawerLayout principale per il menu laterale.
     private lateinit var drawerLayout: DrawerLayout
+    //NavigationView che contiene le voci del menu laterale.
     private lateinit var navigationView: NavigationView
     private lateinit var unreadMessagesBadge: BadgeDrawable
     private lateinit var unreadNotificationsBadge: BadgeDrawable
@@ -46,12 +74,15 @@ abstract class BaseHomeActivity : AppCompatActivity() {
     private val auth = FirebaseAuth.getInstance()
     private val currentUserEmail get() = auth.currentUser?.email ?: ""
 
-    // Listeners
+    // Listeners:
+    //Listener attivi per conteggio messaggi non letti, uno per chatId (caregiver: N chat; user: 1 chat).
     private val activeUnreadListeners = mutableMapOf<String, ListenerRegistration>()
+    //Listener realtime per notifiche non lette.
     private var notificationsListener: ListenerRegistration? = null
     private var revocationListener: ListenerRegistration? = null
 
-    // Data state
+    // Data state:
+    // Mappa chatId -> numero messaggi non letti. Usata per costruire il badge totale.
     private val unreadMessages = mutableMapOf<String, Int>()
     private var currentUserType: String? = null
     private var currentUserName: String? = null
@@ -60,13 +91,24 @@ abstract class BaseHomeActivity : AppCompatActivity() {
     // Constants
     companion object {
         private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 1001
+        //Nome SharedPreferences usato nell’app.
         private const val PREFS_NAME = "UserProgress"
+        //Tag per Logcat.
         private const val TAG = "BaseHomeActivity"
     }
 
+    //Layout della Home concreta (User/Caregiver).
     abstract fun getLayoutResource(): Int
+    //Setup delle view specifiche della Home concreta (User/Caregiver).
     abstract fun setupSpecificViews()
 
+    /**
+     * Inizializza:
+     * - layout della Home concreta
+     * - sicurezza sessione (refresh token + listener revoca)
+     * - componenti UI comuni (drawer, bottom nav, greeting, badge, permessi)
+     * - componenti specifici della Home concreta
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(getLayoutResource())
@@ -77,10 +119,19 @@ abstract class BaseHomeActivity : AppCompatActivity() {
 
     }
 
+    /**
+     * Inizializza il blocco “sicurezza sessione”:
+     * - refresh token (logout se fallisce)
+     * - listener su authRevocations per logout in caso di revoca
+     */
     private fun initializeSecurity() {
         forceTokenRefreshOrLogout()
         startRevocationListener()
     }
+
+    /**
+     * Inizializza tutti i componenti comuni condivisi tra HomeUser e HomeCaregiver.
+     */
     private fun setupCommonViews(){
         navigationDrawer()
         navigationListener()
@@ -90,6 +141,11 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         updateNotificationBadge()
         requestNotificationPermission()
     }
+
+    /**
+     * Richiede il permesso POST_NOTIFICATIONS su Android 13+ (TIRAMISU).
+     * Se l’utente ha negato in passato, mostra un dialog di rationale.
+     */
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -109,6 +165,10 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Callback risultato richiesta permessi.
+     * Qui gestisce solo il permesso notifiche (POST_NOTIFICATIONS).
+     */
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 1001) {
@@ -120,6 +180,12 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             }
         }
     }
+
+    /**
+     * Inizializza la NavigationDrawer:
+     * - setup drawerLayout e navigationView
+     * - registra callback per gestire il back (chiude drawer se aperto)
+     */
     private fun navigationDrawer(){
         drawerLayout = findViewById(R.id.drawer_layout)
         navigationView = findViewById(R.id.navigationView)
@@ -131,6 +197,8 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         }
         onBackPressedDispatcher.addCallback(this, callback)
     }
+
+    /** Callback back press: se il drawer è aperto lo chiude, altrimenti delega al sistema. */
     private val callback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             if (::drawerLayout.isInitialized && drawerLayout.isDrawerOpen(GravityCompat.START)) {
@@ -142,6 +210,10 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Gestione click sulle voci del menu laterale (drawer).
+     * Alcune voci cambiano comportamento in base al ruolo (User/Caregiver).
+     */
     private fun navigationListener(){
         navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
@@ -187,6 +259,9 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Mostra un dialog di conferma e, se confermato, esegue logout e naviga a [Login].
+     */
     private fun logoutUser() {
         AlertDialog.Builder(this)
             .setTitle(R.string.logout)
@@ -200,6 +275,15 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Sincronizza dati utente da Firestore in SharedPreferences:
+     * - nome completo (completeName)
+     * - ruolo (isUser)
+     * - contatori gamification (completedActivities, day_count) solo per User
+     * - immagine profilo (selectedProfileImage / key)
+     *
+     * Serve come cache e come base per altre schermate (es. gamification).
+     */
     private fun syncUserData() {
         val userEmail = currentUserEmail
         if (userEmail.isEmpty()) return
@@ -251,6 +335,14 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Imposta greeting, drawer header e comportamenti legati al tipo utente:
+     * - recupera profilo da `users`
+     * - imposta nome/email e immagine
+     * - aggiorna titoli/visibilità menu (es. search caregiver/user, ongoing_activities)
+     * - per User mostra info caregiver associato (da `relazioni`)
+     * - avvia listener badge chat (messaggi non letti)
+     */
     private fun setupGreetingText(){
         val greetingText = findViewById<TextView>(R.id.greetingText)
 
@@ -353,6 +445,12 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Configura il comportamento della BottomNavigation:
+     * - Chat: User -> [ChatActivity], Caregiver -> [SelezionaUtenteActivity]
+     * - Notifiche: [NotificationsActivity]
+     * - Premi/Extras: User -> [GamificationActivity], Caregiver -> [CaregiverExtrasActivity]
+     */
     private fun bottomNavigationListener(){
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
         bottomNav.setOnItemSelectedListener { item ->
@@ -388,6 +486,10 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         bottomNav.menu.findItem(R.id.nav_chat).isChecked = false
     }
 
+    /**
+     * Inizializza i badge di chat e notifiche nella BottomNavigation.
+     * Di default sono invisibili.
+     */
     private fun setupUnreadBadge() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
         unreadMessagesBadge = bottomNav.getOrCreateBadge(R.id.nav_chat)
@@ -396,6 +498,13 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         unreadNotificationsBadge.isVisible = false
     }
 
+    /**
+     * Avvia i listener realtime per il conteggio messaggi non letti.
+     * - Se User: recupera caregiver dalla `relazioni`, costruisce chatId e ascolta `read=false`
+     * - Se Caregiver: recupera tutti gli user associati e ascolta `read=false` per ogni chatId
+     *
+     * Il conteggio esclude i messaggi inviati dall’utente corrente (conta solo quelli ricevuti).
+     */
     private fun setupUnreadMessagesListener() {
         Log.d("BadgeDebug", "Chat ID: $currentUserType")
         if(currentUserType=="User"){
@@ -496,6 +605,11 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         }
     }
 
+
+    /**
+     * Aggiorna la visualizzazione del badge chat usando la somma dei messaggi non letti
+     * su tutte le chat in [unreadMessages].
+     */
     private fun updateUnreadBadge() {
         val totalUnread = unreadMessages.values.sum()
         if (totalUnread > 0 ) {
@@ -506,6 +620,10 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Rimuove tutti i listener chat attivi e azzera i conteggi locali.
+     * Utile quando cambia il tipo utente o si ricostruiscono i listener.
+     */
     private fun clearListenersAndCountsChat() {
         activeUnreadListeners.values.forEach { it.remove() }
         activeUnreadListeners.clear()
@@ -513,6 +631,11 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         Log.d("BadgeDebug", "Cleared caregiver listeners and counts.")
     }
 
+    /**
+     * Listener realtime per il conteggio notifiche non lette (`read=false`).
+     *
+     * @param onResult callback che riceve il numero notifiche non lette
+     */
     private fun setupUnreadNotificationsListener(onResult: (Int) -> Unit) {
         notificationsListener?.remove()
 
@@ -530,6 +653,9 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Aggiorna il badge delle notifiche collegandosi al listener realtime.
+     */
     private fun updateNotificationBadge() {
         setupUnreadNotificationsListener { count ->
             if (count > 0) {
@@ -541,12 +667,20 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Mostra o nasconde la voce “Imposta allarmi” nel menu del drawer.
+     * Usata dalle Home concrete (User/Caregiver).
+     */
     protected fun showSetAlarmsMenuItem(show: Boolean) {
         val menu = navigationView.menu
         val setAlarmsMenuItem = menu.findItem(R.id.action_set_alarms)
         setAlarmsMenuItem?.isVisible = show
     }
 
+    /**
+     * Listener di revoca sessione:
+     * se `revokedAt` è successivo/uguale ad `auth_time` del token corrente, forza logout.
+     */
     private fun startRevocationListener() {
         val user = FirebaseAuth.getInstance().currentUser ?: return
         revocationListener?.remove()
@@ -584,6 +718,10 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Forza il refresh del token.
+     * Se fallisce (token revocato/invalidato), esegue logout e naviga al Login.
+     */
     private fun forceTokenRefreshOrLogout() {
         val user = FirebaseAuth.getInstance().currentUser ?: return
         // Forza un refresh del token: se è stato revocato lato server, qui fallisce
@@ -598,6 +736,9 @@ abstract class BaseHomeActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Rimuove tutti i listener Firestore attivi per evitare memory leak.
+     */
     override fun onDestroy() {
         super.onDestroy()
         activeUnreadListeners.values.forEach { it.remove() }
@@ -606,6 +747,10 @@ abstract class BaseHomeActivity : AppCompatActivity() {
         revocationListener?.remove()
     }
 
+    /**
+     * Aggiorna dati e badge ogni volta che la Home torna in foreground.
+     * Include anche un controllo sessione (refresh token).
+     */
     override fun onResume(){
         super.onResume()
         forceTokenRefreshOrLogout()

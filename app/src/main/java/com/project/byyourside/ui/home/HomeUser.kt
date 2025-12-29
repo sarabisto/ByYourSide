@@ -24,19 +24,49 @@ import java.util.Calendar
 import java.util.Locale
 import kotlin.Int
 
+/**
+ * Home dell’utente (ruolo User) che mostra le attività del giorno selezionato.
+ *
+ * Funzionalità:
+ * - barra dei giorni della settimana corrente (Lun→Dom) con selezione del giorno
+ * - DatePicker per scegliere una data e ricostruire la settimana centrata su quella data
+ * - lista attività del giorno selezionato caricata in realtime da Firestore
+ * - accesso rapido alle attività completate e alle attività arretrate
+ *
+ * Query Firestore:
+ * - `activities` filtrate per `scheduledDate` e `userId` (email utente corrente)
+ *
+ * Lifecycle:
+ * - mantiene un [ListenerRegistration] per aggiornamenti realtime e lo rimuove in `onDestroy()`
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class HomeUser : BaseHomeActivity() {
 
+    // Adapter per la lista delle attività del giorno selezionato.
     private lateinit var activityAdapter: ActivityAdapter
 
+    // Lista dei 7 bottoni della settimana (Lunedì → Domenica).
     private lateinit var dayButtons: List<MaterialButton>
+
+    // Dati dei 7 giorni della settimana mostrata a schermo.
     private lateinit var currentWeekDays: List<Day>
+
+    // Istanza Firestore per leggere le attività.
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private val currentUserEmail get() = auth.currentUser?.email ?: ""
+
+    //Listener realtime sulla collection `activities` per il giorno selezionato.
     private var activityListener: ListenerRegistration? = null
 
+    // Restituisce il layout associato a questa Home (usato da BaseHomeActivity).
     override fun getLayoutResource(): Int = R.layout.activity_home_user
 
+    /**
+     * Hook di [BaseHomeActivity] per inizializzare le view specifiche della HomeUser.
+     */
     override fun setupSpecificViews() {
         setupActivitiesRecyclerView()
 
@@ -68,6 +98,9 @@ class HomeUser : BaseHomeActivity() {
         }
     }
 
+    /**
+     * Inizializza la RecyclerView delle attività del giorno e collega l’[ActivityAdapter].
+     */
     private fun setupActivitiesRecyclerView() {
         val activitiesRecyclerView = findViewById<RecyclerView>(R.id.activitiesRecyclerView)
         activityAdapter = ActivityAdapter(isUser = true)
@@ -80,8 +113,11 @@ class HomeUser : BaseHomeActivity() {
         }
     }
 
+    /**
+     * Recupera e ordina i riferimenti ai 7 bottoni della settimana (Lun→Dom).
+     */
     private fun initDayButtons() {
-        // Creiamo una lista ordinata da Lunedì a Domenica
+        // lista ordinata da Lunedì a Domenica
         dayButtons = listOf(
             findViewById(R.id.buttonMonday),
             findViewById(R.id.buttonTuesday),
@@ -93,6 +129,13 @@ class HomeUser : BaseHomeActivity() {
         )
     }
 
+    /**
+     * Costruisce la UI della settimana a partire da una data di riferimento.
+     * Popola [currentWeekDays] e imposta testo e listener dei bottoni.
+     * Se esiste un giorno marcato `isSelected`, lo seleziona; altrimenti seleziona il primo giorno.
+     *
+     * @param referenceDate data di riferimento per determinare la settimana da mostrare
+     */
     private fun setupWeekView(referenceDate: Calendar) {
         // Genera i dati della settimana
         currentWeekDays = generateCurrentWeekDays(referenceDate)
@@ -103,7 +146,7 @@ class HomeUser : BaseHomeActivity() {
             val dayData = currentWeekDays[i]
 
             // Aggiorna il testo del bottone (es. "L\n12")
-            // Nota: dayData.dayLetter è "L", dayData.dayNumber è "12"
+            // Dove: dayData.dayLetter è "L", dayData.dayNumber è "12"
             button.text = getString(R.string.day_format,dayData.dayLetter,dayData.dayNumber )
 
             // Imposta il click listener
@@ -122,6 +165,13 @@ class HomeUser : BaseHomeActivity() {
         }
     }
 
+    /**
+     * Seleziona un giorno della settimana:
+     * - aggiorna lo stile dei bottoni (selezionato/non selezionato)
+     * - aggiorna la lista attività per la data selezionata
+     *
+     * @param index indice del giorno selezionato nella settimana (0..6)
+     */
     private fun selectDay(index: Int) {
         // 1. Aggiorna la UI dei bottoni
         for (i in dayButtons.indices) {
@@ -129,13 +179,13 @@ class HomeUser : BaseHomeActivity() {
             val isSelected = (i == index)
 
             if (isSelected) {
-                // Stile SELEZIONATO (Sfondo scuro, testo bianco)
-                button.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.lightBrown)) // Assicurati di avere questo colore o usa Color.BLACK
+                // Stile
+                button.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.lightBrown))
                 button.setTextColor(Color.BLACK)
                 button.isClickable = false
             } else {
                 button.backgroundTintList = ColorStateList.valueOf(Color.WHITE)
-                button.setTextColor(Color.BLACK) // O il tuo darkBrown
+                button.setTextColor(Color.BLACK)
                 button.isClickable = true
             }
         }
@@ -145,6 +195,17 @@ class HomeUser : BaseHomeActivity() {
         updateActivitiesForDay(selectedDate)
     }
 
+    /**
+     * Aggiorna il listener realtime delle attività per una specifica data.
+     *
+     * Query:
+     * - `whereEqualTo("scheduledDate", schedulateDate)`
+     * - `whereEqualTo("userId", email corrente)`
+     *
+     * Aggiorna l’adapter con la lista ordinata per `startTime`.
+     *
+     * @param schedulateDate data in formato `dd/MM/yyyy`
+     */
     private fun updateActivitiesForDay(schedulateDate: String) {
         activityListener?.remove()
         activityListener = db.collection("activities")
@@ -175,6 +236,10 @@ class HomeUser : BaseHomeActivity() {
             }
     }
 
+    /**
+     * Configura il pulsante calendario che apre un [DatePickerDialog].
+     * Alla selezione di una data ricostruisce la settimana centrata su quella data.
+     */
     private fun setupCalendar() {
         val calendarButton = findViewById<ImageButton>(R.id.buttonOpenCalendar)
         calendarButton.setOnClickListener {
@@ -189,6 +254,14 @@ class HomeUser : BaseHomeActivity() {
         }
     }
 
+    /**
+     * Gestisce la selezione data dal DatePicker:
+     * ricostruisce la settimana usando la data scelta come riferimento.
+     *
+     * @param day giorno selezionato
+     * @param month mese selezionato (1..12)
+     * @param year anno selezionato
+     */
     private fun onDateSelected(day: Int, month: Int, year: Int) {
         val selectedCalendar = Calendar.getInstance().apply {
             set(Calendar.YEAR, year)
@@ -199,6 +272,18 @@ class HomeUser : BaseHomeActivity() {
         setupWeekView(selectedCalendar)
     }
 
+    /**
+     * Genera i 7 giorni della settimana (Lun→Dom) a partire da una data di riferimento.
+     *
+     * Calcola il lunedì della settimana corrente e costruisce:
+     * - numero giorno
+     * - lettera/localizzazione del giorno
+     * - data completa (`dd/MM/yyyy`)
+     * - flag `isSelected` se coincide con la referenceDate
+     *
+     * @param referenceDate data di riferimento (default: oggi)
+     * @return lista di 7 oggetti [Day]
+     */
     private fun generateCurrentWeekDays(referenceDate: Calendar = Calendar.getInstance()): List<Day> {
         val days = mutableListOf<Day>()
         val calendar = referenceDate.clone() as Calendar
@@ -212,13 +297,13 @@ class HomeUser : BaseHomeActivity() {
         val offset = (dayOfWeek + 7 - Calendar.MONDAY) % 7
         calendar.add(Calendar.DAY_OF_MONTH, -offset)
 
-        // Salviamo i dati della data di riferimento per capire quale selezionare
+        // Salva i dati della data di riferimento per capire quale selezionare
         val refDay = referenceDate.get(Calendar.DAY_OF_MONTH)
         val refMonth = referenceDate.get(Calendar.MONTH)
         val refYear = referenceDate.get(Calendar.YEAR)
 
         repeat(7) {
-            // Ottieni solo il numero del giorno (es. "12")
+            // Ottiene solo il numero del giorno (es. "12")
             val dayNumber = calendar.get(Calendar.DAY_OF_MONTH).toString()
 
             val dayLetter = when (calendar.get(Calendar.DAY_OF_WEEK)) {
@@ -245,6 +330,9 @@ class HomeUser : BaseHomeActivity() {
         return days
     }
 
+    /**
+     * Rimuove il listener realtime sulle attività per evitare leak.
+     */
     override fun onDestroy() {
         super.onDestroy()
         activityListener?.remove()

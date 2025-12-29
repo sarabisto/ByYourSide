@@ -13,21 +13,51 @@ import com.project.byyourside.R
 import com.project.byyourside.model.User
 import com.project.byyourside.adapter.home.UserCardAdapter
 
+/**
+ * Home del caregiver che mostra:
+ * - pulsante per aggiungere una nuova attività ([AddActivity])
+ * - lista di utenti associati al caregiver in forma di card, con contatori attività totali e completate
+ *
+ * I dati degli utenti sono recuperati dalla collection `relazioni` (filtrata per `caregiverId`) e
+ * poi dalla collection `users`. Una volta ottenuta la lista utenti, viene avviato
+ * un listener realtime sulla collection `activities` per aggiornare in tempo reale i contatori
+ * (totale attività assegnate e completate) per ciascun utente.
+ *
+ * Collection:
+ * - `relazioni`: associazioni caregiver <-> user (campo `caregiverId`, `userId`)
+ * - `users`: utenti (name, surname, email, imageUrl)
+ * - `activities`: attività assegnate dal caregiver (filtrate per `caregiverId`)
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class HomeCaregiver: BaseHomeActivity(){
 
+    // Restituisce il layout associato a questa Home (usato da BaseHomeActivity).
     override fun getLayoutResource(): Int = R.layout.activity_home_caregiver
+
+    // RecyclerView che mostra le card degli utenti associati.
     private lateinit var recyclerView: RecyclerView
     private lateinit var utentiAdapter: UserCardAdapter
 
+    // Listener realtime sulle attività del caregiver, usato per aggiornare i contatori utenti.
     private var activitiesListener: ListenerRegistration? = null
+
+    //Lista base degli utenti associati (senza contatori), usata come riferimento per gli aggiornamenti.
     private val listaUtentiBase = mutableListOf<User>()
 
+    /**
+     * Hook di [BaseHomeActivity] per inizializzare le view specifiche della HomeCaregiver.
+     */
     override fun setupSpecificViews() {
         showSetAlarmsMenuItem(false)
         setupAddActivity()
         setupCardUsers()
     }
 
+    /**
+     * Configura il FAB pulsante che apre la schermata di creazione attività ([AddActivity]).
+     */
     private fun setupAddActivity(){
         val fabAddActivity = findViewById<ExtendedFloatingActionButton>(R.id.fabAddActivity)
         fabAddActivity.setOnClickListener {
@@ -36,6 +66,10 @@ class HomeCaregiver: BaseHomeActivity(){
 
     }
 
+    /**
+     * Inizializza la RecyclerView delle card utenti e avvia il caricamento degli utenti associati
+     * al caregiver loggato.
+     */
     private fun setupCardUsers(){
         recyclerView = findViewById(R.id.recyclerUsers)
         recyclerView.layoutManager = LinearLayoutManager(this)
@@ -45,6 +79,18 @@ class HomeCaregiver: BaseHomeActivity(){
         }
     }
 
+    /**
+     * Carica gli utenti associati al caregiver e aggiorna la UI con i contatori attività.
+     * 1) legge da `relazioni` tutte le associazioni con `caregiverId = caregiverEmail`
+     * 2) estrae la lista di email utenti (`userId`)
+     * 3) per ciascun userId legge il relativo documento da `users` e costruisce `listaUtentiBase`
+     * 4) quando tutti gli utenti sono stati caricati:
+     *    - avvia (o sostituisce) un listener realtime su `activities` filtrate per `caregiverId`
+     *    - raggruppa le attività per userId e calcola totale e completate
+     *    - crea una lista aggiornata di utenti e aggiorna l’adapter della RecyclerView
+     *
+     * @param caregiverEmail email del caregiver loggato
+     */
     private fun loadUsers(caregiverEmail: String) {
         val db = FirebaseFirestore.getInstance()
 
@@ -91,7 +137,6 @@ class HomeCaregiver: BaseHomeActivity(){
                                                 val attivitaDellUtente = mapAttivita[userBase.email] ?: emptyList()
 
                                                 val totale = attivitaDellUtente.size
-                                                // Conta quelle con isCompleted == true
                                                 val completate = attivitaDellUtente.count { it.getBoolean("isCompleted") == true }
 
                                                 // Ricrea l'utente con i dati aggiornati
