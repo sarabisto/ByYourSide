@@ -209,6 +209,16 @@ class NotificationsActivity : AppCompatActivity() {
                     getString(R.string.notif_body_activity_completed, utente, actTitle)
                 )
             }
+            "activity_overdue" -> {
+                val actTitle = s("activityTitle", getString(R.string.notif_title_activity_overdue))
+                val utente = s("utente", getString(R.string.notif_generic_activity_name))
+                val title = s("activityName", getString(R.string.notif_generic_activity_name))
+
+                Pair(
+                    actTitle,
+                    getString(R.string.notif_body_activity_overdue, utente, title)
+                )
+            }
 
             else -> {
                 val staticTitle = doc.getString("title") ?: getString(R.string.notif_default_title)

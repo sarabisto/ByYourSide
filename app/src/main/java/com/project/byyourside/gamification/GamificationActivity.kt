@@ -11,6 +11,20 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.project.byyourside.R
 
+/**
+ * Activity che gestisce la sezione di Gamification per l'Utente.
+ *
+ * Questa schermata visualizza i progressi dell'utente su due fronti paralleli:
+ * 1. **Badge di Livello:** Assegnati in base al numero totale di attività completate (progressione lineare).
+ * 2. **Icone Sbloccabili:** Assegnate in base ai giorni con tutte le attività completate.
+ *
+ * I dati di progresso (`completedActivities`, `day_count`) vengono letti dalle [SharedPreferences],
+ *
+ * Permette inoltre all'utente di selezionare una delle icone sbloccate come proprio avatar.
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class GamificationActivity : AppCompatActivity() {
 
     // UI Components
@@ -25,8 +39,6 @@ class GamificationActivity : AppCompatActivity() {
     private val prefsName = "UserProgress"
     private val keyCompletedActivity = "completedActivities"
     private val keyDayCount = "day_count"
-
-    // --- LOGICA LIVELLI ---
     private val badgeThreshold = 50
 
     // Soglie per sbloccare le icone (Giorni richiesti)
@@ -53,6 +65,10 @@ class GamificationActivity : AppCompatActivity() {
     private val db by lazy { FirebaseFirestore.getInstance() }
     private val auth by lazy { FirebaseAuth.getInstance() }
 
+    /**
+     * Inizializzazione dell'Activity.
+     * Configura il RecyclerView a griglia (3 colonne) e carica i dati utente.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_gamification)
@@ -76,6 +92,13 @@ class GamificationActivity : AppCompatActivity() {
         btnBack.setOnClickListener { finish() }
     }
 
+    /**
+     * Recupera le statistiche dell'utente dalle preferenze locali e aggiorna la UI.
+     *
+     * Legge:
+     * - `completedActivities`: Totale task finiti.
+     * - `day_count`: Totale giorni di attività completate.
+     */
     private fun loadUIFromPreferences() {
         val completedActivities = sharedPreferences.getInt(keyCompletedActivity, 0)
         val dayCount = sharedPreferences.getInt(keyDayCount, 0)
@@ -84,6 +107,16 @@ class GamificationActivity : AppCompatActivity() {
         updateIconsUI(dayCount)
     }
 
+    /**
+     * Calcola e visualizza il livello del Badge.
+     *
+     * Il livello è calcolato dividendo il totale attività per [badgeThreshold].
+     * Es: 120 attività / 50 = Livello 2 (Badge 2).
+     *
+     * Mostra anche il progresso verso il prossimo livello (es. "120 / 150").
+     *
+     * @param totalActivities Numero totale di attività completate dall'utente.
+     */
     private fun updateBadgeUI(totalActivities: Int) {
         val badgeLevel = totalActivities / badgeThreshold
         val nextBadgeGoal = (badgeLevel + 1) * badgeThreshold
@@ -92,6 +125,18 @@ class GamificationActivity : AppCompatActivity() {
         badgeImage.setImageResource(getBadgeImage(badgeLevel))
     }
 
+    /**
+     * Gestisce la logica di sblocco delle icone in base ai giorni completati.
+     *
+     * 1. Confronta `dayCount` con la lista [unlockThresholds].
+     * 2. Determina quante icone sono sbloccate.
+     * 3. Prepara una lista visuale:
+     * - Se sbloccata -> Mostra l'immagine reale ([iconImages]).
+     * - Se bloccata -> Mostra un lucchetto (`lock_svgrepo_com`).
+     * 4. Configura l'Adapter con un listener che permette di selezionare solo le icone sbloccate.
+     *
+     * @param dayCount Numero di giorni accumulati dall'utente.
+     */
     private fun updateIconsUI(dayCount: Int) {
         // Trova il prossimo obiettivo
         val nextGoal = unlockThresholds.firstOrNull { it > dayCount } ?: 999
@@ -125,6 +170,11 @@ class GamificationActivity : AppCompatActivity() {
         unlockedIconsGrid.adapter = adapter
     }
 
+    /**
+     * Salva l'icona selezionata sia localmente che su Firestore.
+     *
+     * @param position L'indice dell'icona cliccata, usato per recuperare la chiave stringa da [iconKeys].
+     */
     private fun saveProfileIconSelection(position: Int) {
         val key = iconKeys.getOrElse(position) { "user_icon1" }
 
@@ -145,6 +195,12 @@ class GamificationActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Helper per mappare il livello numerico calcolato alla risorsa drawable del badge.
+     *
+     * @param level Il livello calcolato (0, 1, 2, ecc.).
+     * @return L'ID della risorsa drawable corrispondente.
+     */
     private fun getBadgeImage(level: Int): Int {
         return when (level) {
             0 -> R.drawable.badge1

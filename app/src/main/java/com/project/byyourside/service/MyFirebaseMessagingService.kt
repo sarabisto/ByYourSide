@@ -15,22 +15,54 @@ import com.project.byyourside.ui.chat.ChatActivity
 import com.project.byyourside.ui.home.HomeCaregiver
 import com.project.byyourside.ui.home.HomeUser
 
+/**
+ * Servizio per la gestione della messaggistica Firebase Cloud Messaging (FCM).
+ *
+ * Questo servizio gira in background e intercetta due tipi di eventi principali:
+ * 1. **Aggiornamento del Token:** Quando il device ottiene un nuovo token FCM, questo deve essere inviato al database.
+ * 2. **Messaggi in Arrivo:** Quando arriva una notifica push, questo servizio decide come visualizzarla e quale Activity aprire.
+ *
+ * La logica di smistamento si basa sul campo `data["type"]` del payload della notifica.
+ *
+ *  @author Asia Baselice
+ *  @author Sara Bistoncini
+ */
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     companion object {
+        /* ID del canale di notifica per i messaggi di chat. */
         private const val CHANNEL_ID_CHAT = "chat_messages_channel"
+        /* ID del canale di notifica per le attività (aggiornamenti, completamenti, ecc.). */
         private const val CHANNEL_ID_ACTIVITIES = "activities_channel"
         private const val NOTIFICATION_ID_CHAT = 1
         private const val NOTIFICATION_ID_ACTIVITIES = 2
 
     }
 
+    /**
+     * Invocato quando viene generato un nuovo token FCM per il dispositivo.
+     * Questo accade alla prima installazione o se il token precedente viene invalidato.
+     *
+     * @param token Il nuovo token di registrazione.
+     */
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         Log.d("FCM_DEBUG", "NUOVO TOKEN RICEVUTO: $token")
         updateTokenInFirestore(token)
     }
 
+    /**
+     * Invocato quando un messaggio viene ricevuto mentre l'app è in primo piano (o sempre, se si tratta di Data Message).
+     *
+     * Analizza il campo `type` nel payload `data` e delega la gestione al metodo specifico.
+     *
+     * Tipi supportati:
+     * - `CHAT_MESSAGE`: Nuovi messaggi chat.
+     * - `ACTIVITY_UPDATED`, `ACTIVITY_COMPLETED`, `ACTIVITY_DELETED`: Eventi sulle Attività.
+     * - `SUBTASK_UPDATED`, `SUBTASK_DELETED`, `SUBTASK_COMMENT`: Eventi sui Subtask.
+     *
+     * @param remoteMessage L'oggetto messaggio ricevuto da Firebase.
+     */
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
         Log.d("FCM_DEBUG", "MESSAGGIO RICEVUTO SUL DISPOSITIVO")
@@ -49,6 +81,10 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         }
     }
 
+    /**
+     * Gestisce la notifica di completamento attività (dal User al Caregiver).
+     * Apre la Home del Caregiver.
+     */
     private fun handleActivityCompletedNotification(remoteMessage: RemoteMessage) {
         Log.d("FCM_DEBUG", "Gestione notifica ATTIVITÀ COMPLETATA")
 
@@ -72,6 +108,10 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Gestisce la notifica di un commento lasciato dall'Utente su un Subtask.
+     * Destinatario: Caregiver.
+     */
     private fun handleSubtaskCommentUserNotification(remoteMessage: RemoteMessage) {
         Log.d("FCM_DEBUG", "Gestione notifica SOTTO-ATTIVITÀ Commento USER")
 
@@ -95,6 +135,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             smallIcon = R.drawable.ic_activity
         )
     }
+
+    /**
+     * Gestisce la notifica di un commento lasciato dal Caregiver su un Subtask.
+     * Destinatario: Utente.
+     */
     private fun handleSubtaskCommentCaregiverNotification(remoteMessage: RemoteMessage) {
         Log.d("FCM_DEBUG", "Gestione notifica SOTTO-ATTIVITÀ Commento CAREGIVER")
 
@@ -119,6 +164,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Gestisce le notifiche di chat.
+     */
     private fun handleChatNotification(remoteMessage: RemoteMessage){
         Log.d("FCM_DEBUG", "Gestione notifica CHAT")
 
@@ -148,6 +196,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Gestore generico per notifiche di nuove attività.
+     */
     private fun handleActivityNotification(remoteMessage: RemoteMessage) {
         Log.d("FCM_DEBUG", "Gestione notifica ATTIVITÀ")
 
@@ -172,6 +223,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Gestisce la notifica di aggiornamento attività.
+     */
     private fun handleActivityUpdatedNotification(remoteMessage: RemoteMessage) {
         Log.d("FCM_DEBUG", "Gestione notifica ATTIVITÀ MODIFICATA")
 
@@ -196,6 +250,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Gestisce la notifica di aggiornamento di un subtask.
+     */
     private fun handleSubtaskUpdatedNotification(remoteMessage: RemoteMessage) {
         Log.d("FCM_DEBUG", "Gestione notifica SOTTO-ATTIVITÀ MODIFICATA")
 
@@ -220,6 +277,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Gestisce la notifica di eliminazione di un'attività.
+     */
     private fun handleActivityDeletedNotification(remoteMessage: RemoteMessage) {
         Log.d("FCM_DEBUG", "Gestione notifica ATTIVITÀ ELIMINATA")
 
@@ -243,6 +303,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Gestisce la notifica di eliminazione di un subtask.
+     */
     private fun handleSubtaskDeletedNotification(remoteMessage: RemoteMessage) {
         Log.d("FCM_DEBUG", "Gestione notifica SOTTO-ATTIVITÀ ELIMINATA")
 
@@ -266,6 +329,16 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Metodo helper centrale per creare e visualizzare la notifica nella barra di stato.
+     *
+     * @param title Titolo della notifica.
+     * @param body Corpo del messaggio.
+     * @param channelId ID del canale su cui pubblicare.
+     * @param notificationId ID numerico della notifica (per sovrascrivere o crearne di nuove).
+     * @param pendingIntent L'intent da eseguire al click.
+     * @param smallIcon Risorsa drawable per l'icona.
+     */
     private fun showNotification(
         title: String,
         body: String,
@@ -291,6 +364,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         notificationManager.notify(notificationId, notificationBuilder.build())
     }
 
+    /**
+     * Crea un PendingIntent immutabile per l'apertura dell'Activity target.
+     */
     private fun createPendingIntent(intent: Intent): PendingIntent {
         return PendingIntent.getActivity(
             this,
@@ -300,6 +376,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
     }
 
+    /**
+     * Crea il canale di notifica.
+     */
     private fun createNotificationChannel(channelId: String) {
         val channelName = when (channelId) {
             CHANNEL_ID_CHAT -> getString(R.string.channel_chat_name)
@@ -321,6 +400,10 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         notificationManager.createNotificationChannel(channel)
     }
 
+    /**
+     * Aggiorna il token FCM nel documento Firestore dell'utente corrente.
+     * Questo permette al backend (o ad altri client) di inviare notifiche a questo specifico dispositivo.
+     */
     private fun updateTokenInFirestore(token: String) {
         val currentUser = FirebaseAuth.getInstance().currentUser
         val currentEmail = currentUser?.email ?: "unknown"

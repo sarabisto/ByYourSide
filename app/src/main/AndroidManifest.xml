@@ -45,8 +45,6 @@
         <activity android:name=".ui.notifications.NotificationsActivity" />
         <activity android:name=".ui.activities.detail.FullscreenImageActivity" />
         <activity android:name=".ui.home.UserOverviewActivity" />
-        <activity android:name=".ui.activities.detail.ActivityDetailActivity" />
-        <activity android:name=".ui.activities.manage.AssignedActivitiesActivity" />
         <activity android:name=".alarm.AlarmScheduler" />
         <activity android:name=".alarm.AddEditAlarmActivity" />
         <activity android:name=".ui.auth.ChangePasswordActivity" />

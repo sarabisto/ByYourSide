@@ -441,6 +441,7 @@
     <string name="notif_generic_desc_modified">modified description</string>
     <string name="notif_generic_user_name">User</string>
     <string name="notif_generic_activity_name">Activity</string>
+    <string name="notif_title_activity_overdue">Overdue Activity</string>
     <string name="time_format">%1$02d:%2$02d</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
@@ -448,4 +449,5 @@
     <string name="no_assignable_users">No assignable users available</string>
     <string name="positionNotEnter">Position not yet entered</string>
     <string name="saved_position">Saved position</string>
+    <string name="notif_body_activity_overdue">User %1$s did not complete task %2$s by the due date.</string>
 </resources>

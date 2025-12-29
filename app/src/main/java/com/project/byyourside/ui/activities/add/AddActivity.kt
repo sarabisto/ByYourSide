@@ -17,13 +17,29 @@ import java.util.*
 import android.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
+import com.google.android.gms.tasks.Tasks.whenAllComplete
 import com.google.firebase.Timestamp
 import com.project.byyourside.R
 import com.project.byyourside.ui.home.HomeCaregiver
 import java.text.SimpleDateFormat
 
+/**
+ * Activity principale per la creazione di nuove Attività (Task) da parte del Caregiver.
+ *
+ * Questa classe gestisce:
+ * - Selezione del User a cui assegnare il compito.
+ * - Input di testi (Titolo, Descrizione).
+ * - Selezione di Data e Ora con validazione (non nel passato).
+ * - Caricamento di un'immagine principale.
+ * - **Gestione Sotto-attività (Subtasks):** Permette di aggiungere dinamicamente sotto-attività multiple.
+ * - **Raggruppamento Logico:** Gestisce la logica per definire se i subtask sono sequenziali o paralleli (gruppi).
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class AddActivity : AppCompatActivity() {
 
+    //Elementi UI
     private lateinit var editTitle: EditText
     private lateinit var editDescription: EditText
     private lateinit var subtaskContainer: LinearLayout
@@ -34,16 +50,23 @@ class AddActivity : AppCompatActivity() {
     private lateinit var autoCompleteUser: AutoCompleteTextView
     private lateinit var textViewDate: TextView
     private lateinit var textViewTime: TextView
+
+    //Variabili di stato
     private var selectedTime: String? = null
     private var selectedDate: String? = null
 
     private var selectedImageUri: Uri? = null
     private var selectedUserId: String? = null
     private var isSaving = false
+
+    //Mappa per tenere traccia delle immagini selezionate per ogni sotto-attività
     private val subtaskImageData = mutableMapOf<Int, Pair<Uri?, ImageButton>>()
     private var currentImageRequestIndex: Int = -1
+
+    //lista utenti associati al Caregiver corrente
     private val usersList = mutableListOf<Pair<String, String>>()
 
+    //mappa per tenere traccia quali sotto-attività richiedono la geolocalizzazione
     private val subtaskRequireLocation = mutableMapOf<Int, Boolean>()
 
     private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()){
@@ -71,6 +94,9 @@ class AddActivity : AppCompatActivity() {
     private val storage = FirebaseStorage.getInstance()
     private val currentUser = FirebaseAuth.getInstance().currentUser
 
+    /**
+     * Inizializza le view, carica i dati necessari e imposta i campi di default.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_activity)
@@ -85,6 +111,9 @@ class AddActivity : AppCompatActivity() {
 
     }
 
+    /**
+     * Collega tutte le variabili membri agli elementi del layout XML.
+     */
     private fun initViews() {
         editTitle = findViewById(R.id.Title)
         editDescription = findViewById(R.id.Description)
@@ -98,6 +127,9 @@ class AddActivity : AppCompatActivity() {
         textViewTime = findViewById(R.id.textViewTime)
     }
 
+    /**
+     * Carica la lista degli utenti associati al Caregiver corrente.
+     */
     private fun loadAssiciatedUsers() {
         currentUser?.email?.let { caregiverId ->
             db.collection("relazioni")
@@ -128,6 +160,9 @@ class AddActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Configura l'adapter per l'AutoCompleteTextView con la lista degli utenti caricati.
+     */
     private fun setupUserDropdown() {
         val adapter = ArrayAdapter(
             this,
@@ -142,6 +177,10 @@ class AddActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Configura i listener per bottoni, picker e validazione.
+     * Gestisce anche l'apertura dei Dialog per Data e Ora.
+     */
     private fun setupListeners(){
         buttonSaveActivity.isEnabled = false
         buttonSaveActivity.alpha = 0.5f
@@ -222,6 +261,9 @@ class AddActivity : AppCompatActivity() {
         setupTextWatchers()
     }
 
+    /**
+     * Inizializza i TextWatcher su tutti i campi di testo modificabili per validare il form in tempo reale.
+     */
     private fun setupTextWatchers() {
         editTitle.addTextChangedListener(createTextWatcher())
         editDescription.addTextChangedListener(createTextWatcher())
@@ -231,6 +273,9 @@ class AddActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Factory method per creare un TextWatcher generico che invoca `checkSaveButtonState` ad ogni modifica.
+     */
     private fun createTextWatcher(): TextWatcher {
         return object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -241,11 +286,17 @@ class AddActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Aggiorna lo stato (abilitato/disabilitato e opacità) del bottone "Salva" in base alla validità del form.
+     */
     private fun checkSaveButtonState() {
         buttonSaveActivity.isEnabled = isFormValid()
         buttonSaveActivity.alpha = if (isFormValid()) 1.0f else 0.5f
     }
 
+    /**
+     * Wrapper per `isFormValid` che mostra messaggi di errore (Toast) se la validazione fallisce.
+     */
     private fun validateForm(): Boolean {
         if(!isFormValid()) {
             showValidationErrors()
@@ -254,6 +305,14 @@ class AddActivity : AppCompatActivity() {
         return true
     }
 
+    /**
+     * Controlla tutte le condizioni necessarie per il salvataggio.
+     * - Titolo e descrizione non vuoti.
+     * - Utente selezionato.
+     * - Almeno un subtask compilato.
+     * - Data e Ora impostate.
+     * @return 'true' se tutto è validato altrimenti 'false'
+     */
     private fun isFormValid(): Boolean {
         return editTitle.text.toString().trim().isNotEmpty() &&
                 selectedUserId != null &&
@@ -264,6 +323,9 @@ class AddActivity : AppCompatActivity() {
 
     }
 
+    /**
+     * Mostra un Toast specifico per il primo campo non valido trovato.
+     */
     private fun showValidationErrors() {
         when {
             editTitle.text.toString().trim().isEmpty() ->
@@ -281,6 +343,10 @@ class AddActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Verifica se esiste almeno un subtask che non sia vuoto.
+     * @return 'true' se ha almenu un subtask non vuoto, altimenti 'false'
+     */
     private fun hasAtLeastOneSubtask(): Boolean {
         for (i in 0 until subtaskContainer.childCount) {
             val view = subtaskContainer.getChildAt(i)
@@ -294,10 +360,21 @@ class AddActivity : AppCompatActivity() {
         return false
     }
 
+    /**
+     * Avvia l'intent per selezionare un'immagine dalla galleria per l'attività principale.
+     */
     private fun pickImageFromGallery() {
         imagePickerLauncher.launch("image/*")
     }
 
+    /**
+     * Aggiunge dinamicamente una riga per un nuovo subtask al layout `subtaskContainer`.
+     *
+     * aggiunge il layout `item_subtask_input` e configura i listener per:
+     * - Checkbox "Parallelo": Gestisce la logica di raggruppamento e impedisce configurazioni non valide.
+     * - Immagine: Imposta l'indice corrente e apre il picker.
+     * - Posizione: Attiva/Disattiva la richiesta GPS obbligatoria.
+     */
     private fun addSubtaskField() {
         val inflater = LayoutInflater.from(this)
         val subtaskView = inflater.inflate(R.layout.item_subtask_input, subtaskContainer, false)
@@ -385,6 +462,10 @@ class AddActivity : AppCompatActivity() {
         updateSubtaskGroups()
     }
 
+    /**
+     * Verifica se il subtask all'indice dato è il primo di un potenziale nuovo gruppo parallelo.
+     * È considerato primo se il subtask precedente NON è parallelo o è vuoto.
+     */
     private fun isFirstInNewParallelGroup(index: Int): Boolean {
         if (index == 0) return true // Prima sottoattività
 
@@ -398,7 +479,10 @@ class AddActivity : AppCompatActivity() {
         return !previousCheckbox.isChecked || previousText.isEmpty()
     }
 
-    // NUOVO: Verifica se c'è una sottoattività successiva che può essere aggiunta al gruppo
+    /**
+     * Verifica se esiste una sottoattività successiva valida per formare un gruppo parallelo.
+     * Un gruppo parallelo deve avere almeno 2 elementi.
+     */
     private fun hasNextSubtaskForParallelGroup(index: Int): Boolean {
         // Controlla se esiste già una sottoattività dopo questa
         if (index < subtaskContainer.childCount - 1) {
@@ -407,8 +491,13 @@ class AddActivity : AppCompatActivity() {
             val nextText = nextEditText.text.toString().trim()
             return nextText.isNotEmpty() // Restituisce true se la successiva ha del testo
         }
-        return false // Non ci sono sottoattività dopo
+        return false // Non ci sono sotto-attività dopo
     }
+
+    /**
+     * Aggiorna visualmente le etichette dei gruppi (es. "Gruppo 1", "Sequenziale") nella UI.
+     * Viene chiamato ogni volta che si aggiunge un subtask o si cambia una checkbox.
+     */
     private fun updateSubtaskGroups() {
         val groups = mutableListOf<MutableList<Int>>()
         var currentGroup = mutableListOf<Int>()
@@ -459,13 +548,20 @@ class AddActivity : AppCompatActivity() {
         }
     }
 
-
+    /**
+     * Aggiunge un TextWatcher a un subtask esistente dato il suo indice.
+     * Utile per inizializzare i listener all'avvio dell'activity per le view già presenti.
+     */
     private fun addTextWatcherToSubtask(index: Int) {
         val view = subtaskContainer.getChildAt(index)
         val editSubtask = view.findViewById<EditText>(R.id.editSubtask)
         editSubtask.addTextChangedListener(createTextWatcher())
     }
 
+    /**
+     * Carica l'immagine principale su Firebase Storage.
+     * Se non c'è immagine, passa direttamente al salvataggio dati.
+     */
     private fun uploadImageAndSaveData() {
         val fileUri = selectedImageUri
 
@@ -493,6 +589,11 @@ class AddActivity : AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.err_upload_image), Toast.LENGTH_SHORT).show()            }
     }
 
+    /**
+     * Crea il documento "Activity" su Firestore.
+     *
+     * @param imageUrl L'URL dell'immagine principale (se caricata), o null.
+     */
     private fun saveActivityData(imageUrl: String?) {
         if (validateForm()) {
             val activityDocRef = db.collection("activities").document()
@@ -523,6 +624,15 @@ class AddActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Gestione Subtasks.
+     *
+     * 1. Calcola i gruppi logici (sequenziali/paralleli).
+     * 2. Carica in parallelo tutte le immagini dei subtask.
+     * 3. Crea ed esegue un Batch Write su Firestore per salvare tutti i subtask atomicamente.
+     *
+     * @param activityId L'ID dell'attività appena creata, per associare i subtask.
+     */
     private fun saveSubtasks(activityId: String) {
         val imageUploadTasks = mutableListOf<com.google.android.gms.tasks.Task<Uri>>()
         val subtaskDataList = mutableListOf<Pair<Map<String, Any?>, Int>>() // Per tenere traccia dell'index
@@ -582,7 +692,7 @@ class AddActivity : AppCompatActivity() {
                 }
             }
         }
-        com.google.android.gms.tasks.Tasks.whenAllComplete(imageUploadTasks)
+        whenAllComplete(imageUploadTasks)
             .addOnSuccessListener { results ->
                 val batch = db.batch()
                 for ((index, result) in results.withIndex()) {
@@ -611,6 +721,12 @@ class AddActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Calcola i gruppi di subtask logicamente (per il salvataggio su DB), distinguendo tra
+     * blocchi paralleli e task sequenziali.
+     *
+     * @return Una lista di liste, dove ogni lista interna contiene gli indici dei subtask appartenenti a un gruppo.
+     */
     private fun calculateSubtaskGroups(): List<List<Int>> {
         val groups = mutableListOf<MutableList<Int>>()
         var currentGroup = mutableListOf<Int>()
@@ -639,6 +755,9 @@ class AddActivity : AppCompatActivity() {
         return groups
     }
 
+    /**
+     * Crea e invia una notifica su Firestore per avvisare l'utente della nuova attività assegnata.
+     */
     private fun addNotification(activityId: String){
         val titleText = editTitle.text.toString().trim()
         val notification = hashMapOf(
@@ -659,6 +778,9 @@ class AddActivity : AppCompatActivity() {
             }
     }
 
+    /**
+     * Verifica che l'orario selezionato non sia nel passato rispetto all'orario attuale.
+     */
     private fun isTimeValid(hour: Int, minute: Int): Boolean {
         if (selectedDate == null) return false
 

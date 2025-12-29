@@ -12,10 +12,29 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.project.byyourside.R
 import com.project.byyourside.ui.home.HomeUser
 
+/**
+ * Componente [BroadcastReceiver] responsabile della ricezione degli eventi di allarme.
+ *
+ * Questa classe viene istanziata dal sistema Android quando scatta un allarme programmato tramite
+ * [android.app.AlarmManager]. Il suo compito è duplice:
+ * 1. Mostrare una notifica visiva e sonora all'utente.
+ * 2. Aggiornare lo stato dell'allarme su Firestore (disattivandolo se è un evento singolo).
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class AlarmReceiver : BroadcastReceiver() {
 
     private val db = FirebaseFirestore.getInstance()
 
+    /**
+     * Metodo invocato dal sistema quando viene ricevuto l'Intent dell'allarme.
+     *
+     * Estrae i dati (ID attività, titolo, corpo) passati nell'Intent e avvia la logica di notifica.
+     *
+     * @param context Il contesto in cui opera il ricevitore.
+     * @param intent L'Intent contenente i dati extra settati durante la schedulazione.
+     */
     override fun onReceive(context: Context, intent: Intent) {
         val activityId = intent.getStringExtra("activityId")
         val title = intent.getStringExtra("title")
@@ -29,6 +48,17 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
+    /**
+     * Costruisce e invia la notifica di sistema.
+     *
+     * Gestisce la creazione del [NotificationChannel],
+     * impostando vibrazione e priorità alta per garantire che l'utente noti l'avviso.
+     * Configura inoltre un [PendingIntent] per aprire la Home dell'utente ([HomeUser]) al click.
+     *
+     * @param context Il contesto per accedere al NotificationManager.
+     * @param body Il testo del messaggio da mostrare.
+     * @param activityId L'ID dell'attività.
+     */
     private fun showNotification(context: Context, body: String, activityId: String) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
@@ -62,7 +92,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
         // Notifica
         val notification = NotificationCompat.Builder(context, "ALARM_CHANNEL")
-            .setContentTitle(notificationTitle)   // <-- Tradotto
+            .setContentTitle(notificationTitle)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setSmallIcon(R.drawable.ic_notifications)
@@ -76,6 +106,16 @@ class AlarmReceiver : BroadcastReceiver() {
         notificationManager.notify(activityId.hashCode(), notification)
     }
 
+    /**
+     * Aggiorna lo stato dell'allarme su Firestore dopo che è scattato.
+     *
+     * - **Allarmi Singoli:** Se la lista `repeatDays` è vuota, l'allarme viene impostato su
+     * `isEnabled = false` nel database, così non apparirà più attivo nella lista.
+     * - **Allarmi Ripetitivi:** Se `repeatDays` contiene giorni, l'allarme rimane `isEnabled = true`
+     * perché deve scattare nuovamente la settimana successiva.
+     *
+     * @param activityId L'ID del documento dell'allarme su Firestore.
+     */
     private fun updateAlarmStatus(activityId: String) {
         db.collection("alarms").document(activityId)
             .get()

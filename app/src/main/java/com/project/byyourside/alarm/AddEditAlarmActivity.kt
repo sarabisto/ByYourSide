@@ -23,6 +23,22 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.TimeUnit
 
+/**
+ * Activity per la creazione e la modifica degli allarmi .
+ *
+ * Questa classe gestisce l'intero ciclo di vita di un allarme:
+ * 1. **Selezione Attività:** Recupera le attività non completate da Firestore per associarle a un promemoria.
+ * 2. **Configurazione UI:** Gestisce DatePicker, TimePicker e la selezione dei giorni di ripetizione.
+ * 3. **Persistenza:** Salva i dati dell'allarme su Firestore (`alarms` collection).
+ * 4. **Scheduling:** Interagisce con [ActivityAlarmScheduler] per impostare l'effettivo allarme di sistema (AlarmManager).
+ *
+ * Supporta due modalità:
+ * - **Creazione:** Se avviata senza extra, crea un nuovo documento.
+ * - **Modifica:** Se avviata con `ALARM_ID`, carica i dati esistenti e aggiorna il documento.
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class AddEditAlarmActivity : AppCompatActivity() {
 
     private lateinit var spinnerActivities: Spinner
@@ -56,6 +72,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
     private val activitiesList = mutableListOf<Activity>()
     private var selectedActivity: Activity? = null
 
+    /**
+     * Inizializza lo scheduler, le viste, i listener e avvia il caricamento dei dati.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_edit_alarm)
@@ -67,6 +86,11 @@ class AddEditAlarmActivity : AppCompatActivity() {
         loadExistingAlarm()
     }
 
+    /**
+     * Inizializza tutte le view collegandole agli ID del layout XML.
+     * Imposta inoltre lo stato iniziale della UI (es. data odierna) e la visibilità
+     * del pannello dei giorni in base allo switch "Ripeti".
+     */
     private fun initViews() {
         spinnerActivities = findViewById(R.id.spinnerActivities)
         editTextTitle = findViewById(R.id.editTextTitle)
@@ -119,6 +143,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
         layoutDays.visibility = View.GONE
     }
 
+    /**
+     * Configura i listener per gli eventi di interazione utente.
+     */
     private fun setupListeners() {
         spinnerActivities.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -154,6 +181,10 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Scarica da Firestore la lista delle attività assegnate all'utente corrente
+     * che non sono ancora state completate.
+     */
     private fun loadActivities() {
         currentUser?.email?.let { userEmail ->
             db.collection("activities")
@@ -181,6 +212,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Configura l'adapter per lo Spinner delle attività, aggiungendo un elemento placeholder in testa.
+     */
     private fun setupActivitiesSpinner() {
         val activityTitles = mutableListOf(getString(R.string.select_activity))
         activityTitles.addAll(activitiesList.map { it.title })
@@ -190,6 +224,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
         spinnerActivities.adapter = adapter
     }
 
+    /**
+     * Aggiorna automaticamente i campi Titolo e Corpo quando viene selezionata un'attività dallo Spinner.
+     */
     private fun updateTitleAndBody() {
         selectedActivity?.let { activity ->
             editTextTitle.setText(activity.title)
@@ -197,6 +234,10 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Controlla se l'activity è stata aperta in modalità "Modifica" (presenza di `ALARM_ID`).
+     * In tal caso, scarica i dettagli dell'allarme e popola la UI.
+     */
     private fun loadExistingAlarm() {
         val alarmId = intent.getStringExtra("ALARM_ID")
         if (alarmId != null) {
@@ -231,6 +272,13 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Helper per convertire in sicurezza l'array `repeatDays` da Firestore a `List<Long>`.
+     * Gestisce i diversi tipi numerici che Firestore potrebbe ritornare (Int/Long).
+     *
+     * @param document Il documento Firestore dell'allarme.
+     * @return Una lista di Long rappresentanti i giorni, o una lista vuota in caso di errore.
+     */
     private fun getRepeatDaysFromDocument(document: com.google.firebase.firestore.DocumentSnapshot): List<Long> {
         return try {
             (document.get("repeatDays") as? List<*>)?.mapNotNull { value ->
@@ -246,6 +294,10 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Riempie i campi della UI con i dati dell'allarme esistente caricato dal database.
+     * Gestisce anche la selezione automatica dello Spinner e lo stato dei giorni di ripetizione.
+     */
     private fun populateFields() {
         existingAlarm?.let { alarm ->
             // Trova l'attività corrispondente
@@ -271,6 +323,10 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Inizializza i listener sui bottoni dei giorni della settimana (Lun-Dom).
+     * Gestisce l'aggiunta/rimozione del giorno dall'insieme `selectedDays`.
+     */
     private fun setupDayButtons() {
         dayButtons.forEachIndexed { index, button ->
             button.setOnClickListener {
@@ -286,6 +342,12 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Aggiorna lo stile visivo (colore sfondo e testo) di un bottone giorno in base al suo stato.
+     *
+     * @param button Il MaterialButton da aggiornare.
+     * @param isSelected `true` per stile selezionato (colore accent), `false` per stile default (bianco).
+     */
     private fun updateDayButtonAppearance(button: MaterialButton, isSelected: Boolean) {
         if (isSelected) {
             button.setBackgroundColor(ContextCompat.getColor(this, R.color.lightBrown))
@@ -302,12 +364,20 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Resetta visivamente tutti i bottoni dei giorni.
+     */
     private fun clearDayButtonsSelection() {
         dayButtons.forEach { button ->
             updateDayButtonAppearance(button, false)
         }
     }
 
+    /**
+     * Imposta la selezione dei bottoni in base a una lista di giorni salvati.
+     *
+     * @param days Lista di giorni (1=Lun ... 7=Dom).
+     */
     private fun setDayButtonsSelection(days: List<Long>) {
         clearDayButtonsSelection()
         selectedDays.clear()
@@ -321,6 +391,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Mostra il dialog per la selezione della data.
+     */
     private fun showDatePicker() {
         val calendar = Calendar.getInstance()
         val datePicker = DatePickerDialog(
@@ -336,6 +409,9 @@ class AddEditAlarmActivity : AppCompatActivity() {
         datePicker.show()
     }
 
+    /**
+     * Mostra il dialog nativo per la selezione dell'orario.
+     */
     private fun showTimePicker() {
         val calendar = Calendar.getInstance()
         val timePicker = TimePickerDialog(
@@ -351,6 +427,16 @@ class AddEditAlarmActivity : AppCompatActivity() {
         timePicker.show()
     }
 
+    /**
+     * Logica principale per il salvataggio dell'allarme.
+     *
+     * 1. Valida i dati di input (titolo, attività, data).
+     * 2. Prepara l'oggetto mappa per Firestore.
+     * 3. Distingue tra Creazione (nuovo doc) e Modifica (update doc).
+     * 4. Una volta salvato su DB, calcola il timestamp corretto tramite
+     * [calculateNextTriggerTimeForRepeatDays] o [calculateTriggerTime].
+     * 5. Invoca [alarmScheduler] per impostare l'allarme di sistema.
+     */
     private fun saveAlarm() {
         val title = editTextTitle.text.toString().trim()
         if (title.isEmpty()) {
@@ -463,6 +549,19 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Calcola il timestamp della prossima occorrenza per un allarme ripetitivo.
+     *
+     * Algoritmo:
+     * 1. Imposta l'orario richiesto su un oggetto Calendar.
+     * 2. Se l'orario è già passato per oggi, sposta il cursore a domani.
+     * 3. Controlla i prossimi 7 giorni per trovare il primo giorno che coincide con
+     * uno di quelli selezionati dall'utente (`repeatDays`).
+     *
+     * @param alarmTime Stringa orario "HH:mm".
+     * @param repeatDays Lista di giorni (1=Lun ... 7=Dom).
+     * @return Il timestamp in millisecondi della prossima notifica.
+     */
     private fun calculateNextTriggerTimeForRepeatDays(alarmTime: String, repeatDays: List<Long>): Long {
         return try {
             val timeParts = alarmTime.split(":")
@@ -527,6 +626,10 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Elimina l'allarme sia dal database Firestore che dallo scheduler di sistema.
+     * Chiede conferma all'utente tramite un Alert Dialog prima di procedere.
+     */
     private fun deleteAlarm() {
         existingAlarm?.let { alarm ->
             AlertDialog.Builder(this)
@@ -552,6 +655,14 @@ class AddEditAlarmActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Calcola il timestamp per un allarme singolo (non ripetitivo).
+     * Combina la data e l'ora specificate nelle TextView.
+     *
+     * @param scheduledDate Data nel formato "dd/MM/yyyy".
+     * @param alarmTime Ora nel formato "HH:mm".
+     * @return Timestamp in millisecondi.
+     */
     private fun calculateTriggerTime(scheduledDate: String, alarmTime: String): Long {
         return try {
             val dateParts = scheduledDate.split("/")

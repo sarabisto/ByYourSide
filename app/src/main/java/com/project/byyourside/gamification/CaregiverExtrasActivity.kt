@@ -8,7 +8,6 @@ import android.widget.BaseAdapter
 import android.widget.GridView
 import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
@@ -17,45 +16,51 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import com.project.byyourside.R
 
+/**
+ * Activity che permette ai Caregiver di personalizzare il proprio profilo selezionando un avatar.
+ *
+ * **Funzionamento:**
+ * 1. Mostra una griglia di immagini predefinite salvate nell'app.
+ * 2. Quando l'utente clicca su un'icona, viene recuperata la "chiave" stringa corrispondente (es. "caregiver_icon1").
+ * 3. Questa chiave viene salvata su **Firestore** nel documento dell'utente (campo `profileImageKey`).
+ * 4. Viene aggiornata anche la **SharedPreferences** locale per un aggiornamento immediato della UI in altre schermate.
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class CaregiverExtrasActivity : AppCompatActivity() {
 
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
-
-    // Non serve più FirebaseStorage perché usiamo le risorse locali
-    // private val storage ... RIMOSSO
-
     private lateinit var grid: GridView
-    private lateinit var progress: ProgressBar // La progress bar ora è quasi inutile, ma la lasciamo per coerenza
     private lateinit var adapter: CaregiverIconsAdapter
 
     private lateinit var sharedPreferences: SharedPreferences
     private val prefsName = "UserProgress"
 
-    // 1. LISTA DELLE CHIAVI (Stringhe da salvare nel DB)
+    // LISTA DELLE CHIAVI
     private val iconKeys = listOf(
         "caregiver_icon1", "caregiver_icon2", "caregiver_icon3",
         "caregiver_icon4", "caregiver_icon5", "caregiver_icon6",
         "caregiver_icon7", "caregiver_icon8", "caregiver_icon9"
     )
 
-    // 2. LISTA DELLE RISORSE LOCALI (Immagini da mostrare subito)
-    // Assicurati di avere questi file nella cartella res/drawable!
+    // LISTA DELLE RISORSE LOCALI
     private val iconImages = listOf(
         R.drawable.caregiver_icon1, R.drawable.caregiver_icon2, R.drawable.caregiver_icon3,
         R.drawable.caregiver_icon4, R.drawable.caregiver_icon5, R.drawable.caregiver_icon6,
         R.drawable.caregiver_icon7, R.drawable.caregiver_icon8, R.drawable.caregiver_icon9
     )
 
+    /**
+     * Inizializza la UI,
+     * configura l'adapter della griglia e i listener per i click.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_caregiver_extras)
 
         grid = findViewById(R.id.gridIcons)
-        progress = findViewById(R.id.progress)
-
-        // Nascondiamo la progress bar perché le immagini locali sono istantanee
-        progress.visibility = View.GONE
 
         sharedPreferences = getSharedPreferences(prefsName, MODE_PRIVATE)
 
@@ -69,6 +74,15 @@ class CaregiverExtrasActivity : AppCompatActivity() {
         setupGridClick()
     }
 
+    /**
+     * Configura il listener per la selezione di un'icona dalla griglia.
+     *
+     * Al click su un elemento:
+     * 1. Determina la chiave stringa (`caregiver_iconX`) basata sulla posizione.
+     * 2. Esegue una query Firestore per trovare il documento dell'utente corrente.
+     * 3. Aggiorna il campo `profileImageKey` su Firestore.
+     * 4. Aggiorna le `SharedPreferences` locali per riflettere il cambiamento immediatamente nella UI.
+     */
     private fun setupGridClick() {
         grid.setOnItemClickListener { _, _, position, _ ->
 
@@ -94,7 +108,13 @@ class CaregiverExtrasActivity : AppCompatActivity() {
         }
     }
 
-    // Adapter semplificato per risorse locali (niente Picasso)
+    /**
+     * Adapter personalizzato per visualizzare le icone locali in una [GridView].
+     * Non utilizza layout XML per le celle, ma crea le [ImageView] programmaticamente per semplicità.
+     *
+     * @param context Il contesto dell'app.
+     * @param images La lista degli ID risorsa (Int) delle immagini.
+     */
     class CaregiverIconsAdapter(
         private val context: android.content.Context,
         private val images: List<Int> // Riceve ID risorse (Int) invece di URL (String)

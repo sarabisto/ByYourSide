@@ -25,6 +25,25 @@ import com.project.byyourside.R
 import com.project.byyourside.ui.activities.detail.FullscreenImageActivity
 import com.project.byyourside.model.SubActivity
 
+/**
+ * Adapter per la gestione della lista di sotto-attività (Subtasks).
+ *
+ * Gestisce:
+ * 1. **Visualizzazione:** Mostra titolo, checkbox e icone di stato (immagine, posizione, commenti).
+ * 2. **Permessi:** Gestisce la richiesta di permessi di geolocalizzazione in tempo reale.
+ * 3. **Logica Sequenziale:** Impedisce il completamento di task futuri finché il gruppo corrente non è terminato.
+ * 4. **Persistenza:** Aggiorna Firestore usando scritture Batch.
+ *
+ * @property context Contesto per risorse e avvio activity.
+ * @property isUser Flag che determina il comportamento: `true` (User, può completare), `false` (Caregiver, sola lettura/interazione limitata).
+ * @property onSubtaskStatusChanged Callback per aggiornare la UI locale dopo una modifica.
+ * @property requestLocationPermission Callback verso l'Activity/Fragment per richiedere i permessi a runtime.
+ * @property locationConfirmLauncher Launcher per gestire il risultato dell'activity della mappa.
+ * @property onCommentClick CallBack per la visualizzazione dei commenti
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class SubtaskAdapter(
     private val context: Context,
     private val isUser: Boolean,
@@ -38,14 +57,23 @@ class SubtaskAdapter(
     private val fusedLocationClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
 
+    /*
+    Flag per forzare la modalità solo lettura
+     */
     private var readOnly: Boolean = false
 
+    /**
+     * Imposta la modalità sola lettura e aggiorna la vista.
+     */
     @SuppressLint("NotifyDataSetChanged")
     fun setReadOnly(value: Boolean) {
         readOnly = value
         notifyDataSetChanged()
     }
 
+    /**
+     * ViewHolder che mantiene i riferimenti alle view del layout.
+     */
     class SubtaskViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView? = view.findViewById(R.id.subtaskDescription)
         val checkbox: CheckBox? = view.findViewById(R.id.subtaskCheckbox)
@@ -54,12 +82,26 @@ class SubtaskAdapter(
         val subtaskCommentIcon: ImageView = view.findViewById(R.id.subtaskCommentIcon)
     }
 
+    /**
+     * Crea una nuova istanza di [SubtaskViewHolder].
+     *
+     * @param parent Il ViewGroup genitore.
+     * @param viewType
+     * @return Un nuovo ViewHolder con il layout `item_subtasks`.
+     */
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubtaskViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_subtasks, parent, false)
         return SubtaskViewHolder(view)
     }
 
+    /**
+     * Gestisce il binding logico della UI.
+     *
+     * Punti critici:
+     * - **Logica di Blocco:** Se il task non è abilitato (`isEnabled`), la checkbox appare disattivata e semi-trasparente.
+     * - **Gestione Posizione:** Se il task richiede GPS, intercetta il click sulla checkbox e devia il flusso verso `getCurrentLocationAndComplete`.
+     */
     override fun onBindViewHolder(holder: SubtaskViewHolder, position: Int) {
         val subtask = getItem(position)
 
@@ -70,7 +112,7 @@ class SubtaskAdapter(
 
         val isEnabled = isSubtaskEnabled(subtask)
 
-        // --- GESTIONE CHECKBOX E STATO ---
+        // GESTIONE CHECKBOX E STATO
         if (readOnly) {
             // CAREGIVER o modalità sola lettura
             holder.checkbox?.isEnabled = false
@@ -88,12 +130,12 @@ class SubtaskAdapter(
             }
 
             holder.checkbox?.setOnCheckedChangeListener { _, isChecked ->
-                // Impedisci di deselezionare se già completata (logica opzionale, ma sicura)
+                // Impedisci di deselezionare se già completata
                 if (subtask.isCompleted) {
                     holder.checkbox.isChecked = true
                     return@setOnCheckedChangeListener
                 }
-
+                //se non è abilitata setto la checkbox false
                 if (!isEnabled) {
                     holder.checkbox.isChecked = false
                     Toast.makeText(context, context.getString(R.string.err_complete_previous_group), Toast.LENGTH_SHORT).show()
@@ -115,13 +157,13 @@ class SubtaskAdapter(
                         completeSubtask(subtask)
                     }
                 } else {
-                    // Se l'utente prova a togliere la spunta (opzionale: impediscilo o gestisci logica undo)
+                    // Se l'utente prova a togliere la spunta
                     holder.checkbox.isChecked = true
                 }
             }
         }
 
-        // --- ICONA IMMAGINE ---
+        // ICONA IMMAGINE
         if (!subtask.imageUrl.isNullOrEmpty()) {
             holder.subtaskImageIcon.visibility = View.VISIBLE
             holder.subtaskImageIcon.setOnClickListener {
@@ -133,11 +175,11 @@ class SubtaskAdapter(
             holder.subtaskImageIcon.visibility = View.GONE
         }
 
-        // --- ICONA POSIZIONE ---
+        // ICONA POSIZIONE
         if (subtask.requireLocation) {
             holder.locationIcon.visibility = View.VISIBLE
 
-            // Se siamo in modalità sola lettura (Caregiver) o comunque non è l'utente attivo
+            // Se siamo in modalità sola lettura (Caregiver)
             if (!isUser || readOnly) {
                 holder.locationIcon.setOnClickListener {
                     val lat = subtask.completedLatitude
@@ -174,7 +216,7 @@ class SubtaskAdapter(
             holder.locationIcon.visibility = View.GONE
         }
 
-        // --- ICONA COMMENTI ---
+        // ICONA COMMENTI
         val commentText: String?
         val commentImage: String?
         if (isUser) {
@@ -196,11 +238,16 @@ class SubtaskAdapter(
     }
 
     /**
-     * Calcola quali ID sbloccare dopo aver completato 'completedSubtask'.
-     * Logica:
-     * 1. Controlla se le ALTRE task dello stesso gruppo sono finite.
-     * 2. Se sì, trova il gruppo successivo (per groupOrder o sequenza).
-     * 3. Ritorna gli ID del nuovo gruppo.
+     * Calcola logicamente quali sono i prossimi Subtask da sbloccare.
+     *
+     * Algoritmo:
+     * 1. Isola i task dello stesso gruppo di quello appena completato.
+     * 2. Verifica se TUTTI i task di quel gruppo sono ora completi.
+     * 3. Se il gruppo è finito, cerca il gruppo successivo (basato su `groupOrder`).
+     * 4. Ritorna gli ID di tutte le task appartenenti a quel nuovo gruppo.
+     *
+     * @param completedSubtask Il subtask che sta venendo completato in questo momento.
+     * @return Una lista di ID (String) dei subtask da sbloccare, o una lista vuota.
      */
     private fun getNextGroupIdsToUnlock(completedSubtask: SubActivity): ArrayList<String> {
         val currentList = currentList // Snapshot della lista attuale
@@ -239,12 +286,18 @@ class SubtaskAdapter(
         return ArrayList()
     }
 
-    // ---------- UTILITY ----------
 
+    /**
+     * Verifica se un subtask è "sbloccato" e cliccabile.
+     * Un subtask è abilitato se ha un `startTime` valorizzato (che viene settato quando il gruppo precedente finisce).
+     */
     private fun isSubtaskEnabled(subtask: SubActivity): Boolean {
         return subtask.startTime != null
     }
 
+    /**
+     * Controlla che i parmessi GPS siano stati accettati
+     */
     private fun checkLocationPermission(): Boolean {
         return ActivityCompat.checkSelfPermission(
             context, Manifest.permission.ACCESS_FINE_LOCATION
@@ -254,6 +307,10 @@ class SubtaskAdapter(
                 ) == PackageManager.PERMISSION_GRANTED
     }
 
+    /**
+     * Ottiene la posizione GPS corrente e avvia il processo di conferma.
+     * In caso di errore o permessi mancanti, ripristina la checkbox a "unchecked".
+     */
     private fun getCurrentLocationAndComplete(subtask: SubActivity, holder: SubtaskViewHolder) {
         if (!checkLocationPermission()) {
             holder.checkbox?.isChecked = false
@@ -279,6 +336,11 @@ class SubtaskAdapter(
         }
     }
 
+    /**
+     * Lancia l'activity di conferma posizione passandole i dati necessari.
+     * Calcola preventivamente gli ID da sbloccare per passarli all'activity successiva,
+     * delegando a lei la responsabilità della scrittura su DB se l'utente conferma.
+     */
     private fun showLocationConfirmDialog(subtask: SubActivity, location: Location) {
         // Calcoliamo QUI chi deve essere sbloccato e passiamo la lista all'Activity
         val idsToUnlock = getNextGroupIdsToUnlock(subtask)
@@ -293,6 +355,13 @@ class SubtaskAdapter(
         locationConfirmLauncher.launch(intent)
     }
 
+    /**
+     * Completa un subtask standard (senza GPS) effettuando una scrittura Batch su Firestore.
+     *
+     * Esegue atomicamente:
+     * 1. Aggiornamento stato task corrente (completed = true, endTime = now).
+     * 2. Sblocco (set `startTime`) delle task del gruppo successivo, se applicabile.
+     */
     private fun completeSubtask(subtask: SubActivity) {
         val batch = db.batch()
 
@@ -323,6 +392,10 @@ class SubtaskAdapter(
             }
     }
 
+    /**
+     * Oggetto Companion per la configurazione di [DiffUtil].
+     * Aggiorna solo gli elementi che sono effettivamente cambiati.
+     */
     companion object {
         private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<SubActivity>() {
             override fun areItemsTheSame(oldItem: SubActivity, newItem: SubActivity): Boolean {

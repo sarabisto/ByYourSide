@@ -21,6 +21,19 @@ import com.project.byyourside.adapter.alarm.AlarmsAdapter
 import com.project.byyourside.R
 import com.project.byyourside.model.Alarm
 
+/**
+ * Activity principale per la gestione della lista degli allarmi.
+ *
+ * Questa schermata visualizza tutti gli allarmi configurati dall'utente, permettendo di:
+ * - Aggiungere nuovi allarmi.
+ * - Modificare o eliminare allarmi esistenti.
+ * - Attivare/Disattivare rapidamente un allarme tramite Switch.
+ *
+ * Mantiene la lista sincronizzata in tempo reale con Firestore.
+ *
+ * @author Asia Baselice
+ * @author Sara Bistoncini
+ */
 class AlarmScheduler : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
@@ -34,6 +47,9 @@ class AlarmScheduler : AppCompatActivity() {
     private val alarms = mutableListOf<Alarm>()
     private lateinit var alarmScheduler: ActivityAlarmScheduler
 
+    /**
+     * Inizializza il gestore degli allarmi di sistema e avvia il caricamento dei dati.
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_alarm_scheduler)
@@ -43,6 +59,14 @@ class AlarmScheduler : AppCompatActivity() {
         loadAlarms()
     }
 
+    /**
+     * Inizializza la UI, configurando il RecyclerView e l'Adapter.
+     *
+     * Definisce le tre callback principali passate all'Adapter:
+     * 1. `onAlarmToggle`: Gestisce il cambio stato dello switch.
+     * 2. `onAlarmEdit`: Apre l'activity di modifica.
+     * 3. `onAlarmDelete`: Avvia la procedura di cancellazione.
+     */
     private fun initViews() {
         recyclerView = findViewById(R.id.recyclerViewAlarms)
         fabAdd = findViewById(R.id.fabAdd)
@@ -74,6 +98,13 @@ class AlarmScheduler : AppCompatActivity() {
 
     }
 
+    /**
+     * Attiva un listener in tempo reale su Firestore per scaricare gli allarmi dell'utente.
+     *
+     * La lista viene ordinata per data di creazione decrescente.
+     * Ogni volta che il DB cambia, la lista locale viene aggiornata e passata all'adapter via `submitList`.
+     * Gestisce anche la visibilità dello stato "Lista Vuota" tramite [updateEmptyState].
+     */
     private fun loadAlarms() {
         currentUser?.email?.let { userEmail ->
             db.collection("alarms")
@@ -113,7 +144,11 @@ class AlarmScheduler : AppCompatActivity() {
         }
     }
 
-    //DEBUG
+    /**
+     * Funzione di utility per il Debug.
+     * Itera su tutti gli allarmi caricati e stampa nel Logcat se sono abilitati nel DB
+     * e se risultano effettivamente schedulati nell'AlarmManager di Android.
+     */
     private fun checkAllAlarmsStatus() {
         alarms.forEach { alarm ->
             val isScheduled = alarmScheduler.isAlarmScheduled(alarm.id)
@@ -121,6 +156,10 @@ class AlarmScheduler : AppCompatActivity() {
         }
     }
 
+    /**
+     * Gestisce la visibilità del messaggio "Nessun allarme presente".
+     * Mostra/nasconde il RecyclerView in base al contenuto della lista.
+     */
     private fun updateEmptyState() {
         val textViewEmpty = findViewById<TextView>(R.id.textViewEmpty)
         if (alarms.isEmpty()) {
@@ -132,6 +171,18 @@ class AlarmScheduler : AppCompatActivity() {
         }
     }
 
+    /**
+     * Logica per l'attivazione/disattivazione rapida di un allarme (Switch).
+     *
+     * 1. Aggiorna lo stato su Firestore (`isEnabled`).
+     * 2. In caso di successo DB:
+     * - Se `true`: Calcola il prossimo orario di trigger (ricorrente o singolo) e riprogramma l'allarme di sistema.
+     * - Se `false`: Disattiva l'allarme dal sistema tramite.
+     * 3. In caso di errore DB: Notifica l'utente e ricarica la lista per ripristinare lo switch alla posizione corretta.
+     *
+     * @param alarm L'oggetto allarme da modificare.
+     * @param isEnabled Il nuovo stato desiderato.
+     */
     private fun toggleAlarm(alarm: Alarm, isEnabled: Boolean) {
         db.collection("alarms").document(alarm.id)
             .update("isEnabled", isEnabled)
@@ -156,12 +207,22 @@ class AlarmScheduler : AppCompatActivity() {
             }
     }
 
+    /**
+     * Apre l'activity [AddEditAlarmActivity] passando l'ID dell'allarme per la modifica.
+     */
     private fun editAlarm(alarm: Alarm) {
         val intent = Intent(this, AddEditAlarmActivity::class.java)
         intent.putExtra("ALARM_ID", alarm.id)
         startActivity(intent)
     }
 
+    /**
+     * Gestisce l'eliminazione di un allarme con richiesta di conferma.
+     *
+     * Se l'utente conferma:
+     * 1. Rimuove immediatamente l'allarme pianificato dal sistema.
+     * 2. Cancella il documento da Firestore.
+     */
     private fun deleteAlarm(alarm: Alarm) {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.delete_alarm_title))
@@ -182,6 +243,12 @@ class AlarmScheduler : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Calcola il timestamp per un allarme singolo quando viene riattivato dallo switch.
+     * Necessario perché `toggleAlarm` non ha accesso diretto ai CalendarPicker ma solo alle stringhe salvate.
+     *
+     * @return Timestamp in millisecondi o il giorno successivo se il parsing fallisce.
+     */
     private fun calculateTriggerTime(scheduledDate: String, alarmTime: String): Long {
         return try {
             val dateParts = scheduledDate.split("/")
@@ -208,6 +275,12 @@ class AlarmScheduler : AppCompatActivity() {
         }
     }
 
+    /**
+     * Ricalcola la prossima occorrenza per un allarme ripetitivo quando viene riattivato.
+     * Cerca il primo giorno valido tra quelli selezionati a partire da oggi.
+     *
+     * @return Timestamp in millisecondi della prossima occorrenza.
+     */
     private fun calculateNextTriggerTimeForRepeatDays(alarmTime: String, repeatDays: List<Any?>): Long {
         // Stessa implementazione di sopra
         return try {
