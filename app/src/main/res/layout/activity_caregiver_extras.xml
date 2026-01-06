@@ -46,13 +46,6 @@
         android:textStyle="bold"
         android:layout_marginBottom="20dp"/>
 
-    <ProgressBar
-        android:id="@+id/progress"
-        style="?android:attr/progressBarStyleLarge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"/>
-
     <GridView
         android:id="@+id/gridIcons"
         android:layout_width="match_parent"
