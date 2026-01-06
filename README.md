@@ -51,9 +51,12 @@ git clone https://gitlab.di.unipmn.it/appmobili2/byyourside.git
 
 ## Licenza
 
+
 Copyright (C) 2026, Università del Piemonte Orientale.
 
 Questo progetto è distribuito sotto la licenza **GNU General Public License v3.0**.
 
 Vedi la [GNU General Public License](LICENSE) per maggiori dettagli.
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
