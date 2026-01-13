@@ -30,7 +30,7 @@ import com.project.byyourside.util.ProfileIcons
 import com.project.byyourside.R
 import com.project.byyourside.ui.search.SearchCaregiverActivity
 import com.project.byyourside.ui.search.SearchUserActivity
-import com.project.byyourside.ui.search.SelezionaUtenteActivity
+import com.project.byyourside.ui.chat.SelezionaUtenteActivity
 import androidx.core.content.edit
 
 /**

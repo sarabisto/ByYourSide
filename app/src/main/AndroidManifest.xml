@@ -40,7 +40,7 @@
         <activity android:name=".ui.chat.ChatActivity" />
         <activity android:name=".ui.search.SearchCaregiverActivity" />
         <activity android:name=".ui.search.SearchUserActivity" />
-        <activity android:name=".ui.search.SelezionaUtenteActivity" />
+        <activity android:name=".ui.chat.SelezionaUtenteActivity" />
         <activity android:name=".gamification.GamificationActivity" />
         <activity android:name=".ui.notifications.NotificationsActivity" />
         <activity android:name=".ui.activities.detail.FullscreenImageActivity" />

@@ -1,4 +1,4 @@
-package com.project.byyourside.ui.search
+package com.project.byyourside.ui.chat
 
 import android.content.Intent
 import android.os.Bundle
@@ -12,7 +12,6 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.project.byyourside.R
 import com.project.byyourside.adapter.user.SelezionaUtenteAdapter
 import com.project.byyourside.model.User
-import com.project.byyourside.ui.chat.ChatActivity
 
 /**
  * Activity che mostra al caregiver la lista degli utenti a lui associati.
@@ -51,7 +50,7 @@ class SelezionaUtenteActivity : AppCompatActivity() {
         recyclerView = findViewById(R.id.utentiRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(this)
         setupListView()
-        adapter = SelezionaUtenteAdapter(utentiAssociati){ user ->
+        adapter = SelezionaUtenteAdapter(utentiAssociati) { user ->
             val intent = Intent(this, ChatActivity::class.java)
             intent.putExtra(ChatActivity.DESTINATARIO, user.email)
             startActivity(intent)
@@ -112,7 +111,7 @@ class SelezionaUtenteActivity : AppCompatActivity() {
                                         return@addSnapshotListener
                                     }
                                     val unreadCount = messages?.size() ?:0
-                                    val user = User(nome, cognome, email, "",0,0, unreadCount)
+                                    val user = User(nome, cognome, email, "", 0, 0, unreadCount)
                                     adapter.updateUser(user)
                                 }
                         }

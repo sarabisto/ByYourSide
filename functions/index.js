@@ -930,7 +930,7 @@ function checkRelevantSubtaskChanges(beforeData, afterData) {
   return changes;
 }
 
-  function generateSubtaskUpdateMessage(subtaskDescription, changes) {
+function generateSubtaskUpdateMessage(subtaskDescription, changes) {
   const baseMessage = `La sotto-attività "${subtaskDescription}"`;
   
   
